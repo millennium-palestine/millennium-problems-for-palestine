@@ -1,0 +1,24 @@
+id: bsd-428
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 7: for every a, b in F_7 the square of Σ_x χ(x³ + ax + b) is at most 4·7'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 7) := ⟨by norm_num⟩
+    ∀ a b : ZMod 7, (∑ x : ZMod 7, quadraticChar (ZMod 7) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (7 : ℤ)
+context: |
+  The prime 7 instance of bsd-142 (the Hasse–Weil character sum bound, which is the deep input of Hasse's bound
+  in character-sum form). bsd-142 is for every prime p ≠ 2 and is walled; this gap settles the single prime 7
+  with a finite check, over all coefficient pairs (a, b), singular ones included. Over F_7 the sum lies in
+  [−7, 7], and the bound (sum)² ≤ 28 says |sum| ≤ 5. It is true: by bsd-141 the sum is #E(F_7) − 8, and Hasse gives
+  |#E − 8| ≤ 2√7 < 6, so |sum| ≤ 5, and for singular cubics the bound is bsd-157. It does not give any other
+  prime, so it is a case split of bsd-142 and does not decide any Millennium problem. Companion of bsd-427 (p = 5).
+sketch: |
+  Introduce the instance Fact (Nat.Prime 7) by norm_num. Then the statement is a universally quantified finite
+  check over the 49 pairs (a, b) in ZMod 7, each with a sum over the 7 elements of ZMod 7. Use decide. Native decide
+  is not allowed. A probe of the same statement with decide was checked locally with lake env lean against Mathlib
+  alone; it is not run through the checker yet.
+dead: []
