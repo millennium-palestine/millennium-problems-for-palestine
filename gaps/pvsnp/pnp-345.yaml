@@ -1,0 +1,30 @@
+id: pnp-345
+problem: pvsnp
+title: The triangular test k(k+1) at most 2n on two unary strings is polynomial-time
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends: []
+statement: |
+  ∃ C : List Bool → Bool, InP C ∧
+    ∀ u w : List Bool, C (pair u w) = true ↔ u.length * (u.length + 1) ≤ 2 * w.length
+context: |
+  Index step toward pnp-152. The cell (i, j) of a triangular table is stored at the position j(j+1)/2 + (j - i), so a
+  machine that reads a cell from the unary length n of a witness must find the row j, the largest j with j(j+1)/2 at
+  most n. That search tests, for a unary counter k, whether k(k+1)/2 is at most n. This gap is that test as one
+  language on the pair encoding: the first component is the unary counter k, the second is the unary n. Its statement
+  is multiplication-shaped, so it is not a length comparison of pnp-028 or pnp-051, and no merged gap gives it. It is
+  a structural lemma and does not decide P vs NP.
+sketch: |
+  Stacks: the input, a spare stack S, a stack T, and a round stack R. Phase 1: pop the doubled bits of u two symbols
+  at a time, pushing one symbol onto S per doubled bit, so S holds |u| symbols; the separator [false, true] is then
+  popped. Phase 2: the rest of the input is w verbatim; pop each symbol and push two copies onto T, so T holds 2|w|
+  symbols. Phase 3: for each of the |u| symbols of S, push |u| + 1 symbols onto R, then pop one symbol of T for each
+  symbol of R; if T empties first, reject. Accept when every round finishes. Round i pops exactly |u| + 1 symbols
+  of T, so all rounds finish exactly when |u| (|u| + 1) is at most 2|w|. Steps are polynomial in |u| + |w|: at most
+  |u| rounds, each of O(|u| + |w|) steps.
+dead: []
