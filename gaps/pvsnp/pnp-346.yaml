@@ -1,0 +1,44 @@
+id: pnp-346
+problem: pvsnp
+title: The witness bit at the unary triangular index j(j+1)/2 + c x is in P
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+- MPP.Solutions.Pnp006
+- MPP.Solutions.Pnp026
+- MPP.Solutions.Pnp031
+- MPP.Solutions.Pnp032
+- MPP.Solutions.Pnp126
+- MPP.Solutions.Pnp243
+- MPP.Solutions.Pnp261
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-026
+- pnp-031
+- pnp-032
+- pnp-126
+- pnp-243
+- pnp-261
+statement: |
+  ∀ j c : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) j) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) c) →
+    ∃ L : Lang, InP L ∧ ∀ x w : List Bool,
+      L (pair x w) = w.getD ((j x).length * ((j x).length + 1) / 2 + (c x).length) false
+context: |
+  Index step toward pnp-152. In the triangular table of pnp-291 the cell (i, j) is stored at the position
+  j(j+1)/2 + (j - i). A machine that reads a witness bit at that position needs the index as a polynomial-time
+  unary string. This gap is the read: the position is the triangular number of a polynomial-time length, plus a
+  polynomial-time length c x. It is the composition of pnp-261 (witness bit at a product of lengths plus a length)
+  with the unary quotient pnp-243 by two, applied to the unary product of the length of j x and its successor.
+  No new machine is needed. It does not decide P vs NP.
+sketch: |
+  Let n = |j x|. The unary string of n (n+1) is pnp-032 applied to the pair of j x and the unary string of n + 1,
+  and that is pnp-031 applied to the pair of j x and one false. The unary quotient pnp-243 by replicate 2 false
+  gives replicate (n (n+1) / 2) true, which is a1 x. Apply pnp-261 with a = a1, b = the constant [true] (pnp-126),
+  and c. The bit is at a1 x length * 1 + (c x).length = n (n+1) / 2 + (c x).length.
+dead: []
