@@ -5,10 +5,26 @@ status: open
 imports:
 - Mathlib
 - MPP.Defs.PvsNP
+- MPP.Solutions.Pnp006
+- MPP.Solutions.Pnp021
+- MPP.Solutions.Pnp025
+- MPP.Solutions.Pnp026
+- MPP.Solutions.Pnp031
+- MPP.Solutions.Pnp036
+- MPP.Solutions.Pnp051
+- MPP.Solutions.Pnp260
 open:
 - MPP.PvsNP
 - Turing
-depends: []
+depends:
+- pnp-006
+- pnp-021
+- pnp-025
+- pnp-026
+- pnp-031
+- pnp-036
+- pnp-051
+- pnp-260
 statement: |
   ∃ C : List Bool → Bool, InP C ∧
     ∀ u w : List Bool, C (pair u w) = true ↔ u.length * (u.length + 1) ≤ 2 * w.length
