@@ -1,0 +1,25 @@
+id: bsd-429
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 11: for every a, b in F_11 the square of Σ_x χ(x³ + ax + b) is at most 4·11'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 11) := ⟨by norm_num⟩
+    ∀ a b : ZMod 11, (∑ x : ZMod 11, quadraticChar (ZMod 11) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (11 : ℤ)
+context: |
+  The prime 11 instance of bsd-142 (the Hasse–Weil character sum bound, the deep input of Hasse's bound in
+  character-sum form). bsd-142 is for every prime p ≠ 2 and is walled; this gap settles the single prime 11 with a
+  finite check over all coefficient pairs (a, b), singular ones included, so it does not need the discriminant
+  hypothesis. Over F_11 the sum lies in [−11, 11], and the bound (sum)² ≤ 44 says |sum| ≤ 6. It is true: by bsd-141
+  the sum is #E(F_11) − 12, and Hasse gives |#E − 12| ≤ 2√11 < 7, so |sum| ≤ 6; for singular cubics it is bsd-157.
+  It does not give any other prime, so it is a case split of bsd-142 and does not decide any Millennium problem.
+  Companion of bsd-427 (p = 5) and bsd-428 (p = 7).
+sketch: |
+  Introduce the instance Fact (Nat.Prime 11) by norm_num. Then the statement is a universally quantified finite check
+  over the 121 pairs (a, b) in ZMod 11, each with a sum over the 11 elements of ZMod 11. Use decide +kernel. Native
+  decide is not allowed. A probe of the same statement with decide +kernel was run through lake env lean against
+  Mathlib alone and elaborates; it is not run through the checker yet.
+dead: []
