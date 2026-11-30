@@ -1,0 +1,32 @@
+id: pnp-365
+problem: pvsnp
+title: "A polynomial-time decision can be prefixed to a polynomial-time map"
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-127
+statement: |
+  ∀ (p : Lang) (f : List Bool → List Bool), InP p →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) f) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool)
+      (fun z => p z :: f z))
+context: |
+  The second ingredient of the case combinator for pnp-363. The decision p and the map f run on
+  the same input and the answer bit goes in front of the output of f. The earlier sketch (copy the
+  input and move the answer bit to the bottom of the output stack) was not needed: the output of a
+  TM2 machine is read from the top, and the concatenation lemma pnp-127 already runs two maps on one
+  input. So the statement follows from pnp-127 and the fact that a P decision is a map with output
+  [p z]. It is the step pnp-363 needs before the selection of pnp-364. It does not decide P vs NP.
+sketch: |
+  No new machine is needed. By InP p there is a machine for p with output encodeBool (p z),
+  and encodeBool b = [b]; the same machine, with the output type read as List Bool, is a
+  polynomial-time map z ↦ [p z] (same time bound, same outputsFun). Apply pnp-127 to the maps
+  z ↦ [p z] and f: it gives a polynomial-time h with h z = [p z] ++ f z for every z. Since
+  [b] ++ l = b :: l, h z = p z :: f z. The pnp-127 step already runs both maps on the same input,
+  so the erased-stack problem of pnp-006 does not arise here.
+dead: []

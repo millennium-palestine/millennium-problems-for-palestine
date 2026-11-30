@@ -1,0 +1,32 @@
+id: pnp-364
+problem: pvsnp
+title: "Select the left or right block of a pair encoding by a leading bit is polynomial-time"
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends: []
+statement: |
+  ∃ sel : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) sel) ∧
+    ∀ (b : Bool) (u v : List Bool), sel (b :: pair u v) = if b = true then u else v
+context: |
+  The branch step that pnp-363 (case combinator) needs, stated with no machine composition.
+  pnp-363 asks for a map that returns f z when a polynomial-time decision p z is true and g z
+  otherwise. Composition (pnp-006) runs one map after another and parallel composition (pnp-009)
+  returns two Bool answers, so neither gives the choice. This gap is the selection alone: from a
+  leading bit and the pair encoding of two lists it returns the first list or the second. The
+  wiring to pnp-363 is a composition of pnp-026 (pair of two maps), pnp-365 (leading decision bit)
+  and this gap, all by pnp-006. It does not decide P vs NP.
+sketch: |
+  The input is b :: pair u v. Read the leading bit b and keep it in the state. Decode the pair
+  encoding by reading the doubled bits of u, two input symbols at a time, onto a second stack,
+  until the separator [false, true] appears; the remaining symbols are v. If b is true, erase
+  the v part and output the copy of u; otherwise erase the u part and output v. Each phase is a
+  single left-to-right scan, so the number of steps is linear in the input length, and the
+  output equals if b = true then u else v by the decoding identity for pair. A branch on the
+  stored bit (as in pnp-013) chooses between the two final phases.
+dead: []
