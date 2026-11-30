@@ -1,0 +1,39 @@
+id: pnp-374
+problem: pvsnp
+title: Appending any number of no-op pairs (true, false) leaves the fan-out fold unchanged
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (ps : List (Bool × Bool)) (k : ℕ) (s w : List Bool),
+    ((ps ++ List.replicate k (true, false)).flatMap fun q => [q.1, q.2]).foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) (s, w, none)
+    = (ps.flatMap fun q => [q.1, q.2]).foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) (s, w, none)
+context: |
+  Padding step for the pnp-141 hardness route, the induction over the number of pads for pnp-375. A
+  pair list is run through the fan-out fold of pnp-173, which reads each pair as two bits. The run of ps
+  ends with the pending bit cleared, because every pair is two bits. Each pad (true, false) then leaves
+  the state unchanged, so appending k pads does not change the result. Witness leaves are not consumed,
+  so the padded program accepts the same witnesses as the unpadded one. This is a fold identity and does
+  not use a machine, a polynomial bound, or P. It does not decide P vs NP.
+sketch: |
+  Split the append with List.flatMap_append and List.foldl_append. Show that a run over ps from (s, w, none)
+  ends with pending bit none, by induction on ps, since each pair is two bits. Show that a run over k copies
+  of (true, false) from a state with pending bit none is the identity, by induction on k, using the one-pad
+  identity of pnp-375. Combine the two.
+dead: []

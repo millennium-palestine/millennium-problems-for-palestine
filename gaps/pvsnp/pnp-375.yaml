@@ -1,0 +1,31 @@
+id: pnp-375
+problem: pvsnp
+title: One no-op pair (true, false) leaves the fan-out fold state unchanged
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (s w : List Bool),
+    (([(true, false)] : List (Bool × Bool)).flatMap fun q => [q.1, q.2]).foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) (s, w, none)
+    = (s, w, none)
+context: |
+  Base step of the padding used in the pnp-141 hardness route. A pair (true, false) is a no-op of the
+  fan-out fold: its first bit is stored as the pending bit, and the second bit, with the pending bit true,
+  clears the pending bit without touching the stack or the witness. So padding a postfix program with such
+  pairs does not change the value it computes, and it lets the program reach any length without
+  consuming witness leaves. This is a finite computation on the fold step and does not use a machine,
+  a polynomial bound, or P. It does not decide P vs NP.
+sketch: |
+  Unfold the two steps on the state (s, w, none). The first bit true sets the pending bit to some true.
+  The second bit false with pending true takes the branch that returns (s, w, none). Both sides are the
+  same triple, so the goal is decided by rfl.
+dead: []
