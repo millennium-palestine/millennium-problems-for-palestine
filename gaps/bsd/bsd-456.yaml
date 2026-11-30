@@ -1,0 +1,24 @@
+id: bsd-456
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 101: for every a, b in F_101 the square of Σ_x χ(x³ + ax + b) is at most 4·101'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 101) := ⟨by norm_num⟩
+    ∀ a b : ZMod 101, (∑ x : ZMod 101, quadraticChar (ZMod 101) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (101 : ℤ)
+context: |
+  The prime 101 instance of bsd-142 (the Hasse–Weil character sum bound, the deep input of Hasse's bound in
+  character-sum form). bsd-142 is for every prime p ≠ 2 and is walled; this gap settles the single prime 101 with a
+  finite check over all coefficient pairs (a, b), singular ones included, so it does not need the discriminant
+  hypothesis. It is true: by bsd-141 the sum is #E(F_101) − (101 + 1), and Hasse gives |#E − (101 + 1)| ≤ 2√101, so the
+  sum squared is at most 4·101; the finite check does not use this. It does not give any other prime, so it is a
+  case split of bsd-142 and does not decide any Millennium problem. Companion of bsd-427 (p = 5) through bsd-448 (p = 61).
+sketch: |
+  Introduce the instance Fact (Nat.Prime 101) by norm_num. Rewrite quadraticChar (ZMod 101) y as the table of its
+  values on y.val (a 101-entry list of integers in {0, 1, −1}, checked for each y by fin_cases and rfl), then close
+  the universally quantified finite check over the pairs (a, b) with decide +kernel. Native decide is not allowed.
+  The same shape as bsd-448 (p = 61).
+dead: []
