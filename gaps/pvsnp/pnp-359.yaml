@@ -1,0 +1,39 @@
+id: pnp-359
+problem: pvsnp
+title: The Boolean chain decision over a polynomial-time table is in P
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-214
+statement: |
+  ∀ G : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) G) →
+    ∃ C : Lang, InP C ∧ ∀ x : List Bool, C x =
+      ((List.range x.length).foldl (fun (T : Bool × Bool) (k : ℕ) =>
+        ((T.1 && (G (pair x (List.replicate k false ++ [false, false]))).headD false) ||
+            (T.2 && (G (pair x (List.replicate k false ++ [true, false]))).headD false),
+         (T.1 && (G (pair x (List.replicate k false ++ [false, true]))).headD false) ||
+            (T.2 && (G (pair x (List.replicate k false ++ [true, true]))).headD false)))
+        (false, true)).2
+context: |
+  Step toward pnp-152: the Boolean chain decision is polynomial-time once its table is. pnp-343 and pnp-344 turn the
+  existential chain over the boundaries of a table into a Boolean fold, which is Prop and Bool logic and carries no
+  bound on time. The fold here runs over the instance length, and each of its relations is one bit of a
+  polynomial-time map G, for example the table lookup at the boundary of step k. This gap says that the decision
+  "the fold ends with true reachable" is in P. The proof is the iterate of the step of pnp-357 (proved by the list
+  identity of pnp-358) under pnp-214 with the count |x|, followed by reading the last flag. Nothing here decides
+  P vs NP.
+sketch: |
+  Let S be the step of pnp-357 for G, with growth at most one. Let I x = pair x (replicate 0 false ++ [false, true]),
+  a polynomial-time map (pnp-026 with a constant, pnp-030). By pnp-358 the iterate S^[|x|] (I x) equals
+  pair x (replicate |x| false ++ [a, b]), where (a, b) is the fold of the decision. By pnp-214 with c = 1 and the count
+  read as the identity polynomial, the map x ↦ S^[|x|] (I x) is polynomial-time. The decision is the second flag b,
+  which is the last bit of the second component: a polynomial-time read of the last symbol (pnp-025 and a projection
+  to the final cell). Composition is pnp-006. The gap depends only on pnp-214 on main, so the inputs pnp-357 and
+  pnp-358 are inlined in its proof file until they merge.
+dead: []

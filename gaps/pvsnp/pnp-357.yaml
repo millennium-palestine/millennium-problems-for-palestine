@@ -1,0 +1,44 @@
+id: pnp-357
+problem: pvsnp
+title: The reachable-flag step of the boundary chain, with its four table bits from a polynomial-time map, is a polynomial-time map on the pair encoding
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends: []
+statement: |
+  ∀ G : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) G) →
+    ∃ S : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) S) ∧
+      (∀ z : List Bool, (S z).length ≤ z.length + 1) ∧
+      ∀ (x : List Bool) (k : ℕ) (f1 f2 : Bool),
+        S (pair x (List.replicate k false ++ [f1, f2])) =
+          pair x (List.replicate (k + 1) false ++ [
+            (f1 && (G (pair x (List.replicate k false ++ [false, false]))).headD false) ||
+              (f2 && (G (pair x (List.replicate k false ++ [true, false]))).headD false),
+            (f1 && (G (pair x (List.replicate k false ++ [false, true]))).headD false) ||
+              (f2 && (G (pair x (List.replicate k false ++ [true, true]))).headD false)])
+context: |
+  Step toward pnp-152, the polynomial-time part of the Boolean chain decision. pnp-343 and pnp-344 say that an
+  existential chain of Boolean relation steps is decided by a fold that keeps two flags: whether false, and whether
+  true, is reachable after each step. This gap is one such step as a polynomial-time map on the pair encoding. The
+  state is pair x (replicate k false ++ [f1, f2]): the instance x, a unary step counter k, and the two flags. The
+  relation of step k is the bit G (pair x (replicate k false ++ [a, b])) for source a and target b, where G is any
+  polynomial-time map, for example the table lookup of the pnp-152 table at the boundary of step k. One round of the
+  step increases the counter by one and replaces the flags by the new flags, so the length grows by exactly one.
+  The growth bound holds for every input, because a map that does not see the right shape may return its input.
+  This is a structural closure lemma. It does not decide P vs NP.
+sketch: |
+  Decode x and the counter k from the state, which is a pair whose second component ends with the two flags (pnp-025,
+  pnp-021, and the unary length of the second component minus two, by pnp-031 and pnp-051). For each of the four
+  pairs (a, b) build pair x (replicate k false ++ [a, b]) by pnp-026 and apply G (composition is pnp-006). The new
+  flags are two Boolean combinations of the four bits and the flags, with conjunction and disjunction as in pnp-010
+  and pnp-011, applied to the bits of the computed outputs. The new state is pair x (replicate (k + 1) false ++ g),
+  built by the unary successor and concatenation (pnp-127). For inputs not of the shape pair x (replicate k false ++
+  [f1, f2]) the map returns its input unchanged, so the growth bound is trivial there. The map is polynomial-time
+  because each piece is, and the bound on the output length is the one stated above.
+dead: []
