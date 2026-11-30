@@ -1,0 +1,20 @@
+id: bsd-508
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 173: for every a, b in F_173 the square of Σ_x χ(x³ + ax + b) is at most 4·173'
+status: open
+imports:
+- Mathlib
+open: []
+depends: [bsd-509, bsd-510, bsd-511, bsd-512]
+statement: |
+  letI : Fact (Nat.Prime 173) := ⟨by norm_num⟩
+    ∀ a b : ZMod 173, (∑ x : ZMod 173, quadraticChar (ZMod 173) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (173 : ℤ)
+context: |
+  The prime 173 instance of bsd-142 (the Hasse–Weil character sum bound for short Weierstrass curves). It is the next
+  prime after 167 in the per-prime ladder (bsd-500 is the prime 167 instance). Split into four a-slices bsd-509..512
+  by a.val, each a finite decide check. It is true, since it is the Hasse–Weil bound for the prime 173 (the cubic
+  count of F_173 is within 2√173 of 174). It does not decide any Millennium problem: a single prime cannot give the
+  bound for all p. Not checked in Lean until the slices are on main.
+sketch: |
+  Case split on a.val into the four ranges of bsd-509..512, and apply the matching slice to a and b.
+dead: []
