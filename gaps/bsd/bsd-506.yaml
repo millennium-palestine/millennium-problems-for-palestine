@@ -1,0 +1,35 @@
+id: bsd-506
+problem: bsd
+title: 'Addition formula from the four-term identity: if the four-term elliptic-net identity holds for all integers, then ψ(m+n) ψ(m−n) = ψ(m+1) ψ(m−1) ψ(n)² − ψ(n+1) ψ(n−1) ψ(m)² for all m and n'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] (W : WeierstrassCurve K),
+    (∀ u v w x : ℤ,
+      W.ψ (u + v) * W.ψ (u - v) * W.ψ (w + x) * W.ψ (w - x) -
+        W.ψ (u + w) * W.ψ (u - w) * W.ψ (v + x) * W.ψ (v - x) +
+        W.ψ (u + x) * W.ψ (u - x) * W.ψ (v + w) * W.ψ (v - w) = 0) →
+    ∀ m n : ℤ, W.ψ (m + n) * W.ψ (m - n) =
+      W.ψ (m + 1) * W.ψ (m - 1) * W.ψ n ^ 2 - W.ψ (n + 1) * W.ψ (n - 1) * W.ψ m ^ 2
+context: |
+  Split of bsd-210 (the addition formula for the bivariate division polynomials W.ψ, the normEDS of Mathlib's
+  DivisionPolynomial/Basic.lean). The four-term identity is the four-variable form of the elliptic-net relation:
+  for all integers u, v, w, x,
+    ψ(u+v)ψ(u−v)ψ(w+x)ψ(w−x) − ψ(u+w)ψ(u−w)ψ(v+x)ψ(v−x) + ψ(u+x)ψ(u−x)ψ(v+w)ψ(v−w) = 0,
+  and it is stated as a separate gap (bsd-507). This gap is the specialisation (u, v, w, x) = (m, n, 1, 0): then
+  ψ(1) = 1 and ψ(0) = 0 turn the identity into ψ(m+n)ψ(m−n) − ψ(m+1)ψ(m−1)ψ(n)² + ψ(m)²ψ(n+1)ψ(n−1) = 0, which
+  is bsd-210. The implication is therefore true (it is an instance of a true identity), and its content is only the
+  instantiation and a ring rearrangement.
+  The four-term identity was checked numerically on all 11⁴ tuples with |entries| ≤ 5 for two parameter sets
+  (b, c, d) = (2, 3, 5) and (−7/3, 11, 4/9) in exact rational arithmetic, and bsd-210 on 11² pairs with |entries| ≤ 9.
+  Not checked in Lean.
+sketch: |
+  intro K _ W h m n, then specialise h at u := m, v := n, w := 1, x := 0. The only special value needed is ψ(1) = 1
+  (the normEDS initial value, found in Mathlib's DivisionPolynomial/Basic.lean or EllipticDivisibilitySequence.lean);
+  simplify the index arithmetic m + 0, m − 0, 1 + 0, 1 − 0 with simp, and close the goal by linear_combination h m n
+  (the goal is h with the second and third terms moved across). Watch the sign: the four-term identity has minus on
+  the second term and plus on the third term, and the goal has ψ(n)² and ψ(m)² on the right.
+dead: []

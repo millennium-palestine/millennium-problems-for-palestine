@@ -1,0 +1,31 @@
+id: bsd-507
+problem: bsd
+title: 'Four-term elliptic-net identity: for all integers u, v, w, x, ψ(u+v)ψ(u−v)ψ(w+x)ψ(w−x) − ψ(u+w)ψ(u−w)ψ(v+x)ψ(v−x) + ψ(u+x)ψ(u−x)ψ(v+w)ψ(v−w) = 0'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] (W : WeierstrassCurve K) (u v w x : ℤ),
+    W.ψ (u + v) * W.ψ (u - v) * W.ψ (w + x) * W.ψ (w - x) -
+      W.ψ (u + w) * W.ψ (u - w) * W.ψ (v + x) * W.ψ (v - x) +
+      W.ψ (u + x) * W.ψ (u - x) * W.ψ (v + w) * W.ψ (v - w) = 0
+context: |
+  The four-variable form of the elliptic-net relation for the normEDS W.ψ, the core of bsd-210 (the addition formula
+  ψ(m+n)ψ(m−n) = ψ(m+1)ψ(m−1)ψ(n)² − ψ(n+1)ψ(n−1)ψ(m)², which is the case (u, v, w, x) = (m, n, 1, 0), see bsd-506).
+  It is the Plücker-type relation of Ward's elliptic nets. Its sign pattern is essential: with a minus on the third
+  term instead of a plus it fails. Numerically: the identity holds on all 11⁴ tuples with |entries| ≤ 5, for normEDS
+  with (b, c, d) = (2, 3, 5) and with (b, c, d) = (−7/3, 11, 4/9), using the Ward recurrences
+  ψ(2m) = ψ(m)(ψ(m+2)ψ(m−1)² − ψ(m−2)ψ(m+1)²)/b and ψ(2m+1) = ψ(m+2)ψ(m)³ − ψ(m−1)ψ(m+1)³ with ψ(−n) = −ψ(n).
+  It is a polynomial identity in the parameters, so it is expected to hold over every field, and every characteristic.
+  This is not an hour's work: it is the general-n content of bsd-210, and the induction that proves bsd-210 is the same
+  induction that proves this. It is proposed as the exact statement that bsd-210 and the bsd-343 n = 10 case
+  (bsd-343) are instances of. Not checked in Lean.
+sketch: |
+  Work over the polynomial ring in the normEDS parameters b, c, d (or with the Mathlib parameters b = ψ₂, c = Ψ₃,
+  d = preΨ₄, with the division-polynomial relations available in Mathlib). Prove the identity by induction on
+  |u| + |v| + |w| + |x|, using the even and odd Ward recurrences (normEDS_even and normEDS_odd in
+  Mathlib/NumberTheory/EllipticDivisibilitySequence.lean) to lower one index at a time, each step a ring identity
+  closed by linear_combination. Start with the case x = 0 (that is bsd-210) and the case w = x, which is trivial.
+dead: []
