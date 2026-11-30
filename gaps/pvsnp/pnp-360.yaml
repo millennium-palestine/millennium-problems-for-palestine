@@ -1,0 +1,24 @@
+id: pnp-360
+problem: pvsnp
+title: 'The language "the last bit is 1" is in P'
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+depends: []
+statement: |
+  InP (fun x => x.getLastD false)
+context: |
+  Sibling of pnp-013 (the first bit). The last bit is the one that a polynomial-time
+  map of the chain decision of pnp-359 writes last, so reading it is the final step of the
+  pnp-152 decision. The machine pops the whole input stack, keeping the last symbol it
+  popped in its state, then pushes that symbol onto the output. On the empty input it answers
+  false. Nothing here decides P vs NP.
+sketch: |
+  Copy the machine of pnp-013 and change only the state update: a pop that returns a symbol
+  replaces the stored answer with that symbol (`o.or v.1`), instead of keeping the first one.
+  Prove by induction on the input that the run ends with output `l.getLastD (v.1.getD false)`,
+  with `List.getLastD_cons` and the one-step lemmas on a cons and on the empty list.
+dead: []
