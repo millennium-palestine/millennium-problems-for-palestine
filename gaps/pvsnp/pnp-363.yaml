@@ -1,0 +1,36 @@
+id: pnp-363
+problem: pvsnp
+title: "Case split on a polynomial-time decision: run one of two polynomial-time maps"
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-009
+statement: |
+  ∀ (p : Lang) (f g : List Bool → List Bool), InP p →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) f) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) g) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool)
+      (fun z => if p z = true then f z else g z))
+context: |
+  The case combinator that pnp-357 needs. Its map returns its input unchanged on a state that
+  does not have the shape of pnp-362, and rewrites a state that has it. So the map must choose
+  between two polynomial-time maps according to a polynomial-time decision of the input. Neither
+  composition (pnp-006) nor parallel composition (pnp-009) gives the choice: composition runs one
+  map after the other, and pnp-009 returns both answers. This gap states the choice itself, with
+  the decision and both branches as hypotheses, so that pnp-357 can use it on every input.
+  It does not decide P vs NP.
+sketch: |
+  Let M_p, M_f, M_g be the machines of the hypotheses. Copy the input to a spare stack, as in
+  pnp-009, and run M_p on the first stack. The answer bit is then on top, and the spare stack
+  still holds the input. Branch on that bit: if it is true, run M_f on the copy, otherwise run
+  M_g on it. Each branch is a machine of the hypotheses, so the total time is the sum of the
+  three times plus a constant, a polynomial in the input length. The output of the chosen branch
+  is the output of the whole machine, and it equals fun z => if p z = true then f z else g z by
+  the branch on the answer bit.
+dead: []
