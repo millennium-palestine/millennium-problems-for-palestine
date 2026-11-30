@@ -1,0 +1,29 @@
+id: bsd-525
+problem: bsd
+title: 'Toeplitz symbol nonvanishing at p = 19: for a short cubic x³ + ax + b over F_19 with nonzero discriminant, the 9×9 determinant of the symbols c_s + d_s·Y, K = 9, is nonzero'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (a b : ZMod 19), 4 * a ^ 3 + 27 * b ^ 2 ≠ 0 →
+    ∀ g : Polynomial (ZMod 19),
+      g = (Polynomial.X ^ 3 + Polynomial.C a * Polynomial.X + Polynomial.C b) ^ ((19 - 1) / 2) →
+      (Matrix.of (fun (i t : Fin ((19 - 1) / 2)) =>
+        Polynomial.C (g.coeff ((19 - 1) / 2 + (i : ℕ) - (t : ℕ))) +
+          Polynomial.C (g.coeff ((19 - 1) / 2 + (i : ℕ) - (t : ℕ) + 19)) * (Polynomial.X : Polynomial (ZMod 19)))).det ≠ 0
+context: |
+  The p = 19 instance of bsd-254 (Toeplitz symbol nonvanishing), split off in the same way as the p = 13 and p = 17
+  instances (bsd-339, bsd-524). Here K = (p − 1)/2 = 9 and g = f⁹ with f = X³ + aX + b, so deg g = 27 < 2p = 38. The
+  Y-part of the matrix sits at indices K + i − t + 19 with |i − t| ≤ 8, and is nonzero only at the coefficients of
+  X^20..X^27 of g. The proposer checked the finite form with sympy over all 342 pairs (a, b) with nonzero discriminant
+  (every one has some y in F_19 with nonzero determinant), which is evidence only. This is one prime of bsd-254; the
+  general prime statement remains open and is not a Millennium step.
+sketch: |
+  Same bridge as bsd-339 and bsd-524: unfold g = (X³ + aX + b)^9 by ring, read off the coefficients by
+  Polynomial.coeff_add, coeff_C_mul_X_pow and coeff_X_pow, and write the 9×9 matrix as entries c + d * y over
+  ZMod 19. The finite statement ∀ a b : ZMod 19, 4 a³ + 27 b² ≠ 0 → ∃ y : ZMod 19, det(c + d y) ≠ 0 is closed by
+  decide +kernel (split on a and b with fin_cases if needed), or reduce the determinant to a closed polynomial in y
+  computed by sympy. Transfer back with RingHom.map_det and Polynomial.evalRingHom y.
+dead: []
