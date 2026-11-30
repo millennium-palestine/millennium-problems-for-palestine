@@ -1,0 +1,39 @@
+id: pnp-371
+problem: pvsnp
+title: "A concatenation of pair lists folds in two steps, the second from the stack of the first with the witness advanced by its leaf count"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+      F = (fun st b => match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+      ∀ (p q : List (Bool × Bool)) (s w : List Bool),
+        ((p ++ q).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (s, w, none) =
+          (q.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F
+            (((p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (s, w, none)).1,
+              w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2), none)
+context: |
+  Step toward pnp-152 (the fold relation of pnp-133 read on a list of pairs). The fold of a
+  concatenation of two pair lists is the fold of the second list, started from the stack that the
+  first list leaves, with the witness advanced by the leaf count of the first list. Two facts are
+  combined: the fold of a concatenation splits at the boundary (the fold-append law of pnp-173),
+  and a run of pairs consumes exactly one witness bit per leaf pair (the witness part of pnp-367).
+  This is the witness tie needed to chain two blocks of the pnp-152 fold. It is a statement about
+  the fold alone; it does not decide P vs NP, and it is not a polynomial-time claim.
+sketch: |
+  Write the witness-drop law as a helper: by induction on the first list, generalising the stack
+  and the witness, the fold of the pair list leaves the witness dropped by its leaf count, with a
+  clean pending bit. Each of the four pair kinds computes the two-bit state explicitly by cases on
+  (a, c), and the leaf pair (false, false) drops one witness bit, which is the count shift in
+  countP. Then split the fold of the concatenation with List.flatMap_append and List.foldl_append,
+  and rewrite the first fold by the helper: the second fold starts from the stack of the first and
+  the witness w.drop (countP p).
+dead: []
