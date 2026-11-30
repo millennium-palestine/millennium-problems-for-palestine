@@ -1,0 +1,35 @@
+id: pnp-386
+problem: pvsnp
+title: A run of at least one (true, true) pair on a stack of at most one cell leaves the single cell true
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (k : ℕ) (s w : List Bool), s.length ≤ 1 →
+    (List.replicate (k + 1) [true, true]).flatten.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) (s, w, none)
+    = ([true], w, none)
+context: |
+  Short-stack case of pnp-385. The fold of pnp-133 starts from the empty stack, and the stack is
+  padded with false when it has fewer than two cells (headD and drop). So a run of NAND pairs on a
+  stack of at most one cell does not keep the cells below the top: the first NAND of a cell x with
+  the padding false is true, and the stack becomes [true], which a further NAND leaves unchanged.
+  This is the block that the pnp-152 decomposition needs from the empty stack, where pnp-385 does
+  not apply, since its hypothesis needs k+1 cells. The statement is a finite computation on the
+  stack and does not decide P vs NP.
+sketch: |
+  Induction on k, generalizing s and w. For one pair, check the cases s = [] and s = [a] by computation:
+  the first true sets the pending bit, and the second true gives NAND(headD, false) = true on a stack
+  of at most one cell, so the result is [true] and w is unchanged. For k + 2 pairs, rewrite the
+  replicate as one pair followed by k + 1 pairs (List.replicate_succ, List.flatten_cons,
+  List.foldl_append). The first pair turns s into [true], which has length 1, and the induction
+  hypothesis gives [true] again.
+dead: []
