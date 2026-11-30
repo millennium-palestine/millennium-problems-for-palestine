@@ -1,0 +1,39 @@
+id: pnp-358
+problem: pvsnp
+title: Iterating the reachable-flag step n times gives the two flags of the fold after n steps
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+depends: []
+statement: |
+  ∀ (R : ℕ → Bool → Bool → Bool) (x : List Bool) (S : List Bool → List Bool),
+    (∀ (k : ℕ) (f1 f2 : Bool),
+      S (pair x (List.replicate k false ++ [f1, f2])) =
+        pair x (List.replicate (k + 1) false ++ [
+          (f1 && R k false false) || (f2 && R k true false),
+          (f1 && R k false true) || (f2 && R k true true)])) →
+    ∀ n : ℕ, S^[n] (pair x (List.replicate 0 false ++ [false, true])) =
+      pair x (List.replicate n false ++ [
+        ((List.range n).foldl (fun (T : Bool × Bool) (k : ℕ) =>
+          ((T.1 && R k false false) || (T.2 && R k true false),
+           (T.1 && R k false true) || (T.2 && R k true true))) (false, true)).1,
+        ((List.range n).foldl (fun (T : Bool × Bool) (k : ℕ) =>
+          ((T.1 && R k false false) || (T.2 && R k true false),
+           (T.1 && R k false true) || (T.2 && R k true true))) (false, true)).2])
+context: |
+  Pure list logic, no machine. The step of pnp-357 is a map on the state pair x (replicate k false ++ [f1, f2]),
+  and its flags are the fold step of pnp-343 for the relation R k. This gap says that n applications of such a step
+  from the start state pair x [false, true] give the state pair x (replicate n false ++ [a, b]), where (a, b) is the
+  fold over the first n relations, started from (false, true). It is the iterate form that pnp-214 needs, so the
+  chain decision of pnp-152 becomes a polynomial-time iterate. It does not decide P vs NP.
+sketch: |
+  Induction on n. The case 0 is definitional: the fold over the empty range is (false, true), and the replicate of 0
+  is empty. For the step, Function.iterate_succ_apply' gives S^[n+1] y = S (S^[n] y). The induction hypothesis
+  rewrites S^[n] y to pair x (replicate n false ++ [a, b]), and the hypothesis on S with f1 = a and f2 = b gives
+  pair x (replicate (n + 1) false ++ [new flags]). On the fold side, List.range_succ and List.foldl_append reduce the
+  fold over n + 1 relations to one more application of the fold step at k = n, which is the same flag formula. The
+  two sides agree, and the proof is a short induction with simp on List.range_succ and List.foldl_append.
+dead: []
