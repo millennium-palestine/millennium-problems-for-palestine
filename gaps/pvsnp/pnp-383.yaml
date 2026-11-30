@@ -1,0 +1,34 @@
+id: pnp-383
+problem: pvsnp
+title: A run of (false, true) pairs in the fold copies the top of the stack, once per pair
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (k : ℕ) (s w : List Bool),
+    (List.replicate k [false, true]).flatten.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) (s, w, none)
+    = (List.replicate k (s.headD false) ++ s, w, none)
+context: |
+  Companion of pnp-382 in the fold of pnp-133. A pair (false, true) is the copy instruction: it pushes the
+  top of the stack again, and reads no witness bit. This gap says that a run of k such pairs from any stack s
+  pushes the top value k times, leaves the witness w unchanged, and leaves the rest of the stack unchanged.
+  The copies all carry the same value, because a copy puts the top value back on top. The statement is true
+  by induction on k, and it is an hour-sized list-level lemma. It does not decide P vs NP. It is one of the
+  pieces that the block decomposition of pnp-152 needs for the copy blocks of the fold.
+sketch: |
+  Induction on k, generalizing s. Base case: both sides are (s, w, none). Step: List.replicate_succ and
+  List.flatten_cons give the list [false, true] ++ (replicate k [false, true]).flatten, and List.foldl_append
+  splits the fold. Evaluating the first pair from (s, w, none) gives (s.headD false :: s, w, none), since the
+  pending bit false meets b = true in the else branch with b true. Apply the induction hypothesis to
+  s.headD false :: s. Its top is s.headD false, so the result is replicate k (s.headD false) ++ (s.headD false :: s),
+  which equals replicate (k + 1) (s.headD false) ++ s by List.replicate_succ' and List.append_assoc.
+dead: []
