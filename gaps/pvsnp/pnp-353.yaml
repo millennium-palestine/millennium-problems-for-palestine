@@ -1,0 +1,35 @@
+id: pnp-353
+problem: pvsnp
+title: The unary count of the rows k at most |x| with k(k+1) at most 2|x| is polynomial-time
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-004
+- pnp-060
+- pnp-087
+- pnp-242
+- pnp-345
+- pnp-352
+statement: |
+  ∃ q : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) q) ∧
+    ∀ x : List Bool, q x = List.replicate ((List.range (x.length + 1)).countP
+      (fun k => decide (k * (k + 1) ≤ 2 * x.length))) true
+context: |
+  The row count of the triangular table of pnp-152. The rows of the table are indexed by k, and row k has k + 1 cells,
+  so the table has as many complete rows as there are k with k(k+1)/2 at most the input length. This gap computes that
+  count, in unary, from the input alone. Its bound k(k+1) at most 2|x| is the triangular test of pnp-345, stated with
+  the counter in the second component of the pair encoding, which pnp-352 moves to the first. The count is the unary
+  count of pnp-242 applied to that test. It is a counting closure lemma. It does not state any table, any CYK
+  recurrence, or any machine, and it does not decide P vs NP.
+sketch: |
+  Let C be the triangular test of pnp-345 and D = C ∘ swap, so that D (pair x (replicate k false)) = C (pair (replicate k
+  false) x), which is decided by k(k+1) at most 2|x| (pnp-352). Its negation is in P by pnp-004, and pnp-060 gives the map
+  z ↦ z ++ [D z]. Reversing the output (pnp-087) gives a map whose head is the bit D z. Then pnp-242 applied to that map
+  returns the unary count of the true bits over k at most |x|, which is the count of the statement.
+dead: []
