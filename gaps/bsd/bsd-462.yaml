@@ -5,7 +5,11 @@ status: open
 imports:
 - Mathlib
 open: []
-depends: []
+depends:
+- bsd-463
+- bsd-464
+- bsd-465
+- bsd-466
 statement: |
   letI : Fact (Nat.Prime 131) := ⟨by norm_num⟩
     ∀ a b : ZMod 131, (∑ x : ZMod 131, quadraticChar (ZMod 131) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (131 : ℤ)
@@ -13,14 +17,15 @@ context: |
   The prime 131 instance of bsd-142 (the Hasse–Weil character sum bound, the deep input of Hasse's bound in
   character-sum form). bsd-142 is for every prime p ≠ 2 and is walled; this gap settles the single prime 131 with a
   finite check over all coefficient pairs (a, b), singular ones included, so it does not need the discriminant
-  hypothesis. Over F_131 the sum lies in [−131, 131], and the bound (sum)² ≤ 524 says |sum| ≤ 22. It is true: by
+  hypothesis. The check is carried out in four slices of a (bsd-463 to bsd-466), since one file with the whole
+  check took more than 35 minutes locally. Over F_131 the sum lies in [−131, 131], and the bound (sum)² ≤ 524 says |sum| ≤ 22. It is true: by
   bsd-141 the sum is #E(F_131) − 132, and Hasse gives |#E − 132| ≤ 2√131 < 23, so |sum| ≤ 22; the finite check does
   not need this. It does not give any other prime, so it is a case split of bsd-142 and does not decide any
   Millennium problem. Companion of bsd-427 (p = 5) through bsd-448 (p = 61), of the p = 53 slices bsd-442 to bsd-446,
   and of the proposals for p = 67 to p = 127.
 sketch: |
-  Introduce the instance Fact (Nat.Prime 131) by norm_num. Rewrite quadraticChar (ZMod 131) y as the table of its
-  values on y.val (a 131-entry list of integers in {0, 1, −1}, checked for each y by fin_cases and rfl), then close
-  the universally quantified finite check over the 17161 pairs (a, b) with decide +kernel. Native decide is not
-  allowed. The same shape as bsd-448 (p = 61).
+  Case split on a.val: every a : ZMod 131 has a.val < 131 (ZMod.val_lt), so one of the four slice hypotheses holds
+  (bsd-463: a.val < 33, bsd-464: 33 ≤ a.val < 66, bsd-465: 66 ≤ a.val < 99, bsd-466: 99 ≤ a.val). Intro a and b,
+  split on the four ranges with omega, and apply the matching slice to a and b. The four slices are accepted
+  solution modules, so the proof imports them. Native decide is not allowed.
 dead: []
