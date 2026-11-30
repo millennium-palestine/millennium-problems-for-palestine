@@ -1,0 +1,26 @@
+id: pnp-361
+problem: pvsnp
+title: The last bit of a polynomial-time map is a polynomial-time language
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-008
+statement: |
+  ∀ G : List Bool → List Bool,
+    TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) G →
+      InP (fun x => (G x).getLastD false)
+context: |
+  Composition of the last-bit language with a polynomial-time map. In pnp-359 the decision is the
+  last flag of the iterate of a polynomial-time step, and the iterate ends with the two flags, so
+  it is the last bit of a polynomial-time map. This gap is the form that pnp-359 uses. It
+  depends only on pnp-008 on main, and the last-bit language is inlined in its proof file until
+  pnp-360 merges. Nothing here decides P vs NP.
+sketch: |
+  Apply pnp-008 with L the last-bit language and f = G. The last-bit machine is the one of
+  pnp-360, copied into the proof file as a helper, so the proof needs no sibling module.
+dead: []
