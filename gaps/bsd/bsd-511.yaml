@@ -1,0 +1,19 @@
+id: bsd-511
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 173, slice 87 ≤ a.val < 130: for a, b in F_173 with 87 ≤ a.val ∧ a.val < 130 the square of Σ_x χ(x³ + ax + b) is at most 4·173'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 173) := ⟨by norm_num⟩
+    ∀ a b : ZMod 173, 87 ≤ a.val → a.val < 130 → (∑ x : ZMod 173, quadraticChar (ZMod 173) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (173 : ℤ)
+context: |
+  Slice of bsd-508 (the prime 173 instance of bsd-142), one of four a-slices by a.val. A finite decide check over the
+  43 coefficient pairs (a, b) with 87 ≤ a.val ∧ a.val < 130 (all b). Same table method as bsd-447 (the prime 59 instance). It is
+  true, since the bound is the Hasse–Weil bound for p = 173. It does not decide any Millennium problem.
+sketch: |
+  Prove the table identity quadraticChar (ZMod 173) y = table.getD y.val 0 for every y by fin_cases y <;> rfl,
+  rewrite with it, and close the closed proposition by decide +kernel. Native decide is not allowed.
+dead: []
