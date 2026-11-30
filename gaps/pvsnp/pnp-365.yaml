@@ -8,22 +8,25 @@ imports:
 open:
 - MPP.PvsNP
 - Turing
-depends: []
+depends:
+- pnp-127
 statement: |
   ∀ (p : Lang) (f : List Bool → List Bool), InP p →
     Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) f) →
     Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool)
       (fun z => p z :: f z))
 context: |
-  The second ingredient of the case combinator for pnp-363. The decision p and the map f must run
-  on the same input, so the machine has to keep a copy of the input, run the decision machine on
-  it, and then output the answer bit followed by the output of f. This is the sequential step that
-  pnp-363 needs before the selection of pnp-364. It does not decide P vs NP.
+  The second ingredient of the case combinator for pnp-363. The decision p and the map f run on
+  the same input and the answer bit goes in front of the output of f. The earlier sketch (copy the
+  input and move the answer bit to the bottom of the output stack) was not needed: the output of a
+  TM2 machine is read from the top, and the concatenation lemma pnp-127 already runs two maps on one
+  input. So the statement follows from pnp-127 and the fact that a P decision is a map with output
+  [p z]. It is the step pnp-363 needs before the selection of pnp-364. It does not decide P vs NP.
 sketch: |
-  Let M_p be a machine for p (from InP p) and M_f a machine for f. Copy the input to a spare
-  stack, as in pnp-009, and run M_p on the first stack. Its answer symbol is then on top of the
-  first stack; move it to the bottom of the output stack. Then run M_f on the copy. The output
-  of M_f is the rest of the output, so the answer bit ends in front of f z. The time is the sum
-  of the run times of M_p and M_f on the input, plus a copy step linear in the input length,
-  which is a polynomial in the input length.
+  No new machine is needed. By InP p there is a machine for p with output encodeBool (p z),
+  and encodeBool b = [b]; the same machine, with the output type read as List Bool, is a
+  polynomial-time map z ↦ [p z] (same time bound, same outputsFun). Apply pnp-127 to the maps
+  z ↦ [p z] and f: it gives a polynomial-time h with h z = [p z] ++ f z for every z. Since
+  [b] ++ l = b :: l, h z = p z :: f z. The pnp-127 step already runs both maps on the same input,
+  so the erased-stack problem of pnp-006 does not arise here.
 dead: []
