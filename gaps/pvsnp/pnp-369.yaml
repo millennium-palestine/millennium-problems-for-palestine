@@ -1,0 +1,42 @@
+id: pnp-369
+problem: pvsnp
+title: "Existential witness split of the fold over two pair lists"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+      F = (fun st b => match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+      ∀ (A B : List (Bool × Bool)) (s : List Bool) (Q : List Bool → Prop),
+        (∃ W : List Bool, W.length ≤ A.countP (fun q : Bool × Bool => !q.1 && !q.2) + B.countP (fun q : Bool × Bool => !q.1 && !q.2) ∧
+          Q (((A ++ B).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (s, W, none)).1) ↔
+        (∃ wA wB : List Bool, wA.length = A.countP (fun q : Bool × Bool => !q.1 && !q.2) ∧
+          wB.length ≤ B.countP (fun q : Bool × Bool => !q.1 && !q.2) ∧
+          Q ((B.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F
+            (((A.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (s, wA, none)).1, wB, none)).1)
+context: |
+  Step toward pnp-152, the glue that replaces the witness of the whole fold by one witness segment
+  per block of the chain. A witness of length at most the total leaf count of A ++ B for the output
+  predicate Q gives an exact witness wA for A and a witness wB for B, whose stack after A is the
+  stack that A leaves from wA alone. Conversely the two segments concatenate to a witness of the
+  whole with length at most the total. This is the existential-split lemma that the chain relation
+  needs. It is a fact about the fold alone, with no polynomial-time claim, and it does not decide
+  P vs NP.
+sketch: |
+  Forward direction: from W take wA as the first leaf-count bits of W padded with false, so wA has
+  exactly the leaf count of A and agrees with W on every leaf index. The leftover of A on W is
+  W.drop (leaf count of A) by the consumption lemma, which is wB, and its length is at most the leaf
+  count of B by the bound on W. The stack after A depends only on the leaf prefix (prefix
+  determinism), so it equals the stack after A on wA, and the B part is the same fold.
+  Backward direction: concatenate wA and wB. Its length is the leaf count of A plus |wB|, and the
+  stack after A on wA ++ wB equals the stack after A on wA by prefix determinism, and the leftover
+  is wB because wA has exactly the leaf count of A.
+dead: []
