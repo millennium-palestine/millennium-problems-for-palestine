@@ -1,0 +1,25 @@
+id: bsd-477
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 139 for the coefficients a with 35 ≤ a.val < 70: for every such a and every b in F_139 the square of Σ_x χ(x³ + ax + b) is at most 4·139'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 139) := ⟨by norm_num⟩
+    ∀ a b : ZMod 139, 35 ≤ a.val → a.val < 70 → (∑ x : ZMod 139, quadraticChar (ZMod 139) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (139 : ℤ)
+context: |
+  The slice 35 ≤ a.val < 70 of the prime 139 instance of bsd-142 (the Hasse–Weil character sum bound). bsd-142
+  is for every prime p ≠ 2 and is walled; this gap checks the coefficients a in this slice against all b in
+  F_139, with singular cubics included, so it does not need the discriminant hypothesis. It is true: for
+  nonsingular cubics the sum is #E(F_139) − 140 by bsd-141 and Hasse gives |sum| ≤ 2·√139 (so the square is at
+  most 4·139); for singular cubics the sum is 0 or ±1 by a direct computation, so its square is at most 1. It
+  does not give any other prime, so it is a case split of bsd-142 and does not decide any Millennium problem.
+  Split into four slices (bsd-476 to bsd-479) because the whole check for p = 139 takes too long for one checker
+  run, the same reason as bsd-462 to bsd-466 for p = 131.
+sketch: |
+  Fix a in the slice and b; the statement is one finite check over the 139 values of x. Use the quadratic
+  character table (a 139-entry list, checked for each y by fin_cases and rfl), then decide +kernel over the
+  slice of pairs (a, b). Native decide is not allowed. Same shape as bsd-463.
+dead: []
