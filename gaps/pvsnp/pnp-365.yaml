@@ -1,0 +1,29 @@
+id: pnp-365
+problem: pvsnp
+title: "A polynomial-time decision can be prefixed to a polynomial-time map"
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends: []
+statement: |
+  ∀ (p : Lang) (f : List Bool → List Bool), InP p →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) f) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool)
+      (fun z => p z :: f z))
+context: |
+  The second ingredient of the case combinator for pnp-363. The decision p and the map f must run
+  on the same input, so the machine has to keep a copy of the input, run the decision machine on
+  it, and then output the answer bit followed by the output of f. This is the sequential step that
+  pnp-363 needs before the selection of pnp-364. It does not decide P vs NP.
+sketch: |
+  Let M_p be a machine for p (from InP p) and M_f a machine for f. Copy the input to a spare
+  stack, as in pnp-009, and run M_p on the first stack. Its answer symbol is then on top of the
+  first stack; move it to the bottom of the output stack. Then run M_f on the copy. The output
+  of M_f is the rest of the output, so the answer bit ends in front of f z. The time is the sum
+  of the run times of M_p and M_f on the input, plus a copy step linear in the input length,
+  which is a polynomial in the input length.
+dead: []
