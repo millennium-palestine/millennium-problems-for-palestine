@@ -1,0 +1,25 @@
+id: pnp-350
+problem: pvsnp
+title: The triangular position j(j+1)/2 + (j - i) determines its cell (i, j)
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ i j i' j' : ℕ, i ≤ j → i' ≤ j' →
+    j * (j + 1) / 2 + (j - i) = j' * (j' + 1) / 2 + (j' - i') → i = i' ∧ j = j'
+context: |
+  Step toward pnp-152. The table of the interval relation is listed by position: the cell (i, j) sits at the
+  triangular position j(j+1)/2 + (j - i) (pnp-292 orders the cells so that the split cells come first).
+  pnp-291 gives the existence of a cell for each position below the total count. This gap is the uniqueness
+  half: two cells with the same position are equal. Without it the table would not define a function of the
+  interval, and the table invariant of pnp-287 could not be stated for positions. It is pure arithmetic on
+  natural numbers: no machine, no list of pairs, no polynomial bound, and it does not decide P vs NP.
+sketch: |
+  The cell (i, j) with i ≤ j has position in [T j, T j + j], where T j = j(j+1)/2, because 0 ≤ j - i ≤ j.
+  Also T (j + 1) = T j + (j + 1), so T is monotone, and the blocks [T j, T j + j] for different j are disjoint.
+  If j < j', then T j + j < T (j + 1) ≤ T j' ≤ position of (i', j'), so the two positions differ. Hence j = j',
+  and then j - i = j - i' gives i = i'. The step identity T (j + 1) = T j + (j + 1) is the one of pnp-291, and
+  monotonicity follows from it by monotone_nat_of_le_succ.
+dead: []

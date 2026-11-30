@@ -1,0 +1,22 @@
+id: pnp-351
+problem: pvsnp
+title: A cell (i, k) whose right end k is at least j comes at or after the position of (i, j)
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ i j k : ℕ, i ≤ j → j ≤ k →
+    j * (j + 1) / 2 + (j - i) ≤ k * (k + 1) / 2 + (k - i)
+context: |
+  Step toward pnp-152. The index map for the left read of a table cell (i, j) is the position of the cell (i, k)
+  for a split index k = i + m + 1, where m is a unary index. Such a split is valid only when k < j. For m too large,
+  k ≥ j, and the read must give a false bit so that the OR over the splits ignores it. The read of the table at a
+  position that is not yet written returns false, so it is enough that the position of (i, k) is at least the
+  current position j(j+1)/2 + (j - i) of (i, j) when k ≥ j. This gap states exactly that monotonicity. It is pure
+  arithmetic on natural numbers: no machine, no list of pairs, no polynomial bound, and it does not decide P vs NP.
+sketch: |
+  Since j ≤ k, j(j+1) ≤ k(k+1), so the halves satisfy j(j+1)/2 ≤ k(k+1)/2 (Nat.div_le_div_right). Also j - i ≤ k - i
+  because j ≤ k (omega). Add the two inequalities.
+dead: []
