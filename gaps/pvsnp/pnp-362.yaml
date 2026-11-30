@@ -1,0 +1,41 @@
+id: pnp-362
+problem: pvsnp
+title: The pair encodings whose witness is a run of false symbols followed by two free bits form a polynomial-time language
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-010
+- pnp-011
+- pnp-021
+- pnp-025
+- pnp-026
+- pnp-085
+statement: |
+  ∃ L : Lang, InP L ∧
+    ∀ z : List Bool, L z = true ↔
+      ∃ (x : List Bool) (k : ℕ) (f1 f2 : Bool), z = pair x (List.replicate k false ++ [f1, f2])
+context: |
+  The shape test that pnp-357 needs. The step of the boundary chain reads a state pair x (replicate k false ++ [f1, f2]),
+  and the map of pnp-357 may only rewrite such states; every other input must be returned unchanged. To decide the
+  shape in polynomial time one needs a language, on all binary strings, that is true exactly on the pair encodings of
+  this shape. This gap states it. It is a structural lemma about the pair encoding and does not decide P vs NP.
+  Only the membership of the shape is new: the decoding of the instance and of the witness, the validity check of the
+  pair encoding and the closure of P under conjunction are already proved.
+sketch: |
+  Let d be the decoder of pnp-021 and e the witness projection of pnp-025, both polynomial-time. A string z is a pair
+  encoding exactly when pair (d z) (e z) = z: if z = pair x w then d z = x and e z = w by pnp-021 and pnp-025, and in the
+  other direction the equality exhibits z as pair (d z) (e z). The map z ↦ pair z (pair (d z) (e z)) is polynomial-time by
+  pnp-026 and composition (pnp-006), and the equality of its two components is the language of pnp-085 applied to it.
+  So the validity test is polynomial-time. The shape test on the witness w = e z is the new step: w has the form
+  replicate k false ++ [f1, f2] exactly when its length is at least two and every symbol before the last two is false.
+  A single left-to-right pass with a two-cell buffer for the last two symbols decides this, in the style of pnp-122.
+  The language L is the conjunction (pnp-011) of the validity test with the shape test composed with e (pnp-006).
+  For a pair x w, L (pair x w) holds exactly when w has the shape, and for a string that is not a pair encoding the
+  validity test fails, which gives the iff of the statement.
+dead: []
