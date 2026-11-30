@@ -1,0 +1,28 @@
+id: bsd-530
+problem: bsd
+title: 'Frobenius fixed points in a finite-field extension: x^p = x holds exactly for the images of ZMod p'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Algebra (ZMod p) K] (x : K),
+    x ^ p = x ↔ ∃ a : ZMod p, algebraMap (ZMod p) K a = x
+context: |
+  The first coordinate-level step toward bsd-089 (the degree form positivity, which is the Frobenius input of Hasse's
+  bound). Over an extension K of the prime field F_p, the p-power Frobenius x ↦ x^p fixes exactly the prime field.
+  The points of E(F_p) are the points of E(K) whose coordinates are Frobenius-fixed, so this identifies the rational
+  points as the fixed points of the Frobenius, which is what bsd-089 needs when it counts E(F_p) as the kernel of
+  1 − π. The statement is true for every field K with an F_p-algebra structure: the polynomial X^p − X has at most p
+  roots, and the p elements of the image of F_p are p distinct roots. Nothing about algebraic closure is needed. This
+  gap is not a Millennium step and does not prove Hasse's bound.
+sketch: |
+  The direction from a prime field element to a fixed point is ZMod.pow_card together with map_pow. For the other
+  direction, let S be the image of ZMod p in K, which has p elements by injectivity of algebraMap. The polynomial
+  X^p − X over K has natural degree p and is nonzero, so its root multiset has card at most p (Polynomial.card_roots').
+  The finset S is contained in the toFinset of the roots, so the two finsets are equal by
+  Finset.eq_of_subset_of_card_le. A fixed point x is a root, hence lies in S. The degree is Polynomial.natDegree_sub_eq_left_of_natDegree_lt
+  with natDegree_X_pow and natDegree_X. Checked locally with lake env lean on a scratch copy of the statement (proof
+  elaborates with no sorry); the final proof text goes in the solution pull request.
+dead: []
