@@ -1,0 +1,44 @@
+id: pnp-347
+problem: pvsnp
+title: Appending the row test bit to the second component of the pair encoding is polynomial-time
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-004
+- pnp-006
+- pnp-021
+- pnp-025
+- pnp-026
+- pnp-031
+- pnp-032
+- pnp-036
+- pnp-051
+- pnp-060
+statement: |
+  ∃ s : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) s) ∧
+    (∀ z : List Bool, (s z).length = z.length + 1) ∧
+    ∀ w u : List Bool, s (pair w u) = pair w (u ++ [decide (u.length * (u.length + 1) ≤ 2 * w.length)])
+context: |
+  One step of a row search for the CYK index of pnp-152. The bit appended to the second component is
+  the test u.length * (u.length + 1) ≤ 2 * w.length, which says that the row index u.length is at most
+  the largest j with j (j + 1) / 2 ≤ |w| (the triangular index of pnp-345 and pnp-346). The test is a
+  composition of proved gaps: two unary products (pnp-032) and a unary sum (pnp-031) on the pair
+  encoding, a comparison of lengths (pnp-051), and the complement and append machinery of pnp-004 and
+  pnp-060. Iterating the step pnp-348 gives a list of test bits, and pnp-349 turns that list into a
+  polynomial-time table. This gap only proves that one step is polynomial-time; it does not decide
+  P vs NP.
+sketch: |
+  Let S be the length comparison of pnp-051 and let P z = pair (L z) (G z), where L z is the unary
+  replicate of |e z| * |e z| + |e z| (pnp-032 on pair (e z) (e z), then pnp-031 with |e z|) and G z is
+  the unary replicate of |d z| + |d z| (pnp-031 on pair (d z) (d z)). The language D z = !(S (P z)) is
+  in P by pnp-036 and pnp-004. Then pnp-060 gives a polynomial-time map s with s z = z ++ [!D z] =
+  z ++ [S (P z)]. On z = pair w u, the decoders d and e return w and u, and S (P z) is the test
+  u.length * (u.length + 1) ≤ 2 * w.length. The equation on pair w u follows from pair w (u ++ [b]) =
+  pair w u ++ [b] and the length facts.
+dead: []
