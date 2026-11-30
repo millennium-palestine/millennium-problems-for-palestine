@@ -1,0 +1,37 @@
+id: pnp-355
+problem: pvsnp
+title: The dipping case of the pnp-287 recurrence for balanced slices of a pnp-133 pair list (both sides false when a slice is not nonnegative)
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (q : List (Bool × Bool)) (B : ℕ → ℕ → Prop),
+      (∀ a b : ℕ, B a b ↔ ((∀ l, l ≤ b - a → 0 ≤ ((((q.drop a).take (b - a)).map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take l).sum) ∧ (((q.drop a).take (b - a)).map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0)) →
+      ∀ (P : ℕ → ℕ → Bool → Bool → Prop) (X : ℕ → ℕ → Bool × Bool → Prop),
+      (∀ i j : ℕ, ∀ r : Bool × Bool, i < j → X i j r → B i j) →
+      (∀ i j : ℕ, ∀ u v : Bool, P i j u v → (∃ b : Bool, (q.drop i).take 1 = [(false, b)]) ∧ (q.drop (j - 1)).take 1 = [(true, true)]) →
+      ∀ i j : ℕ, ∀ r : Bool × Bool, i + 2 ≤ j → ¬ B i j →
+        ¬ ((∃ u : Bool, P i j u r.1 ∧ ∃ g' : Bool, X (i + 1) (j - 1) (u, g') ∧ r.2 = !(g' && r.1)) ∨
+           (∃ k : ℕ, i < k ∧ k < j ∧ ∃ g1 : Bool, X i k (r.1, g1) ∧ X k j (g1, r.2)))
+context: |
+  Step toward pnp-152, the dipping case left open by the pnp-152 stuck report. The statement of pnp-326 (proposal PR #1765)
+  quantifies the interval recurrence over every slice (i, j) of a pair list q, while the nonnegative case is the one its
+  sketch covers. This gap covers the rest. Let
+  B a b say that the slice of q from a to b is balanced and has nonnegative prefix sums. If the slice from i to j is not B,
+  and i + 2 <= j <= |q|, then neither the primitive disjunct nor the split disjunct of the recurrence holds, whatever the
+  relations X and P are, as long as X i j holds only on B slices (hypothesis hX) and P gives the first and last pair of the
+  slice (hypothesis hP). The argument is pure prefix-sum arithmetic on pairs: the sum of a slice is the difference of prefix
+  sums, a first pair (false, b) contributes +1 and a last pair (true, true) contributes -1. It does not decide P vs NP and
+  does not state any table, machine or polynomial bound.
+sketch: |
+  Let g k be the sum of the first k values of the pair weight (-1 for (true, true), 0 for (true, false), +1 otherwise).
+  Then B a b is equivalent to: g a <= g m for all a <= m <= b, and g b = g a. For the primitive disjunct, the first pair gives
+  g (i + 1) = g i + 1 and the last pair gives g j = g (j - 1) - 1; the inner relation on (i + 1, j - 1) (when i + 1 < j - 1,
+  by hX and the equivalence) gives g m >= g (i + 1) on [i + 1, j - 1] and g (j - 1) = g (i + 1), so B i j holds, which
+  contradicts the hypothesis. For the split disjunct with i < k < j, hX gives B i k and B k j, so g k = g i, g j = g k, and g m
+  is at least g i on [i, j]; so B i j holds, again a contradiction. The Lean proof (compiled locally, no sorry) follows this
+  route with the helper identities g (a + l) = g a + the sum of the first l pair weights of the slice, and the take/take
+  identity for prefixes of slices.
+dead: []
