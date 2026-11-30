@@ -1,0 +1,24 @@
+id: bsd-451
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 73: for every a, b in F_73 the square of Σ_x χ(x³ + ax + b) is at most 4·73'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 73) := ⟨by norm_num⟩
+    ∀ a b : ZMod 73, (∑ x : ZMod 73, quadraticChar (ZMod 73) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (73 : ℤ)
+context: |
+  The prime 73 instance of bsd-142 (the Hasse–Weil character sum bound, the deep input of Hasse's bound in
+  character-sum form). bsd-142 is for every prime p ≠ 2 and is walled; this gap settles the single prime 73 with a
+  finite check over all coefficient pairs (a, b), singular ones included, so it does not need the discriminant
+  hypothesis. Over F_73 the sum lies in [−73, 73], and the bound (sum)² ≤ 292 says |sum| ≤ 17. It is true: by bsd-141
+  the sum is #E(F_73) − 74, and Hasse gives |#E − 74| ≤ 2√73 < 18, so |sum| ≤ 17; the finite check does not need
+  this. It does not give any other prime, so it is a case split of bsd-142 and does not decide any Millennium problem.
+  Companion of bsd-427 (p = 5) through bsd-450 (p = 71); see bsd-436 (p = 37) for the same method.
+sketch: |
+  Introduce the instance Fact (Nat.Prime 73) by norm_num. Replace the quadratic character by its table of values
+  on ZMod 73 (fin_cases on the element, rfl on each value), then use decide +kernel over the 5329 pairs (a, b),
+  each with a sum over the 73 elements of ZMod 73. Native decide is not allowed.
+dead: []
