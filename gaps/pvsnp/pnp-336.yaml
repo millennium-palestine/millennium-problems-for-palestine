@@ -1,0 +1,45 @@
+id: pnp-336
+problem: pvsnp
+title: A nonnegative pair list with positive total has the top of the run of its rest from the up pair at its last zero
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+      F = (fun st b => match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+      ∀ (q : List (Bool × Bool)),
+        (∀ j, j ≤ q.length → 0 ≤ ((q.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) →
+        0 < (q.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum →
+        ∀ (g : Bool) (w : List Bool),
+          ∃ (p s : List (Bool × Bool)) (c : Bool),
+            q = p ++ (false, c) :: s ∧
+            (p.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 ∧
+            (∀ j, j ≤ p.length → 0 ≤ ((p.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) ∧
+            (∀ j, j ≤ s.length → 0 ≤ ((s.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) ∧
+            (((q.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([g], w, none)).1.headD false =
+              ((s.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F
+                ([if c then ((p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([g], w, none)).1.headD false
+                  else (w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2)).headD false],
+                 (w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2)).drop (if c then 0 else 1), none)).1.headD false)
+context: |
+  Step toward pnp-152, the top-level tail of a run of the pnp-133 fold. pnp-263 splits a pair list into balanced
+  nonnegative blocks, each followed by a NAND pair, and a nonnegative tail. When the tail ends above zero, its top
+  is decided by its last unmatched up pair. This gap is one step of that reading: pnp-294 splits the tail at its
+  last zero into a balanced nonnegative prefix, one up pair (false, c) and a nonnegative rest, and pnp-332 says the
+  top of the whole run equals the top of the rest run started from the value of the up pair (the copy of the prefix
+  top when c is true, the next witness bit when c is false). This is a fact about lists of pairs and the fold: no
+  machine, no polynomial bound, no P, and it does not decide P vs NP.
+sketch: |
+  Apply pnp-294 to the height walk of q (the step H of pnp-213 and pnp-290) to get p, s, r with q = p ++ r :: s and
+  H r = 1. The step H r = 1 forces r.1 = false (the other three pairs have H equal to 0 or -1), so r = (false, c).
+  Then pnp-332 with B = p, c and R = s gives the claimed equality of tops and the balance and nonnegativity of p and s
+  are the conclusions of pnp-294. The proof file lean/MPP/Solutions/Pnp336.lean inlines the two proofs (no depends on unmerged gaps) and compiles with lake (no sorry).
+dead: []
