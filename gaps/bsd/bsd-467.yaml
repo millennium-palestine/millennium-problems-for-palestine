@@ -1,0 +1,30 @@
+id: bsd-467
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 137: for every a, b in F_137 the square of Σ_x χ(x³ + ax + b) is at most 4·137'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-468
+- bsd-469
+- bsd-470
+- bsd-471
+statement: |
+  letI : Fact (Nat.Prime 137) := ⟨by norm_num⟩
+    ∀ a b : ZMod 137, (∑ x : ZMod 137, quadraticChar (ZMod 137) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (137 : ℤ)
+context: |
+  The prime 137 instance of bsd-142 (the Hasse–Weil character sum bound, the deep input of Hasse's bound in
+  character-sum form). bsd-142 is for every prime p ≠ 2 and is walled; this gap settles the single prime 137 with a
+  finite check over all coefficient pairs (a, b), singular ones included, so it does not need the discriminant
+  hypothesis. The check is carried out in four slices of a (bsd-468 to bsd-471), as for p = 131 (bsd-462). Over F_137 the
+  sum lies in [−137, 137], and the bound (sum)² ≤ 548 says |sum| ≤ 23. It is true: by bsd-141 the sum is #E(F_137) − 138,
+  and Hasse gives |#E − 138| ≤ 2√137 < 24, so |sum| ≤ 23; the finite check does not need this. It does not give any other
+  prime, so it is a case split of bsd-142 and does not decide any Millennium problem. Companion of bsd-427 (p = 5)
+  through bsd-462 (p = 131).
+sketch: |
+  Case split on a.val: every a : ZMod 137 has a.val < 137 (ZMod.val_lt), so one of the four slice hypotheses holds
+  (bsd-468: a.val < 35, bsd-469: 35 ≤ a.val < 69, bsd-470: 69 ≤ a.val < 103, bsd-471: 103 ≤ a.val). Intro a and b,
+  split on the four ranges with omega, and apply the matching slice to a and b. The four slices are accepted
+  solution modules, so the proof imports them. Native decide is not allowed.
+dead: []
