@@ -1,0 +1,34 @@
+id: pnp-352
+problem: pvsnp
+title: InP is closed under swapping the two components of the pair encoding
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+- MPP.Solutions.Pnp006
+- MPP.Solutions.Pnp021
+- MPP.Solutions.Pnp025
+- MPP.Solutions.Pnp026
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-021
+- pnp-025
+- pnp-026
+statement: |
+  ∀ C : Lang, InP C →
+    ∃ D : Lang, InP D ∧ ∀ u w : List Bool, D (pair w u) = C (pair u w)
+context: |
+  Index step toward pnp-152. The triangular row count of pnp-242 reads its bit from a language at the instance
+  pair x (replicate k false), with the unary counter k in the second component. A language stated with the counter
+  in the first component, such as the triangular test of pnp-345, must therefore be moved to the other side of the
+  pair. This gap says that the swap costs nothing: InP is closed under exchanging the two components of the pair
+  encoding. It is a closure lemma built from merged gaps only, and it does not decide P vs NP.
+sketch: |
+  Let d be the first-component decoder of pnp-021 and e the second-component decoder of pnp-025. The map
+  h z = pair (e z) (d z) is polynomial-time by pnp-026 applied to e and d. Since e (pair w u) = u and d (pair w u) = w,
+  h (pair w u) = pair u w. Put D = C ∘ h. The map h is polynomial-time and C is in P, so D is in P by pnp-006.
+  Then D (pair w u) = C (h (pair w u)) = C (pair u w).
+dead: []
