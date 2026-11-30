@@ -1,0 +1,37 @@
+id: pnp-372
+problem: pvsnp
+title: The fold of a list of pair blocks is the iterated fold of the blocks, the stack and witness carried from one block to the next
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+      F = (fun st b => match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+      ∀ (L : List (List (Bool × Bool))) (s w : List Bool),
+        (L.flatMap fun p : List (Bool × Bool) => p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (s, w, none) =
+          L.foldl (fun (st : List Bool × List Bool × Option Bool) (p : List (Bool × Bool)) =>
+            (p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (st.1, st.2.1, none)) (s, w, none)
+context: |
+    Step toward pnp-152, the block-chain glue of the pnp-133 fold. pnp-152 cuts the witness of a balanced
+    nonnegative pair list into blocks (pnp-295, pnp-330) and needs the fold of the whole list to be the chain of
+    the block folds. pnp-371 gives this for two blocks (fold of p ++ q from the state left by p, witness advanced by
+    the leaf count of p). This gap is the n-block version: the fold of the concatenated blocks equals the left fold
+    over the blocks, each block started with the stack and witness of the previous block and the option flag at
+    none. The option flag is none after every pair list, so the restart loses nothing. Pure list and Boolean logic:
+    no machine, no polynomial bound, and it does not decide P vs NP. The statement has no depends: witness_drop is
+    inlined in the solution.
+sketch: |
+    Induction on the list of blocks, generalised over the start state with option flag none. For a cons block p,
+    the fold of p ++ rest splits (List.foldl_append) into the fold of p from the start state, then the fold of rest.
+    The witness_drop lemma (fold of a pair list from (s, w, none) is (s', w.drop leafcount, none) for some s') says the
+    block output has option flag none, so the induction hypothesis applies to the state left by p. The right-hand
+    side unfolds by List.foldl_cons to the same state. The proof compiles locally with axioms propext and Quot.sound only.
+dead: []
