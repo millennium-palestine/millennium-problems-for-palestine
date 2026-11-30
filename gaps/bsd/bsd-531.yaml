@@ -1,0 +1,30 @@
+id: bsd-531
+problem: bsd
+title: 'Frobenius preserves nonsingular affine points: if (x, y) is a nonsingular point of a Weierstrass curve over ZMod p, base changed to K, then (x^p, y^p) is too'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Algebra (ZMod p) K]
+    (W : WeierstrassCurve (ZMod p)) (x y : K),
+    WeierstrassCurve.Affine.Nonsingular (W.map (algebraMap (ZMod p) K)) x y →
+      WeierstrassCurve.Affine.Nonsingular (W.map (algebraMap (ZMod p) K)) (x ^ p) (y ^ p)
+context: |
+  The coordinate form of the p-power Frobenius on points, the first step of the Frobenius route to bsd-089. For a
+  Weierstrass curve W over F_p, the Frobenius x ↦ x^p on K is a ring endomorphism fixing the coefficients of W (they
+  lie in F_p). So it carries the curve equation to itself and carries the two partial derivatives to themselves, and a
+  nonzero partial derivative stays nonzero because the Frobenius is injective on a field. Hence it sends nonsingular
+  affine points of W over K to nonsingular affine points. This gap is one step of the Frobenius map on E(F̄_p); it
+  does not show that the map is a group homomorphism (that is a separate step through Point.map) and it does not
+  prove the degree formula of bsd-089, so bsd-089 stays open.
+sketch: |
+  Write F := frobenius K p, a ring endomorphism of K with F z = z ^ p. For a coefficient c of W, F (algebraMap c) =
+  algebraMap c, because (algebraMap c)^p = algebraMap (c^p) = algebraMap c by ZMod.pow_card. Unfold Nonsingular
+  with WeierstrassCurve.Affine.nonsingular_iff' and Equation with equation_iff'. Apply F to the equation: the
+  expression y^2 + a₁ x y + a₃ y − (x³ + a₂ x² + a₄ x + a₆) maps to the same expression at (x^p, y^p), so the equation
+  holds at (x^p, y^p) by linear_combination. For the derivative disjunct, F maps the nonzero derivative to a nonzero
+  element (map_ne_zero, F injective). Checked locally with lake env lean on a scratch copy of the statement, proof
+  elaborates with no sorry; the proof text goes in the solution pull request.
+dead: []
