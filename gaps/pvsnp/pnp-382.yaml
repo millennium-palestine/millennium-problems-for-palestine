@@ -1,0 +1,39 @@
+id: pnp-382
+problem: pvsnp
+title: A run of (false, false) pairs in the fold pushes the next witness bits onto the stack, and consumes them
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (k : ℕ) (s w : List Bool),
+    (List.replicate (2 * k) false).foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) (s, w, none)
+    = ((((w ++ List.replicate k false).take k).reverse ++ s), w.drop k, none)
+context: |
+  First step toward the witness consumption of pnp-152. In the fold of pnp-133 a pair of bits (false, false)
+  reads one witness bit and pushes it on the stack, and a pair (true, true) combines the two top values. A run
+  of k pairs (false, false) from a stack s and a witness w therefore pushes the first k witness bits, the
+  last one on top, and leaves the witness advanced by k. Witness bits past the end of w read as false, as
+  headD does in the fold, so the statement pads w with false before taking k bits. This is the single-run
+  case of the leaf count of pnp-371 and does not decide P vs NP. It is an hour-sized lemma by induction on k:
+  the first two steps of the run are computed directly, and the remaining run is the same statement for the
+  tail of w, with the pushed bit added to the stack.
+sketch: |
+  Induction on k, generalizing s and w. Base case: both sides are (s, w, none), since replicate 0 is empty
+  and take 0 is empty. Step: rewrite 2 * (k + 1) as (2 * k + 1) + 1 and unfold replicate_succ twice, so the
+  list is false :: false :: replicate (2 * k) false. The first false (pending none) stores the pending bit,
+  giving (s, w, some false). The second false (pending false) takes the else branch with b false, which pushes
+  w.headD false and drops one witness bit, giving (w.headD false :: s, w.drop 1, none). Apply the induction
+  hypothesis to s' = w.headD false :: s and w' = w.drop 1. Then case on w. If w = [], both stacks are
+  replicate reversed followed by s, by List.reverse_replicate. If w = a :: t, use List.take_append_eq_append_take,
+  List.take_replicate and omega to see take k (t ++ replicate (k + 1) false) = take k (t ++ replicate k false),
+  and List.reverse_cons to move a to the top.
+dead: []
