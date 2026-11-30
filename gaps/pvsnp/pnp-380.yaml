@@ -1,0 +1,52 @@
+id: pnp-380
+problem: pvsnp
+title: The CYK split cells of the pnp-240 cell step are polynomial-time unary triangular positions
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-021
+- pnp-025
+- pnp-026
+- pnp-029
+- pnp-030
+- pnp-031
+- pnp-032
+- pnp-243
+- pnp-245
+- pnp-353
+statement: |
+  ∃ a b : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) a) ∧
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) b) ∧
+      ∀ x : List Bool, ∀ l m J r i k : ℕ,
+        J = (List.range (l + 1)).countP (fun t => decide (t * (t + 1) ≤ 2 * l)) - 1 →
+        r = l - J * (J + 1) / 2 → i = J - r → k = i + m →
+        a (pair (pair x (List.replicate l false)) (List.replicate m true)) =
+            List.replicate (k * (k + 1) / 2 + m) false ∧
+        b (pair (pair x (List.replicate l false)) (List.replicate m true)) =
+            List.replicate (J * (J + 1) / 2 + (J - (k + 1))) false
+context: |
+  The CYK split index of the pnp-240 cell step, for the table of pnp-152. The table has one cell for each
+  position of the triangular order j(j+1)/2 + (j - i) of pnp-350, so the cell being filled is determined by the current
+  table length l: its row J is the largest row with J(J+1)/2 at most l, and its offset gives the cell (i, J). For a split
+  index m, the left cell is (i, k) with k = i + m and the right cell is (k + 1, J). This gap gives two polynomial-time maps
+  a and b whose output lengths are these two triangular positions. The row J is the unary count of pnp-353, computed from
+  the zeros part of the input, and all remaining steps are unary arithmetic of pnp-031, pnp-032, pnp-243 and pnp-245. It
+  is a composition of proved closure lemmas. It does not state the CYK recurrence or any machine, and it does not decide
+  P vs NP.
+sketch: |
+  Let z = pair (pair x (replicate l false)) (replicate m true). Decode the zeros part e (d z), which is replicate l false,
+  and apply pnp-029 and pnp-353 to get the unary count N = countP over k at most l of k(k+1) at most 2l, which is J + 1.
+  Then J is the truncated difference N - 1 (pnp-245 with the constant unary string 1 from pnp-030). The triangular value
+  J(J+1)/2 is the unary quotient of J(J+1) by 2 (pnp-032, pnp-243), r = l - J(J+1)/2 and i = J - r are truncated differences
+  (pnp-245), and k = i + m is the unary sum with the witness part e z = replicate m true (pnp-031). The left output is the
+  unary sum of k(k+1)/2 (pnp-032, pnp-243) and m, and the right output is the unary sum of J(J+1)/2 and J - (k+1). Each
+  map is built by pnp-026 (pair of two maps) and pnp-006 (composition), so each is polynomial-time, and each output is
+  a replicate whose length is the stated number.
+dead: []
