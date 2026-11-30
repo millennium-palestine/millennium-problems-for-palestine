@@ -1,0 +1,25 @@
+id: bsd-447
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 59: for every a, b in F_59 the square of Σ_x χ(x³ + ax + b) is at most 4·59'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 59) := ⟨by norm_num⟩
+    ∀ a b : ZMod 59, (∑ x : ZMod 59, quadraticChar (ZMod 59) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (59 : ℤ)
+context: |
+  The prime 59 instance of bsd-142 (the Hasse–Weil character sum bound, the deep input of Hasse's bound in
+  character-sum form). bsd-142 is for every prime p ≠ 2 and is walled; this gap settles the single prime 59 with a
+  finite check over all coefficient pairs (a, b), singular ones included, so it does not need the discriminant
+  hypothesis. Over F_59 the sum lies in [−59, 59], and the bound (sum)² ≤ 236 says |sum| ≤ 15. It is true: by bsd-141
+  the sum is #E(F_59) − 60, and Hasse gives |#E − 60| ≤ 2√59 < 16, so |sum| ≤ 15; the finite check does not need
+  this. It does not give any other prime, so it is a case split of bsd-142 and does not decide any Millennium problem.
+  Companion of bsd-427 (p = 5) through bsd-439 (p = 47), and of the p = 53 slices bsd-442 to bsd-446.
+sketch: |
+  Introduce the instance Fact (Nat.Prime 59) by norm_num. Rewrite quadraticChar (ZMod 59) y as the table of its values
+  on y.val (a 59-entry list of integers in {0, 1, −1}, checked for each y by fin_cases and rfl), then close the
+  universally quantified finite check over the 3481 pairs (a, b) with decide +kernel. Native decide is not allowed.
+  Checked locally in about 76 seconds, the same shape as bsd-439 (p = 47).
+dead: []
