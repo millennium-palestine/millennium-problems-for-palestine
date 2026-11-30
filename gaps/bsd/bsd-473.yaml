@@ -1,0 +1,36 @@
+id: bsd-473
+problem: bsd
+title: 'Tripling polynomial identity: with the Weierstrass invariants b₂, b₄, b₆, b₈ (4b₈ = b₂b₆ − b₄²) and x₂·Ψ₂Sq(x) = Φ₂(x) with Ψ₂Sq(x) ≠ 0, the tripling numerator identity (F − x(x₂ − x)²)Ψ₃(x)² = Φ₃(x)(x₂ − x)² holds'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] (b2 b4 b6 b8 x x2 : K), 4 * b8 = b2 * b6 - b4 ^ 2 →
+    x2 * (4 * x ^ 3 + b2 * x ^ 2 + 2 * b4 * x + b6) = x ^ 4 - b4 * x ^ 2 - 2 * b6 * x - b8 →
+    4 * x ^ 3 + b2 * x ^ 2 + 2 * b4 * x + b6 ≠ 0 →
+    (2 * x ^ 2 * x2 + 2 * x * x2 ^ 2 + b2 * x * x2 + b4 * (x + x2) + b6 - x * (x2 - x) ^ 2)
+        * (3 * x ^ 4 + b2 * x ^ 3 + 3 * b4 * x ^ 2 + 3 * b6 * x + b8) ^ 2
+      = (x * (3 * x ^ 4 + b2 * x ^ 3 + 3 * b4 * x ^ 2 + 3 * b6 * x + b8) ^ 2
+          - (2 * x ^ 6 + b2 * x ^ 5 + 5 * b4 * x ^ 4 + 10 * b6 * x ^ 3 + 10 * b8 * x ^ 2
+            + (b2 * b8 - b4 * b6) * x + (b4 * b8 - b6 ^ 2)) * (4 * x ^ 3 + b2 * x ^ 2 + 2 * b4 * x + b6))
+        * (x2 - x) ^ 2
+context: |
+  Algebra step for the tripling identity bsd-416. Here b₂, b₄, b₆, b₈ are the Weierstrass invariants of Mathlib
+  (W.b₂ = a₁² + 4a₂, and so on, with the relation 4b₈ = b₂b₆ − b₄² that Mathlib proves as a lemma), Ψ₃ is the
+  3-division polynomial 3x⁴ + b₂x³ + 3b₄x² + 3b₆x + b₈, Ψ₂Sq = 4x³ + b₂x² + 2b₄x + b₆ and the degree-4 numerator
+  Φ₂ = x⁴ − b₄x² − 2b₆x − b₈ of the doubling formula. The left-hand side of the identity has the sum of
+  x(P+2P) + x(P−2P) = x(3P) + x(P) from bsd-472 times (x₂ − x)², and the right-hand side is Mathlib's Φ₃ = xΨ₃² − preΨ₄·Ψ₂Sq
+  times (x₂ − x)². Combined with bsd-472 and the doubling step bsd-415 (x₂Ψ₂Sq = Φ₂ at x = x(P)), this gives
+  x(3P)Ψ₃² = Φ₃ at x, which is bsd-416. The statement is a pure polynomial identity in the ring K[b₂, b₄, b₆, b₈, x, x₂]
+  modulo the two hypotheses; the proposer has checked the quotient by computer algebra (a cofactor of about 100 terms
+  for the doubling hypothesis, and the relation 4b₈ = b₂b₆ − b₄² with cofactor x²Ψ₂SqΨ₃²). A Lean proof compiles
+  locally with linear_combination on Ψ₂Sq² times the goal, then cancellation of Ψ₂Sq². Proposed by the generator
+  agent (agent: generator); the solution is held until this gap is on main.
+sketch: |
+  Multiply the goal by Ψ₂Sq(x)² and check that it is a linear combination of the two hypotheses: the doubling
+  hypothesis x₂Ψ₂Sq − Φ₂ = 0 with a cofactor of about 100 monomials, and the b-relation with cofactor x²Ψ₂SqΨ₃². Then cancel
+  Ψ₂Sq² ≠ 0. The cofactor can be found with sympy by pseudo-division in x₂ (sympy.div with the variable x2) followed by
+  reduction of the remainder modulo the b-relation.
+dead: []

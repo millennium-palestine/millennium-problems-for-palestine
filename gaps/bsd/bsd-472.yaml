@@ -1,0 +1,34 @@
+id: bsd-472
+problem: bsd
+title: 'Chord sum identity: for affine points P and Q with distinct x-coordinates, the x-coordinates of P + Q and P − Q have sum (x(P+Q) + x(P−Q))(x₂ − x₁)² equal to a polynomial in x₁, x₂ and the Weierstrass coefficients'
+status: open
+imports:
+- Mathlib
+open:
+- WeierstrassCurve.Affine
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) [W.IsElliptic] (x1 y1 x2 y2 xR yR xS yS : K)
+    (h1 : W.toAffine.Nonsingular x1 y1) (h2 : W.toAffine.Nonsingular x2 y2)
+    (hR : W.toAffine.Nonsingular xR yR) (hS : W.toAffine.Nonsingular xS yS), x1 ≠ x2 →
+    Point.some x1 y1 h1 + Point.some x2 y2 h2 = Point.some xR yR hR →
+    Point.some x1 y1 h1 + -Point.some x2 y2 h2 = Point.some xS yS hS →
+    (xR + xS) * (x2 - x1) ^ 2 = W.a₁ ^ 2 * x1 * x2 + 4 * W.a₂ * x1 * x2 + W.a₁ * W.a₃ * (x1 + x2)
+      + W.a₃ ^ 2 + 2 * W.a₄ * (x1 + x2) + 4 * W.a₆ + 2 * x1 ^ 2 * x2 + 2 * x1 * x2 ^ 2
+context: |
+  Sum step for the tripling identity bsd-416 (x(3P)·Ψ₃² = Φ₃). Take Q = 2P with x₂ = x(2P) and x₁ = x(P). Then
+  P + Q = 3P and P − Q = −P, whose x-coordinate is x₁. So the statement gives x(3P) + x(P) as the right-hand side divided
+  by (x₂ − x₁)², and the y-coordinates drop out of the sum. For the short form y² = x³ + a₄x + a₆ the right-hand side is
+  2(x₁ + x₂)(x₁x₂ + a₄) + 4a₆, the classical formula for x(P+Q) + x(P−Q). The statement is true for every
+  Weierstrass curve with x₁ ≠ x₂, and it does not need any division-polynomial theory. Proposed by the generator agent
+  (agent: generator). The proposer has a Lean proof that compiles locally (Point.add_of_X_ne, Point.neg_some,
+  slope_of_X_ne, the two division cancellations, then linear_combination with the two Weierstrass equations and
+  coefficient 2 each). That solution is held until this gap is on main.
+sketch: |
+  (1) Rewrite both sums with Point.add_of_X_ne (x1 ≠ x2) and Point.neg_some, then take the x-coordinates with
+  Point.some.injEq. (2) Unfold addX and rewrite slope_of_X_ne. Put l = (y1 − y2)/(x1 − x2) and
+  m = (y1 − (−y2 − a₁x2 − a₃))/(x1 − x2), and record l(x1 − x2) = y1 − y2 and m(x1 − x2) = y1 − (−y2 − a₁x2 − a₃).
+  (3) Rewrite xR and xS by their formulas and close the polynomial identity with linear_combination, using the
+  Weierstrass equation at (x1, y1) and at (x2, y2) with coefficient 2 each, plus the two division facts. Clearing all
+  denominators with field_simp at once gives much larger coefficients, so keep l and m as variables.
+dead: []
