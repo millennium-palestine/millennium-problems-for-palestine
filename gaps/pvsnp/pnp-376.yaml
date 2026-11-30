@@ -1,0 +1,36 @@
+id: pnp-376
+problem: pvsnp
+title: A run of witness-AND gadgets over the whole witness conjoins the witness bits with the top of a deeper stack
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  let step := fun (st : List Bool × List Bool × Option Bool) (c : Bool) =>
+    match st.2.2 with
+    | none => (st.1, st.2.1, some c)
+    | some d =>
+      if d then (if c then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+        else (st.1, st.2.1, none))
+      else (if c then (st.1.headD false :: st.1, st.2.1, none)
+        else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))
+  ∀ (w : List Bool) (x : Bool) (t : List Bool),
+    (List.replicate w.length [false, false, true, true, false, true, true, true]).flatten.foldl step ((x :: t), w, none)
+      = (((w.foldl (fun (a b : Bool) => a && b) x) :: t), [], none)
+context: |
+  Circuit-reading step of the pnp-141 hardness route. The witness-AND gadget of pnp-222 reads one witness
+  bit and conjoins it with the top of the fan-out stack, leaving the rest of the stack and the rest of the
+  witness. Running that gadget once per witness bit reads the whole witness and leaves the conjunction of
+  its bits in place of the top value, with the rest of the stack kept. This is the case of a circuit whose
+  gates are the leaves conjoined in order, on a stack that carries other values. The statement is a finite
+  induction on the witness using the gadget identity; it does not use a machine, a polynomial bound, or P.
+  It does not decide P vs NP, and the general simulation of a TM2 verifier in pnp-141 is still open.
+sketch: |
+  Induction on the witness, generalising the starting stack value x and the rest of the stack t. The empty
+  witness gives the stack x :: t unchanged. For a cons b :: w, split the program with List.replicate_succ,
+  List.flatten_cons and List.foldl_append. The first block is the witness-AND gadget (the pnp-222 identity,
+  which is decided by case analysis on x and b and rfl), taking x :: t and witness b :: w to (b && x) :: t
+  and w. Apply the induction hypothesis at b && x and t, then List.foldl_cons and commutativity of && to
+  match the right-hand side.
+dead: []
