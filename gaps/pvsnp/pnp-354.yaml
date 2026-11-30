@@ -1,0 +1,32 @@
+id: pnp-354
+problem: pvsnp
+title: A balanced pair list that runs from one cell back to one cell has nonnegative prefix sums (no clamp)
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool), F = (fun (st : List Bool × List Bool × Option Bool) (b : Bool) => match st.2.2 with | none => (st.1, st.2.1, some b) | some a => if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none) else (st.1, st.2.1, none)) else (if b then (st.1.headD false :: st.1, st.2.1, none) else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+    ∀ q : List (Bool × Bool), (q.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 →
+    ∀ (v g : Bool) (w w' : List Bool), (q.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([v], w, none) = ([g], w', none) →
+    ∀ j, j ≤ q.length → 0 ≤ ((q.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum
+context: |
+  The clamp step of the 213-to-287 bridge, the stuck lemma reported on the pnp-152 issue. The bridge needs the
+  interval relation X i j (v, g), "the balanced slice run from the one-cell stack [v] ends with the one-cell stack [g]",
+  to satisfy the pnp-287 recurrence for every balanced slice, not only for nonnegative ones. A balanced slice that dips
+  below zero is the case that was missing. This gap shows that such a slice cannot satisfy X at all: the stack length is
+  1 + (prefix sum) + (number of pops performed on a one-cell stack), so a run that ends in one cell never pops an empty
+  stack and every prefix sum is nonnegative. With this gap, both sides of the recurrence are false on a dipping slice,
+  so only the nonnegative case of pnp-213 and pnp-326 remains. It is a counting lemma about the stack machine of
+  pnp-212/213. It does not decide P vs NP and does not state any table or machine.
+sketch: |
+  Let H be the height change of a pair (-1, 0, +1) and let the run keep the stack s. Each pair applies at most two bit
+  steps; a push pair (false, _) and the copy/leaf pair (false, false) grow the stack by one, the pair (true, false) leaves it
+  unchanged, and the pair (true, true) replaces the top two cells by one, so the length drops by one when the stack has at
+  least two cells and stays at one when it has one (clamped). Hence for every pair r and every nonempty start s,
+  the new length is at least |s| + H r (pair lemma), and by induction on the list, the length after a list q is at least
+  |s| + sum of H over q (monotone lemma). Split the run of a balanced q at position j: the run of the prefix from [v] has
+  length L with L >= 1 + S_j by the monotone lemma, and the run of the suffix from that stack ends in one cell, so
+  L <= 1 - sum of H over the suffix = 1 + S_j. Hence L = 1 + S_j >= 1, which gives S_j >= 0.
+dead: []
