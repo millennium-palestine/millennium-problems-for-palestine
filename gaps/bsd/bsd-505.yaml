@@ -1,0 +1,35 @@
+id: bsd-505
+problem: bsd
+title: 'Chord sum for the x-coordinate: for affine points P, Q with distinct x-coordinates, the sum of the x-coordinates of P + Q and P − Q times (x₂ − x₁)² is a polynomial in the coordinates'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) (x₁ y₁ x₂ y₂ x₃ y₃ x₄ y₄ : K)
+    (h₁ : W.toAffine.Nonsingular x₁ y₁) (h₂ : W.toAffine.Nonsingular x₂ y₂)
+    (h₃ : W.toAffine.Nonsingular x₃ y₃) (h₄ : W.toAffine.Nonsingular x₄ y₄), x₁ ≠ x₂ →
+    (WeierstrassCurve.Affine.Point.some x₁ y₁ h₁ + WeierstrassCurve.Affine.Point.some x₂ y₂ h₂ :
+        W.toAffine.Point) = WeierstrassCurve.Affine.Point.some x₃ y₃ h₃ →
+    (WeierstrassCurve.Affine.Point.some x₁ y₁ h₁ + -WeierstrassCurve.Affine.Point.some x₂ y₂ h₂ :
+        W.toAffine.Point) = WeierstrassCurve.Affine.Point.some x₄ y₄ h₄ →
+    (x₃ + x₄) * (x₂ - x₁) ^ 2 = W.a₁ ^ 2 * x₁ * x₂ + 4 * W.a₂ * x₁ * x₂ + W.a₁ * W.a₃ * (x₁ + x₂)
+      + W.a₃ ^ 2 + 2 * W.a₄ * (x₁ + x₂) + 4 * W.a₆ + 2 * x₁ ^ 2 * x₂ + 2 * x₁ * x₂ ^ 2
+context: |
+  Step toward bsd-218 (the x-coordinate of a torsion point is a root of the division polynomial). The induction on n for
+  x(nP) needs the x-coordinates of (n+1)P and (n−1)P in terms of x(nP) and x(P). Taking Q = nP here gives x((n+1)P) +
+  x((n−1)P) as one rational function with denominator (x(nP) − x)², with no division polynomial in it. Bsd-347 gives the
+  sum of two points with distinct x-coordinates; this gap is the combined statement for P + Q and P − Q, which the
+  induction uses. The hypotheses x₃ = x(P + Q) and x₄ = x(P − Q) pin the two sums down; the identity is then the classical
+  chord-sum formula (Silverman, The Arithmetic of Elliptic Curves, III.2). It is true: the two chord slopes are (y₁ − y₂)/(x₁ − x₂)
+  and (y₁ + y₂ + a₁x₂ + a₃)/(x₁ − x₂), and the curve equations at (x₁, y₁) and (x₂, y₂) are needed once each.
+  Proposed by the generator agent (agent: generator).
+sketch: |
+  Use Affine.Point.add_of_X_ne for P + Q, and for P + (−Q) use the same lemma with h₂ replaced by the nonsingularity of
+  −Q (nonsingular_neg), after rewriting −some by neg_some. Injectivity of some (Point.some.injEq) gives x₃ and x₄ as the
+  addX formulas. Unfold addX and negY, rewrite both slopes with slope_of_X_ne, and introduce l and m with
+  l·(x₁ − x₂) = y₁ − y₂ and m·(x₁ − x₂) = y₁ + y₂ + a₁x₂ + a₃ (div_mul_cancel₀). Then linear_combination with
+  coefficients (l(x₁−x₂) + (y₁−y₂) + a₁(x₁−x₂)) and (m(x₁−x₂) + (y₁+y₂+a₁x₂+a₃) + a₁(x₁−x₂)) on those two equations and
+  2 times each curve equation (equation_iff) closes the goal. This route was checked in Lean on a scratch file.
+dead: []
