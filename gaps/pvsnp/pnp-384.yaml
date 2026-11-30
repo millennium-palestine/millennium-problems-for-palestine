@@ -1,0 +1,33 @@
+id: pnp-384
+problem: pvsnp
+title: A run of (true, false) pairs in the fold leaves the stack and the witness unchanged
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (k : ℕ) (s w : List Bool),
+    (List.replicate k [true, false]).flatten.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) (s, w, none)
+    = (s, w, none)
+context: |
+  Companion of pnp-382 and pnp-383 in the fold of pnp-133. A pair (true, false) is the no-op instruction: the
+  first bit true is held as the pending bit, and the second bit false meets it in the branch that changes nothing,
+  so the stack and the witness are unchanged and no witness bit is read. This gap says that a run of k such pairs
+  from any stack s and any witness w returns (s, w, none). It is the block of the pnp-152 decomposition that
+  pads a block with no effect. The statement is true by induction on k, one pair at a time, and it does not
+  decide P vs NP.
+sketch: |
+  Induction on k, generalizing nothing (the statement is quantified over s and w in each step). Base case: the
+  empty list folds to (s, w, none). Step: List.replicate_succ and List.flatten_cons give
+  [true, false] ++ (replicate k [true, false]).flatten, and List.foldl_append splits the fold. The single pair from
+  (s, w, none) is computed by reduction: the first bit gives (s, w, some true), and the second bit false takes the
+  branch if true, else (st.1, st.2.1, none), which is (s, w, none). Then apply the induction hypothesis.
+dead: []
