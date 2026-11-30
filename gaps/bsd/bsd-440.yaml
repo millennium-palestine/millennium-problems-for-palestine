@@ -1,0 +1,33 @@
+id: bsd-440
+problem: bsd
+title: 'Toeplitz symbol nonvanishing at p = 5: for every nonsingular short cubic over F_5 the 2×2 determinant of the symbols c_s + d_s·Y with K = 2 is nonzero in F_5[Y]'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ a b : ZMod 5, 4 * a ^ 3 + 27 * b ^ 2 ≠ 0 →
+    ∀ g : Polynomial (ZMod 5),
+      g = (Polynomial.X ^ 3 + Polynomial.C a * Polynomial.X + Polynomial.C b) ^ 2 →
+      (Matrix.of (fun (i t : Fin 2) =>
+        Polynomial.C (g.coeff (2 + (i : ℕ) - (t : ℕ))) +
+          Polynomial.C (g.coeff (2 + (i : ℕ) - (t : ℕ) + 5)) * (Polynomial.X : Polynomial (ZMod 5)))).det ≠ 0
+context: |
+  The prime 5 instance of bsd-254 (the Toeplitz symbol nonvanishing statement, the hard core of bsd-183), with
+  p = 5 and K = (p − 1)/2 = 2 written out. Companion of bsd-417 (p = 7) and bsd-339 (p = 13), which are the other
+  prime cases. This gap is not the general statement and decides no Millennium problem.
+  The computation is explicit. With f = X³ + aX + b, g = f² = X⁶ + 2aX⁴ + 2bX³ + a²X² + 2abX + b², so the
+  coefficients c_s of g at s = 0, …, 6 are b², 2ab, a², 2b, 2a, 0, 1, and the symbols at (i, t) are
+  c_{2+i−t} + c_{7+i−t} Y. This gives the matrix [[a², 2ab + Y], [2b, a²]] and determinant a⁴ − 4ab² − 2bY.
+  It is true. If b ≠ 0 the coefficient of Y is −2b ≠ 0. If b = 0 the determinant is a⁴ and the hypothesis
+  4a³ + 27b² ≠ 0 forces a ≠ 0. The statement is a universally quantified finite check over the 25 pairs (a, b)
+  with a polynomial identity in each case, not an open problem.
+sketch: |
+  Intro a, b, the nonsingularity hypothesis and g. Substitute g = (X³ + aX + b)² and compute the coefficients by
+  ring-style normalisation (Polynomial.coeff of a sum of monomials, or simp with coeff_X_pow, coeff_C_mul and
+  coeff_add). Reduce the 2×2 determinant with Matrix.det_fin_two. Then case on b = 0. If b ≠ 0, show the
+  determinant is nonzero by comparing the coefficient of X (Polynomial.coeff_X, coeff_C_mul, coeff_sub). If b = 0,
+  the determinant is the constant a⁴, which is nonzero because 4a³ ≠ 0 in ZMod 5. Alternatively fin_cases on a and
+  b and decide the coefficients, but the 25 cases are not needed.
+dead: []
