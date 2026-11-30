@@ -1,0 +1,30 @@
+id: bsd-494
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 163: for every a, b in F_163 the square of Σ_x χ(x³ + ax + b) is at most 4·163'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-495
+- bsd-496
+- bsd-497
+- bsd-498
+statement: |
+  letI : Fact (Nat.Prime 163) := ⟨by norm_num⟩
+    ∀ a b : ZMod 163, (∑ x : ZMod 163, quadraticChar (ZMod 163) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (163 : ℤ)
+context: |
+  The prime 163 instance of bsd-142 (the Hasse–Weil character sum bound, the deep input of Hasse's bound in
+  character-sum form). bsd-142 is for every prime p ≠ 2 and is walled; this gap settles the single prime 163 with a
+  finite check over all coefficient pairs (a, b), singular ones included, so it does not need the discriminant
+  hypothesis. The check is carried out in four slices of a (bsd-495 to bsd-498), as bsd-462 does for p = 131 and
+  bsd-490 to bsd-493 for p = 157. It is true: by bsd-141 the sum is #E(F_163) − 164, and Hasse gives
+  |#E − 164| ≤ 2√163 < 26, so the sum is at most 25 in absolute value and its square at most 4·163 = 652 is
+  implied. The finite check does not need this. It does not give any other prime, so it is a case split of bsd-142
+  and does not decide any Millennium problem.
+sketch: |
+  Case split on a.val: every a : ZMod 163 has a.val < 163 (ZMod.val_lt), so one of the four slice hypotheses holds
+  (bsd-495: a.val < 41, bsd-496: 41 ≤ a.val < 82, bsd-497: 82 ≤ a.val < 123, bsd-498: 123 ≤ a.val). Intro a and b,
+  split on the four ranges with omega, and apply the matching slice to a and b. The four slices are accepted
+  solution modules, so the proof imports them. Native decide is not allowed.
+dead: []
