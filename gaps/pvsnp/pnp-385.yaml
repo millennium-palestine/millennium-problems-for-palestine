@@ -1,0 +1,35 @@
+id: pnp-385
+problem: pvsnp
+title: A run of k (true, true) pairs in the fan-out fold replaces the top k+1 cells by their left-fold NAND and leaves the cells below untouched
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (k : ℕ) (s w : List Bool), k + 1 ≤ s.length →
+    (List.replicate k [true, true]).flatten.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) (s, w, none)
+    = (((s.take (k + 1)).tail.foldl (fun (x y : Bool) => !(x && y)) (s.headD false)) :: s.drop (k + 1), w, none)
+context: |
+  Companion of pnp-382, pnp-383 and pnp-384 in the fold of pnp-133. A pair (true, true) is the NAND
+  instruction: the two bits meet in the branch that pops the two top cells and pushes their NAND. The
+  witness is not read. A run of k such pairs on a stack of length at least k+1 therefore pops the top
+  k+1 cells one NAND at a time, so the result is the left fold of NAND over those cells, with the
+  cells below the top k+1 left in place. This is the last of the four pair kinds (pnp-159 gives the
+  single-pair table); together with pnp-382, pnp-383 and pnp-384 it covers every pair of the fold.
+  The statement is a closed form for the iterated NAND, not a claim about P vs NP.
+sketch: |
+  Induction on k, generalizing s. Base case: the empty program returns (s, w, none), and s has a head
+  since k + 1 ≤ s.length. Step: write s = a :: b :: r (the length hypothesis gives two cells). The
+  first pair (true, true) from (a :: b :: r, w, none) gives ((!(a && b)) :: r, w, none) by computation.
+  The remaining k pairs are the run of k pairs on that stack, which has length at least k + 1, so the
+  induction hypothesis applies. Then List.take_succ_cons, List.drop_succ_cons and List.foldl_cons
+  identify the two sides: both fold the list (take k r) from the initial value !(a && b).
+dead: []
