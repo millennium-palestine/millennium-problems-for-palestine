@@ -1,0 +1,31 @@
+id: pnp-356
+problem: pvsnp
+title: The interval recurrence of pnp-287 holds on every slice once it holds on the balanced slices
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (q : List (Bool × Bool)) (B : ℕ → ℕ → Prop),
+    (∀ a b : ℕ, B a b ↔ ((∀ l, l ≤ b - a → 0 ≤ ((((q.drop a).take (b - a)).map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take l).sum) ∧ (((q.drop a).take (b - a)).map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0)) →
+    ∀ (P : ℕ → ℕ → Bool → Bool → Prop) (X : ℕ → ℕ → Bool × Bool → Prop),
+    (∀ i j : ℕ, ∀ r : Bool × Bool, i < j → X i j r → B i j) →
+    (∀ i j : ℕ, ∀ u v : Bool, P i j u v → (∃ b : Bool, (q.drop i).take 1 = [(false, b)]) ∧ (q.drop (j - 1)).take 1 = [(true, true)]) →
+    (∀ i j : ℕ, ∀ r : Bool × Bool, i + 2 ≤ j → B i j → (X i j r ↔
+      ((∃ u : Bool, P i j u r.1 ∧ ∃ g' : Bool, X (i + 1) (j - 1) (u, g') ∧ r.2 = !(g' && r.1)) ∨
+       (∃ k : ℕ, i < k ∧ k < j ∧ ∃ g1 : Bool, X i k (r.1, g1) ∧ X k j (g1, r.2))))) →
+    ∀ i j : ℕ, ∀ r : Bool × Bool, i + 2 ≤ j → (X i j r ↔
+      ((∃ u : Bool, P i j u r.1 ∧ ∃ g' : Bool, X (i + 1) (j - 1) (u, g') ∧ r.2 = !(g' && r.1)) ∨
+       (∃ k : ℕ, i < k ∧ k < j ∧ ∃ g1 : Bool, X i k (r.1, g1) ∧ X k j (g1, r.2))))
+context: |
+  The recurrence of pnp-287 is stated for all slices of a pair list. The balanced recurrence of pnp-326 covers only
+  balanced slices. This gap shows that the balanced recurrence is enough. On a slice that is not balanced, the relation
+  X is false, since X implies balance on every slice with i < j, and the right-hand side is false too, by the dipping
+  case of pnp-355. So both sides are false and the recurrence holds. It is a case split, and the dipping case is
+  proved in the same file. It does not choose any table and does not decide P vs NP.
+sketch: |
+  Split on whether B i j holds. If it does, the balanced recurrence is the hypothesis. If it does not, the left side
+  X i j r implies B i j by the first hypothesis (i < j since i + 2 <= j), so it is false. The right side is false by the
+  dipping case of pnp-355, which is proved as a helper lemma in the same file from the prefix sums of the pair weights.
+dead: []
