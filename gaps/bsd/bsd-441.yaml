@@ -1,0 +1,28 @@
+id: bsd-441
+problem: bsd
+title: 'Toeplitz symbol nonvanishing at p = 3: for every nonsingular short cubic over F_3 the 1×1 determinant of the symbol c_s + d_s·Y with K = 1 is nonzero in F_3[Y]'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ a b : ZMod 3, 4 * a ^ 3 + 27 * b ^ 2 ≠ 0 →
+    ∀ g : Polynomial (ZMod 3),
+      g = (Polynomial.X ^ 3 + Polynomial.C a * Polynomial.X + Polynomial.C b) ^ 1 →
+      (Matrix.of (fun (i t : Fin 1) =>
+        Polynomial.C (g.coeff (1 + (i : ℕ) - (t : ℕ))) +
+          Polynomial.C (g.coeff (1 + (i : ℕ) - (t : ℕ) + 3)) * (Polynomial.X : Polynomial (ZMod 3)))).det ≠ 0
+context: |
+  The prime 3 instance of bsd-254 (the Toeplitz symbol nonvanishing statement), with p = 3 and K = (p − 1)/2 = 1
+  written out. Companion of bsd-440 (p = 5), bsd-417 (p = 7) and bsd-339 (p = 13). This gap is not the general
+  statement and decides no Millennium problem.
+  It is true and easy. With f = X³ + aX + b the matrix is 1×1 with entry c_1 + c_4 Y, where c_1 = a is the
+  coefficient of X in f and c_4 = 0 since deg f = 3. So the determinant is the constant a. Modulo 3 the
+  nonsingularity hypothesis reads 4a³ + 27b² ≡ a³ ≠ 0, so a ≠ 0.
+sketch: |
+  Intro a, b, the hypothesis and g. Rewrite pow_one, then Matrix.det_unique on the 1×1 matrix. The entry is
+  C (g.coeff 1) + C (g.coeff 4) * X, and g.coeff 1 = a and g.coeff 4 = 0 by coeff computations on
+  X³ + C a * X + C b. From the hypothesis deduce a ≠ 0 by contraposition: if a = 0 then 4a³ + 27b² = 0 in
+  ZMod 3, which is decided by fin_cases on b or by decide after revert.
+dead: []
