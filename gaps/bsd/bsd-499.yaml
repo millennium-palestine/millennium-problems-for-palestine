@@ -1,0 +1,23 @@
+id: bsd-499
+problem: bsd
+title: 'Few zeros force zero: over a field, a polynomial whose natural degree is below the number of points of a finite set S, and which vanishes on S, is the zero polynomial'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] (f : Polynomial K) (S : Finset K),
+    f.natDegree < S.card → (∀ x ∈ S, f.eval x = 0) → f = 0
+context: |
+  Step (a) of the reduction proposed on the bsd-172 thread (#790): the Stepanov count needs the k-th condition
+  Σ_j x^j F_jk(x) = 0 on the level set T to be a single polynomial identity Φ_k, which can be upgraded to Φ_k = 0
+  as a polynomial once deg Φ_k < |T|. This gap is that upgrade, stated over an arbitrary field so that it can be
+  applied to Φ_k over ZMod p. It is a standard fact and not a Stepanov-specific estimate; it does not by itself
+  reduce the open count of bsd-172, which still needs the restated parameter inequalities (see the thread).
+  Mathlib has it as `Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero'`.
+sketch: |
+  Direct from Mathlib: `Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero' f S h2 h1`, where h1 is the degree
+  hypothesis and h2 the vanishing on S. Checked locally: the statement with this proof compiles against the current
+  Mathlib in lean/ (no sorry, no extra imports).
+dead: []
