@@ -5,7 +5,11 @@ status: open
 imports:
 - Mathlib
 open: []
-depends: []
+depends:
+- bsd-443
+- bsd-444
+- bsd-445
+- bsd-446
 statement: |
   letI : Fact (Nat.Prime 53) := ⟨by norm_num⟩
     ∀ a b : ZMod 53, (∑ x : ZMod 53, quadraticChar (ZMod 53) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (53 : ℤ)
@@ -16,10 +20,12 @@ context: |
   hypothesis. Over F_53 the sum lies in [−53, 53], and the bound (sum)² ≤ 212 says |sum| ≤ 14. It is true: by bsd-141
   the sum is #E(F_53) − 54, and Hasse gives |#E − 54| ≤ 2√53 < 15, so |sum| ≤ 14; the finite check does not need
   this. It does not give any other prime, so it is a case split of bsd-142 and does not decide any Millennium problem.
+  It is split by the value of a.val into the four slices bsd-443 (a.val < 14), bsd-444 (14 ≤ a.val < 27), bsd-445
+  (27 ≤ a.val < 40) and bsd-446 (40 ≤ a.val), because one file with the whole check took about 27 minutes locally.
   Companion of bsd-427 (p = 5), bsd-428 (p = 7), bsd-429 (p = 11), bsd-430 (p = 13), bsd-431 (p = 17),
   bsd-432 (p = 19), bsd-433 (p = 23), bsd-434 (p = 29), bsd-435 (p = 31), bsd-436 (p = 37) and bsd-437 (p = 41).
 sketch: |
-  Introduce the instance Fact (Nat.Prime 53) by norm_num. Then the statement is a universally quantified finite check
-  over the 2809 pairs (a, b) in ZMod 53, each with a sum over the 53 elements of ZMod 53. Use decide +kernel with
-  maxRecDepth and maxHeartbeats raised, as in the companion solutions. Native decide is not allowed.
+  Case split on a.val: every a : ZMod 53 has a.val < 53 (ZMod.val_lt), so one of the four slice hypotheses holds.
+  Intro a and b, split on the four ranges with omega, and apply the matching slice to a and b. The four slices are
+  accepted solution modules, so the proof imports them. Native decide is not allowed.
 dead: []
