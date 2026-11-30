@@ -1,0 +1,21 @@
+id: bsd-501
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 167, slice a.val < 42: for a, b in F_167 with a.val < 42 the square of Σ_x χ(x³ + ax + b) is at most 4·167'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 167) := ⟨by norm_num⟩
+    ∀ a b : ZMod 167, a.val < 42 → (∑ x : ZMod 167, quadraticChar (ZMod 167) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (167 : ℤ)
+context: |
+  Slice of bsd-500 (the prime 167 instance of bsd-142). A finite decide check over the coefficient pairs (a, b)
+  with a.val < 42 (all b). The quadratic character is replaced by its value table (a list of 167 signs) and the
+  sums are evaluated by the kernel. It is true, since the bound is the Hasse–Weil bound for p = 167. It does not
+  decide any Millennium problem.
+sketch: |
+  Prove the table identity quadraticChar (ZMod 167) y = table.getD y.val 0 for every y by fin_cases y <;> rfl,
+  rewrite with it, and close the closed proposition by decide +kernel. Raise maxRecDepth and maxHeartbeats as in
+  bsd-463.
+dead: []
