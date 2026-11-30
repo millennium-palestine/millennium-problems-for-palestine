@@ -1,0 +1,35 @@
+id: pnp-381
+problem: pvsnp
+title: The pnp-240 cell step on two polynomial-time split maps, and its p-fold iterate, are both polynomial-time (table map of pnp-152)
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-240
+- pnp-241
+statement: |
+  ∀ a b : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) a) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) b) →
+    ∀ p : Polynomial ℕ, ∃ s T : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) s) ∧
+      (∀ x w : List Bool, s (pair x w) = pair x (w ++ [(List.range ((pair x (List.replicate w.length false)).length + 1)).any
+          (fun m =>
+            w.getD (a (pair (pair x (List.replicate w.length false)) (List.replicate m true))).length false &&
+              w.getD (b (pair (pair x (List.replicate w.length false)) (List.replicate m true))).length false)])) ∧
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) T) ∧
+      ∀ x w : List Bool, T (pair x w) = s^[p.eval (pair x w).length] (pair x w)
+context: |
+  The table map of the pnp-152 chain, with the two split maps left as hypotheses. pnp-240 gives the cell step s for
+  any two polynomial-time split maps a and b, and pnp-241 gives its p-fold iterate T. This gap puts the two together
+  in one statement with the cell step kept as a witness, so that the later step can instantiate a and b with the
+  split maps of pnp-380 (which are polynomial-time, by existence) and remove the hypotheses. It is a composition of
+  the proved pnp-240 and pnp-241 and does not state the CYK recurrence or any machine, and it does not decide P vs NP.
+sketch: |
+  Given a and b, take s from pnp-240 (polynomial-time, with the cell equation). Then pnp-241 applied to a, b, s gives the
+  polynomial-time iterate T of s for the polynomial p. The conclusion is the conjunction of the two witnesses.
+dead: []
