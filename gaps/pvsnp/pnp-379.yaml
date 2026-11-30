@@ -1,0 +1,46 @@
+id: pnp-379
+problem: pvsnp
+title: pnp-141 implies pnp-100 (the postfix circuit language is NP-complete once every NP language reduces to it)
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+- MPP.Solutions.Pnp133
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-133
+statement: |
+  (∀ L : Lang, InNP L → ∃ f : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) f) ∧
+      ∀ x : List Bool, L x = true ↔ ∃ w : List Bool, w.length ≤ (f x).length ∧
+      ((f x).foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+        match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)).1.headD false = true) →
+    ∃ S : Lang, InNP S ∧ ∀ L : Lang, InNP L → ∃ f : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) f) ∧
+      ∀ x : List Bool, L x = S (f x)
+context: |
+  Split of pnp-100 (Cook–Levin: an NP-complete language exists). The hardness hypothesis of pnp-100 is
+  an NP-hardness reduction for every NP language, and pnp-141 supplies exactly that reduction, but
+  into the fixed postfix circuit language of pnp-133 rather than into an unnamed language S. The
+  membership half is not missing: pnp-133 (proved on main) already gives a language L0 in NP whose
+  value on x is the fold-acceptance predicate. This gap records the implication: if every NP language
+  reduces to the fold-acceptance predicate (the pnp-141 statement, taken as a hypothesis), then some
+  NP language is NP-hard, which is pnp-100. So pnp-100 is no longer an independent blocker: once
+  pnp-141 is proved, pnp-100 follows by this lemma and pnp-133. It does not decide P vs NP, since
+  pnp-100 alone still needs the lower bound of pnp-019.
+sketch: |
+  Take S to be the language L0 of pnp-133 (InNP L0 and L0 x = true iff the fold accepts x). Its
+  membership is the first component of the pnp-133 statement. For the hardness part, let L be in NP and
+  apply the hypothesis to get f with a polynomial-time map and L x = true iff the fold accepts f x. The
+  pnp-133 iff applied to f x gives L0 (f x) = true iff the same fold predicate holds at f x. Combine the
+  two iffs by Bool.eq_iff_iff (a Boolean equality is the iff of its true-sides) and keep the reduction f
+  and its polynomial-time witness unchanged. The proof is a few lines of term-mode composition.
+dead: []
