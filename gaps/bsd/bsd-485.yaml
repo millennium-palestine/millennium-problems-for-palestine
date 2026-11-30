@@ -1,0 +1,31 @@
+id: bsd-485
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 151: for every a, b in F_151 the square of Σ_x χ(x³ + ax + b) is at most 4·151'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-486
+- bsd-487
+- bsd-488
+- bsd-489
+statement: |
+  letI : Fact (Nat.Prime 151) := ⟨by norm_num⟩
+    ∀ a b : ZMod 151, (∑ x : ZMod 151, quadraticChar (ZMod 151) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (151 : ℤ)
+context: |
+  The prime 151 instance of bsd-142 (the Hasse–Weil character sum bound), the next prime after 149 in the
+  prime-by-prime series (bsd-427 for p = 5, bsd-480 to bsd-483 for p = 149). bsd-142 is for every prime p ≠ 2 and
+  is walled; this gap settles the single prime 151 by a finite check over all coefficient pairs (a, b), singular
+  cubics included, so it does not need the discriminant hypothesis. It is true: for nonsingular cubics the sum is
+  #E(F_151) − 152 by bsd-141 and Hasse gives |sum| ≤ 2√151 < 25, so the square is at most 604; for singular cubics
+  the sum is small by a direct computation. The largest square over all a and b is 576 ≤ 604 (checked numerically,
+  attained at a = 1, b = 28). The check is carried out in four slices of a (bsd-486 to bsd-489), as for p = 137
+  (bsd-467 to bsd-471). It does not give any other prime, so it is a case split of bsd-142 and does not decide any
+  Millennium problem.
+sketch: |
+  Case split on a.val: every a : ZMod 151 has a.val < 151 (ZMod.val_lt), so one of the four slice hypotheses holds
+  (bsd-486: a.val < 38, bsd-487: 38 ≤ a.val < 76, bsd-488: 76 ≤ a.val < 114, bsd-489: 114 ≤ a.val). Intro a and b,
+  split on the four ranges with omega, and apply the matching slice to a and b. The four slices are accepted
+  solution modules, so the proof imports them. Native decide is not allowed.
+dead: []
