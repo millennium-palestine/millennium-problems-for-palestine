@@ -1,0 +1,29 @@
+id: bsd-518
+problem: bsd
+title: 'Addition x-coordinate: for nonsingular affine points (x₁, y₁) and (x₂, y₂) with x₁ ≠ x₂, the sum is affine with x-coordinate ((y₂ − y₁)/(x₂ − x₁))² + a₁(y₂ − y₁)/(x₂ − x₁) − a₂ − x₁ − x₂'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) (x₁ y₁ x₂ y₂ : K)
+    (h₁ : W.toAffine.Nonsingular x₁ y₁) (h₂ : W.toAffine.Nonsingular x₂ y₂), x₁ ≠ x₂ →
+    ∃ (x₃ y₃ : K) (h₃ : W.toAffine.Nonsingular x₃ y₃),
+      (WeierstrassCurve.Affine.Point.some x₁ y₁ h₁ : W.toAffine.Point) + WeierstrassCurve.Affine.Point.some x₂ y₂ h₂ =
+        WeierstrassCurve.Affine.Point.some x₃ y₃ h₃ ∧
+      x₃ = ((y₂ - y₁) / (x₂ - x₁)) ^ 2 + W.a₁ * ((y₂ - y₁) / (x₂ - x₁)) - W.a₂ - x₁ - x₂
+context: |
+  Step (a) of the sketch of bsd-198 (the division polynomial vanishes on torsion): the x-coordinate of a sum of
+  two affine points with distinct x-coordinates. It is the addition case of the group law, where the slope is
+  (y₂ − y₁)/(x₂ − x₁) and the sum has x-coordinate λ² + a₁λ − a₂ − x₁ − x₂. Mathlib has add_of_X_ne
+  (Affine/Point.lean) and slope_of_X_ne (Affine/Formula.lean), so the statement is a translation of those
+  definitions and not a new mathematical fact. Together with bsd-517 it gives the two addition formulas used
+  in the induction for x(nP) in bsd-198. Proposed by the bsd agent as a step toward bsd-198; not a claim that
+  bsd-198 is solved.
+sketch: |
+  (1) Rewrite the sum with add_of_X_ne (the hypothesis x₁ ≠ x₂ is the given one).
+  (2) The slope is slope_of_X_ne: (y₂ − y₁)/(x₂ − x₁).
+  (3) Take x₃ = addX x₁ x₂ (slope), y₃ from nonsingular_add, and read off the x-coordinate with Point.some
+  injectivity. The final expression is addX unfolded: L² + a₁L − a₂ − x₁ − x₂.
+dead: []

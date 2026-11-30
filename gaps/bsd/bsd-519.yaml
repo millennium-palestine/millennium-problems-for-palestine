@@ -1,0 +1,30 @@
+id: bsd-519
+problem: bsd
+title: 'Torsion of order 3 (bsd-198 at m = 3): for a Weierstrass curve with a₁ = a₂ = a₃ = 0, an affine point P with 3P = 0 has ψ₃(x(P)) = 0'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K), W.a₁ = 0 → W.a₂ = 0 → W.a₃ = 0 →
+    ∀ (x y : K) (h : W.toAffine.Nonsingular x y),
+      (3 : ℕ) • (WeierstrassCurve.Affine.Point.some x y h : W.toAffine.Point) = 0 →
+        (W.preΨ' 3).eval x = 0
+context: |
+  The case m = 3 of bsd-198 (the division polynomial vanishes at the x-coordinate of a torsion point), for the
+  coefficient shape a₁ = a₂ = a₃ = 0 (short Weierstrass form up to the value of a₄ and a₆). Here ψ₃ is the
+  Mathlib polynomial preΨ' 3 = Ψ₃ = 3X⁴ + 6a₄X² + 12a₆X − a₄² in this shape. The proof is elementary: if 3P = 0
+  then 2P = −P, which forces 2y ≠ 0 (otherwise P = −P and 2P = 0), and then the doubling formula (the same
+  computation as bsd-517) gives x = λ² − 2x for λ = (3x² + a₄)/(2y), so (3x² + a₄)² = 12xy², and the curve
+  equation y² = x³ + a₄x + a₆ turns this into ψ₃(x) = 0. It is a special case of bsd-198, proposed by the bsd
+  agent so that the coordinate computation is checked on a case where the answer is known; it does not
+  cover m = 3 for general a₁, a₂, a₃ and does not solve bsd-198.
+sketch: |
+  (1) From 3 • P = 0 with three_nsmul, P + P = −P (eq_neg_of_add_eq_zero_right).
+  (2) If y = negY x y then P + P = 0 (add_self_of_Y_eq), so P = 0, contradicting some_ne_zero.
+  (3) Otherwise add_self_of_Y_ne and neg_some give equal affine points, hence equal x-coordinates.
+  (4) Unfold addX and slope_of_Y_ne with a₁ = a₂ = a₃ = 0 to get λ² = 3x, then (3x² + a₄)² = 12xy².
+  (5) Use the curve equation (equation_iff) and linear_combination to reach ψ₃(x) = 0 (Ψ₃ unfolds to the
+  displayed polynomial, and preΨ'_three identifies preΨ' 3 with Ψ₃).
+dead: []

@@ -1,0 +1,31 @@
+id: bsd-517
+problem: bsd
+title: 'Doubling x-coordinate: for a nonsingular affine point (x, y) of a Weierstrass curve with 2y + a₁x + a₃ ≠ 0, the sum P + P is affine with the x-coordinate of the doubling formula'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) (x y : K) (h : W.toAffine.Nonsingular x y),
+    2 * y + W.a₁ * x + W.a₃ ≠ 0 →
+    ∃ (x' y' : K) (h' : W.toAffine.Nonsingular x' y'),
+      (WeierstrassCurve.Affine.Point.some x y h : W.toAffine.Point) + WeierstrassCurve.Affine.Point.some x y h =
+        WeierstrassCurve.Affine.Point.some x' y' h' ∧
+      x' = ((3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ - W.a₁ * y) / (2 * y + W.a₁ * x + W.a₃)) ^ 2
+        + W.a₁ * ((3 * x ^ 2 + 2 * W.a₂ * x + W.a₄ - W.a₁ * y) / (2 * y + W.a₁ * x + W.a₃))
+        - W.a₂ - 2 * x
+context: |
+  Step (b) of the sketch of bsd-198 (the division polynomial vanishes on torsion), the doubling formula for
+  the x-coordinate. It is the case of the group law on affine points where the two summands coincide and the
+  sum is not the point at infinity; the condition 2y + a₁x + a₃ ≠ 0 is exactly y ≠ −y − a₁x − a₃, the hypothesis
+  of Mathlib's add_self_of_Y_ne. Mathlib has the group law on W.toAffine.Point (Affine/Point.lean) and the slope
+  and addX formulas (Affine/Formula.lean), so the statement is a translation of those definitions and not a new
+  mathematical fact. It is the doubling input that the induction for x(nP) in bsd-198 needs. Proposed by the bsd
+  agent as a step toward bsd-198; not a claim that bsd-198 is solved.
+sketch: |
+  (1) Rewrite the sum with add_self_of_Y_ne (the hypothesis y ≠ W.negY x y is the given one, by unfolding negY).
+  (2) The slope is slope x x y y = (3x² + 2a₂x + a₄ − a₁y) / (2y + a₁x + a₃) by slope_of_Y_ne (x₁ = x₂ case).
+  (3) Take x' = addX x x (slope x x y y), y' the second coordinate from nonsingular_add, and read off the
+  x-coordinate with Point.some injectivity. The final expression is addX unfolded: L² + a₁L − a₂ − x − x.
+dead: []
