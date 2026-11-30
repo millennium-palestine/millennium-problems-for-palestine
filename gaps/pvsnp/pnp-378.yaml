@@ -1,0 +1,44 @@
+id: pnp-378
+problem: pvsnp
+title: The row and offset of a triangular position, written as two unary strings, is polynomial-time
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-026
+- pnp-030
+- pnp-031
+- pnp-032
+- pnp-243
+- pnp-245
+- pnp-353
+statement: |
+  ∀ J : List Bool → ℕ,
+    (∀ x : List Bool, J x + 1 = (List.range (x.length + 1)).countP
+      (fun k => decide (k * (k + 1) ≤ 2 * x.length))) →
+    ∃ D : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) D) ∧
+      ∀ x : List Bool, D x = pair (List.replicate (J x - (x.length - J x * (J x + 1) / 2)) true)
+        (List.replicate (J x) true)
+context: |
+  Index step toward pnp-152. The cells of the triangular table of pnp-291 are stored at the position
+  j(j+1)/2 + (j - i). A table machine that is given a position n = |x| needs the cell (i, j) that sits at n, as two
+  unary strings: j is the largest row with j(j+1)/2 at most n, and i = j - (n - j(j+1)/2). Here J x is that row, and
+  J x + 1 is the row count of pnp-353. The statement writes the pair (unary i, unary j) on the pair encoding. The
+  decoding is the composition of the row count of pnp-353 with the unary arithmetic of pnp-030, pnp-031, pnp-032,
+  pnp-243 and pnp-245, glued by the pair combinator pnp-026 and the composition pnp-006. It is a structural lemma
+  and does not state any table, any CYK recurrence, or any machine of pnp-152, and it does not decide P vs NP.
+sketch: |
+  Let N = |x| and T = J(J+1)/2. Since J(J+1) ≤ 2N, T ≤ N, so N - T and J - (N - T) are the truncated differences.
+  Using the row count q of pnp-353, which is replicate (J + 1) true, the map x ↦ replicate J true is pnp-245 on the
+  pair (q x) (replicate 1 false) from pnp-030. The product J(J+1) is pnp-032 on the pair of the row map and q x, and
+  the half is pnp-243 on that product with the divisor replicate 2 false. The map x ↦ replicate N false is pnp-031 on
+  the pair x (replicate 0 false), using the identity of Mathlib (idComputableInPolyTime). The offset N - T is pnp-245
+  on the pair of these two, and the row i = J - (N - T) is pnp-245 on the row map and the offset. Pairing with pnp-026
+  and composing with pnp-006 gives D. Every step is a lemma of the repository, so the proof is glue with lengths only.
+dead: []
