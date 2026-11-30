@@ -1,0 +1,37 @@
+id: pnp-366
+problem: pvsnp
+title: "The stack after a pair list does not depend on witness bits beyond the leaf count"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+    F = (fun st b => match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+    ∀ (p : List (Bool × Bool)) (s w w' : List Bool),
+      (∀ i, i < p.countP (fun q : Bool × Bool => !q.1 && !q.2) → w.getD i false = w'.getD i false) →
+      ((p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (s, w, none)).1 =
+        ((p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (s, w', none)).1
+context: |
+  Step toward pnp-152 (the fold relation of pnp-133 read on a list of pairs). A witness bit is read
+  only by a leaf pair (false, false), and each leaf reads the first unread bit. So the stack that the
+  fold leaves after a pair list p depends only on the first countP leaves of the witness. This is
+  the part of the witness-tie needed to split the witness between two blocks of the chain: the
+  stack after the first block is the same for every continuation of the witness that agrees on its
+  leaf prefix. It is a statement about the fold alone; it does not decide P vs NP, and it is not a
+  polynomial-time claim.
+sketch: |
+  Induction on p, generalising the stack s and the witness. For the first pair (a, c) the fold
+  reads the two bits in the pending-bit mode, so the state after the pair is computed explicitly by
+  cases on (a, c). For the copy, nop and NAND pairs the witness is unchanged and the leaf count of
+  the tail is the leaf count of the whole list, so the induction hypothesis applies to the same
+  witness. For the leaf pair the stack gains w.headD false, and w and w' agree at index 0 since
+  0 is below the leaf count; the tails w.drop 1 and w'.drop 1 agree below the leaf count of the tail.
+dead: []

@@ -1,0 +1,33 @@
+id: pnp-367
+problem: pvsnp
+title: "A pair list leaves the witness advanced by its leaf count, whatever the stack"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+    F = (fun st b => match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+    ∀ (p : List (Bool × Bool)) (s w : List Bool),
+      ∃ s' : List Bool,
+        (p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (s, w, none) =
+          (s', w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2), none)
+context: |
+  Step toward pnp-152. The witness half of the block step of pnp-330, without its length hypothesis
+  on the stack: the fold of a pair list consumes exactly one witness bit per leaf pair and leaves
+  the witness otherwise untouched, whatever the stack is. Together with pnp-366 it gives the split
+  of a witness between two blocks. It does not decide P vs NP.
+sketch: |
+  Induction on p, generalising the stack. For the first pair, compute the state after the two bits
+  by cases on (a, c): a leaf leaves w.drop 1, every other pair leaves w. The induction hypothesis
+  applied to the stack after the pair gives the rest of the fold, and countP of the whole list is
+  the countP of the tail plus the leaf indicator of the first pair. The witness drops add up by
+  drop_drop. The stack is existentially quantified, so no stack size is needed.
+dead: []
