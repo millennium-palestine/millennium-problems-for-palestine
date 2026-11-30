@@ -1,0 +1,34 @@
+id: pnp-349
+problem: pvsnp
+title: The triangular row table of a binary string is computed by a polynomial-time map
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-026
+- pnp-126
+- pnp-128
+- pnp-214
+statement: |
+  ∃ T : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) T) ∧
+    ∀ w : List Bool, T w = pair w ((List.range (2 * w.length + 3)).map fun t => decide (t * (t + 1) ≤ 2 * w.length))
+context: |
+  The row table for the CYK index of pnp-152, as one polynomial-time map. The output is the pair
+  encoding of w with the list of triangular test bits for the rows 0, ..., 2|w|+2. From this table the
+  row j of the triangular index j (j + 1) / 2 + (j - i) is the number of true bits, which is the
+  missing row-decoding step named in the stuck report on pnp-152. The map is the iteration of the
+  step of pnp-347, applied 2|w|+3 times to pair w [], by pnp-214. The closed form is pnp-348. The
+  proof has to inline the step and the closed form, because the checker accepts only proved gaps
+  as dependencies. It does not decide P vs NP.
+sketch: |
+  Let I w = pair w [] (pnp-128 with one copy as the identity, pnp-126 for the empty string, pnp-026
+  for the pair). Let s be the step of pnp-347, which grows its input by one symbol. By pnp-214 with
+  the polynomial X + 1 there is T0 with T0 z = s^[|z| + 1] z. Compose: T = T0 ∘ I by pnp-006, so T w =
+  s^[2|w|+3] (pair w []). The closed form of pnp-348 gives pair w (map f (range (2|w|+3))).
+dead: []

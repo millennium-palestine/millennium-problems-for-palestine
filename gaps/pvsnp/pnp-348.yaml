@@ -1,0 +1,29 @@
+id: pnp-348
+problem: pvsnp
+title: Iterating the row step from the empty row gives the table of triangular test bits
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends: []
+statement: |
+  ∀ s : List Bool → List Bool,
+    (∀ w u : List Bool, s (pair w u) = pair w (u ++ [decide (u.length * (u.length + 1) ≤ 2 * w.length)])) →
+    ∀ (w : List Bool) (k : ℕ), s^[k] (pair w []) =
+      pair w ((List.range k).map fun t => decide (t * (t + 1) ≤ 2 * w.length))
+context: |
+  Pure list arithmetic behind pnp-347 and pnp-349. If the step of pnp-347 is applied k times to the
+  pair encoding of w with an empty second component, the second component after k steps is the list
+  of test bits for the row indices 0, 1, ..., k-1. The test is monotone in t, so the list has the form
+  true, ..., true, false, ... and its number of true bits is the largest row j with j (j + 1) ≤ 2 |w|,
+  plus one. The gap contains no machine: it is an induction on k. It does not decide P vs NP.
+sketch: |
+  Induction on k. For k = 0 both sides are pair w []. For k + 1, Function.iterate_succ_apply' gives
+  s^[k+1] x = s (s^[k] x). By the induction hypothesis the argument is pair w (map f (range k)),
+  whose second component has length k by List.length_map and List.length_range. The step then
+  appends decide (k * (k + 1) ≤ 2 * |w|), which is f k. The identity map f applied to range k with
+  f k appended is map f (range (k + 1)) by List.range_succ and List.map_append.
+dead: []
