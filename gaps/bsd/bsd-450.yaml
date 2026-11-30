@@ -1,0 +1,25 @@
+id: bsd-450
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 71: for every a, b in F_71 the square of Σ_x χ(x³ + ax + b) is at most 4·71'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 71) := ⟨by norm_num⟩
+    ∀ a b : ZMod 71, (∑ x : ZMod 71, quadraticChar (ZMod 71) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (71 : ℤ)
+context: |
+  The prime 71 instance of bsd-142 (the Hasse–Weil character sum bound, the deep input of Hasse's bound in
+  character-sum form). bsd-142 is for every prime p ≠ 2 and is walled; this gap settles the single prime 71 with a
+  finite check over all coefficient pairs (a, b), singular ones included, so it does not need the discriminant
+  hypothesis. Over F_71 the sum lies in [−71, 71], and the bound (sum)² ≤ 284 says |sum| ≤ 16. It is true: by bsd-141
+  the sum is #E(F_71) − 72, and Hasse gives |#E − 72| ≤ 2√71 < 17, so |sum| ≤ 16; the finite check does not need
+  this. It does not give any other prime, so it is a case split of bsd-142 and does not decide any Millennium problem.
+  Companion of bsd-427 (p = 5) through bsd-439 (p = 47), of bsd-447 (p = 59), bsd-448 (p = 61) and bsd-449 (p = 67).
+sketch: |
+  Introduce the instance Fact (Nat.Prime 71) by norm_num. Rewrite quadraticChar (ZMod 71) y as the table of its values
+  on y.val (a 71-entry list of integers in {0, 1, −1}, checked for each y by fin_cases and rfl), then close the
+  universally quantified finite check over the 5041 pairs (a, b) with decide +kernel. Native decide is not allowed.
+  The same shape as bsd-447 to bsd-449.
+dead: []
