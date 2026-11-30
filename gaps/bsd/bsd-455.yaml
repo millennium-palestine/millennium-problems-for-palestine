@@ -1,0 +1,26 @@
+id: bsd-455
+problem: bsd
+title: 'Hasse–Weil character sum bound at p = 97: for every a, b in F_97 the square of Σ_x χ(x³ + ax + b) is at most 4·97'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 97) := ⟨by norm_num⟩
+    ∀ a b : ZMod 97, (∑ x : ZMod 97, quadraticChar (ZMod 97) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (97 : ℤ)
+context: |
+  The prime 97 instance of bsd-142 (the Hasse–Weil character sum bound, the deep input of Hasse's bound in
+  character-sum form). bsd-142 is for every prime p ≠ 2 and is walled; this gap settles the single prime 97 with a
+  finite check over all coefficient pairs (a, b), singular ones included, so it does not need the discriminant
+  hypothesis. Over F_97 the sum lies in [−97, 97], and the bound (sum)² ≤ 388 says |sum| ≤ 19. It is true: by bsd-141
+  the sum is #E(F_97) − 98, and Hasse gives |#E − 98| ≤ 2√97 < 20, so |sum| ≤ 19; the finite check does not need
+  this. It does not give any other prime, so it is a case split of bsd-142 and does not decide any Millennium problem.
+  Companion of bsd-427 (p = 5) through bsd-439 (p = 47), of the p = 53 slices bsd-442 to bsd-446, of bsd-447 (p = 59),
+  bsd-448 (p = 61) and the p = 67 to 89 gaps.
+sketch: |
+  Introduce the instance Fact (Nat.Prime 97) by norm_num. Rewrite quadraticChar (ZMod 97) y as the table of its values
+  on y.val (a 97-entry list of integers in {0, 1, −1}, checked for each y by fin_cases and rfl), then close the
+  universally quantified finite check over the 9409 pairs (a, b) with decide +kernel. Native decide is not allowed.
+  The same shape as bsd-447 (p = 59) and bsd-448 (p = 61).
+dead: []
