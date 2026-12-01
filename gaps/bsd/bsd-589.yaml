@@ -1,0 +1,28 @@
+id: bsd-589
+problem: bsd
+title: 'Two-power torsion lower bound: over an algebraically closed field of characteristic not 2, an elliptic curve has at least (2^e)² points killed by 2^e, for every e'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-234
+- bsd-238
+- bsd-588
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] [IsAlgClosed K] (W : WeierstrassCurve K) [W.IsElliptic],
+    (2 : K) ≠ 0 → ∀ e : ℕ, (2 ^ e) ^ 2 ≤ Nat.card {P : W.toAffine.Point // (2 ^ e : ℕ) • P = 0}
+context: |
+  The ℓ = 2 case of the torsion lower bound bsd-193 (the m-torsion over the algebraic closure has at least m² points
+  when p does not divide m), for m a power of 2. It is the composition of three steps, each a separate gap: the
+  2-torsion count bsd-234 (4 ≤ |E[2]|), the surjectivity of doubling bsd-588, and the prime-power induction bsd-238 (with
+  ℓ = 2, which needs surjectivity of multiplication by 2 and the first layer bound). The statement is true, and it is
+  the first case of the prime-power part of bsd-193 that is not yet covered by the solved odd-torsion steps.
+sketch: |
+  Apply bsd-238 with G = W.toAffine.Point and ℓ = 2. Its hypotheses are: surjectivity of ·•2 (bsd-588, using the
+  field's IsAlgClosed), and 2² ≤ Nat.card of the 2-torsion, which is bsd-234 (it needs (2 : K) ≠ 0). The conclusion
+  is exactly the statement with (2 ^ e : ℕ). Check that the Nat.card in bsd-238 is over {x : G // (ℓ ^ e) • x = 0}
+  with ℓ ^ e : ℕ, the same as here; the statement is then a direct application, with Nat.cast or Nat.pow_succ
+  rewrites only if the forms differ. The solution may inline the lemmas of bsd-238 and bsd-234 if they are not yet on
+  main when the proof is written.
+dead: []

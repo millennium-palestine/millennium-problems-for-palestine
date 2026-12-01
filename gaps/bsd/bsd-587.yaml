@@ -1,0 +1,29 @@
+id: bsd-587
+problem: bsd
+title: 'Common root obstruction for doubling: over any field, for a Weierstrass curve W with W.IsElliptic and an element r, the doubling quartic x⁴ − b₄x² − 2b₆x − b₈ and the 2-division cubic 4x³ + b₂x² + 2b₄x + b₆ do not both vanish at r'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] (W : WeierstrassCurve K) [W.IsElliptic] (r : K),
+    r ^ 4 - W.b₄ * r ^ 2 - 2 * W.b₆ * r - W.b₈ = 0 →
+    4 * r ^ 3 + W.b₂ * r ^ 2 + 2 * W.b₄ * r + W.b₆ = 0 → False
+context: |
+  The algebraic input of the surjectivity of doubling (bsd-588). Write N(x) = x⁴ − b₄x² − 2b₆x − b₈ (the numerator of
+  x(2P) by bsd-221) and Ψ(x) = 4x³ + b₂x² + 2b₄x + b₆ (the square of the 2-division value 2y + a₁x + a₃). Their
+  resultant in x is a polynomial in b₂, b₄, b₆, b₈ which, modulo the relation 4b₈ = b₂b₆ − b₄² (Mathlib:
+  WeierstrassCurve.b_relation), equals (Δ)² up to a constant: computed with sympy, Res(N, Ψ) ≡ Δ² with Δ the
+  discriminant (Mathlib: WeierstrassCurve.Δ, a unit on an elliptic curve). So a common root r forces Δ = 0, which is
+  impossible. The statement is therefore true, and it is a finite polynomial identity: there are polynomials u, v in
+  ℤ[b₂, b₄, b₆, b₈][x] with u·N + v·Ψ = Res(N, Ψ), and the relation closes the gap. It is a point-free statement
+  (no curve points), so it can be checked with linear_combination.
+sketch: |
+  Let hN and hΨ be the two hypotheses. Find (with sympy, by solving for the coefficients of u (degree ≤ 2 in x) and v
+  (degree ≤ 3 in x), or by pseudo-division) polynomials u, v over ℚ[b] with u·N + v·Ψ = R(b), where R(b) is the
+  resultant above. Then linear_combination (u evaluated at r) * hN + (v evaluated at r) * hΨ + g * W.b_relation gives
+  R(b) = 0 at r, and linear_combination with the relation shows Δ² = R(b) − g·(4b₈ − b₂b₆ + b₄²), so Δ² = 0. Use
+  W.isUnit_Δ (or the IsElliptic field) to get Δ ≠ 0, contradiction. If the denominators of u and v (powers of 2) make
+  linear_combination slow, multiply through by a power of 4 first. Check the exact certificate with sympy before Lean.
+dead: []
