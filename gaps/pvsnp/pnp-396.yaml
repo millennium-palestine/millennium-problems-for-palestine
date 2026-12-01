@@ -1,0 +1,23 @@
+id: pnp-396
+problem: pvsnp
+title: The pair encoding has length 2|x| + 2 + |w|
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends: []
+statement: |
+  ∀ x w : List Bool, (pair x w).length = 2 * x.length + 2 + w.length
+context: |
+  Bookkeeping step toward pnp-141 (every NP language reduces to the postfix circuit language of pnp-133).
+  The reduction pads a postfix program to a length at least the witness bound of the verifier, and it
+  must know how long the verifier's input pair x w is in terms of |x| and |w|. The pair encoding doubles
+  each bit of x, then appends the separator [false, true] and the witness. This gap states that length
+  formula. It is an exact computation from the definition of pair and does not decide P vs NP.
+sketch: |
+  Prove by induction on x that the doubled list x.flatMap (fun b => [b, b]) has length 2|x|. Unfold pair,
+  take the length of the append, and finish with omega on the numeric terms.
+dead: []
