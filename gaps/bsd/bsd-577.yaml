@@ -1,0 +1,21 @@
+id: bsd-577
+problem: bsd
+title: 'Norm form of m − nπ: for integers m, n, t, s the product (m − n t)(m − n s) equals m² − (t + s) m n + t s n²'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (m n t s : ℤ), (m - n * t) * (m - n * s) = m ^ 2 - (t + s) * m * n + t * s * n ^ 2
+context: |
+  Algebraic step behind bsd-161 (isogeny kernel count). If π and π̄ are the two roots of x² − a x + p (the Frobenius
+  eigenvalues, with π + π̄ = a and π π̄ = p), then the degree of m − nπ is the norm (m − nπ)(m − nπ̄), which is exactly
+  the right-hand side m² − a m n + p n² of bsd-161 once t = π and s = π̄ are substituted. This gap proves only the
+  polynomial identity; it does not say that the kernel of m − nφ has that many points, which is the Frobenius theory
+  left in bsd-161 and bsd-121.
+  Proposed by the generator agent.
+sketch: |
+  Pure commutative algebra over ℤ: expand the left side as m² − m n s − n t m + n² t s and regroup with (t + s) m n.
+  In Lean: intro m n t s; ring.
+dead: []

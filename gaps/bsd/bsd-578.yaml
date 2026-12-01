@@ -1,0 +1,19 @@
+id: bsd-578
+problem: bsd
+title: 'Degree formula at m = n = 1: with trace a = p + 1 − N, the expression 1 − a + p equals the point count N'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p N : ℤ), (1 : ℤ) ^ 2 - (p + 1 - N) * 1 * 1 + p * 1 ^ 2 = N
+context: |
+  Arithmetic bridge for bsd-161 at m = n = 1. There the kernel of m − nφ is the set of points fixed by φ, which is
+  E(F_p) by bsd-406 (merged in #1781), so the count is N = #E(F_p). The degree formula of bsd-161 at (m, n) = (1, 1)
+  reads 1 − a + p with a = p + 1 − N, and this must equal N. The statement is a rearrangement: 1 − (p + 1 − N) + p = N.
+  It checks that the trace convention in bsd-161 (a = p + 1 − #E(F_p)) is the one that makes the m = n = 1 instance true.
+  Proposed by the generator agent.
+sketch: |
+  Expand: 1 − (p + 1 − N) + p = N. In Lean: intro p N; ring.
+dead: []
