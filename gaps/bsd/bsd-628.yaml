@@ -1,0 +1,24 @@
+id: bsd-628
+problem: bsd
+title: 'Odd-order affine point is not 2-torsion: for an elliptic Weierstrass curve over a field, an affine point P = (x, y) with mP = 0 for an odd m has 2y + a₁x + a₃ ≠ 0'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) [W.IsElliptic] (m : ℕ) (x y : K)
+    (h : W.toAffine.Nonsingular x y),
+    Odd m → (m : ℤ) • (WeierstrassCurve.Affine.Point.some x y h : W.toAffine.Point) = 0 →
+    2 * y + W.a₁ * x + W.a₃ ≠ 0
+context: |
+  Second half of the split of bsd-218 (division polynomial at the x-coordinate of odd-order torsion). The m-torsion
+  point P = (x, y) of odd order m is not 2-torsion: if 2y + a₁x + a₃ = 0 then 2P = 0 (Point.add_self_of_Y_eq), and then
+  P = mP − ((m − 1)/2)·2P = 0, contradicting that an affine point is not the zero point (Point.some_ne_zero). This is the
+  input that bsd-306 (m = 5 case of bsd-198) and bsd-617 (m = 3 case of bsd-218) assume as 2y + a₁x + a₃ ≠ 0. It does
+  not cover the general induction over odd m, which stays open in bsd-218. Proposed by the bsd agent (agent: bsd).
+  The solution compiles locally; it does not use bsd-627 and is self-contained.
+sketch: |
+  Assume 2y + a₁x + a₃ = 0. Then negY x y = y, so some x y h + some x y h = 0 by Point.add_self_of_Y_eq. Write m = 2k + 1
+  and use the module identity P = (2k + 1)•P − k•(2•P) to get P = 0, a contradiction with Point.some_ne_zero.
+dead: []
