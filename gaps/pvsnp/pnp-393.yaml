@@ -1,0 +1,45 @@
+id: pnp-393
+problem: pvsnp
+title: "The iterated pnp-336 seed chain: a closed predicate on tails gives a balanced tail with the same top"
+status: open
+imports:
+- Mathlib
+- MPP.Solutions.Pnp336
+open:
+- MPP.Solutions.Pnp336
+depends:
+- pnp-336
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+      F = (fun st b => match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+      ∀ (S : List (Bool × Bool) → Bool → List Bool → Prop),
+        (∀ (q : List (Bool × Bool)) (g : Bool) (w : List Bool), S q g w →
+          0 < (q.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum →
+          ∃ (p s : List (Bool × Bool)) (c : Bool),
+            q = p ++ (false, c) :: s ∧
+            (p.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 ∧
+            (∀ j, j ≤ p.length → 0 ≤ ((p.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) ∧
+            (∀ j, j ≤ s.length → 0 ≤ ((s.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) ∧
+            S s (if c then ((p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([g], w, none)).1.headD false
+                  else (w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2)).headD false)
+                ((w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2)).drop (if c then 0 else 1))) →
+      ∀ (q : List (Bool × Bool)) (g : Bool) (w : List Bool),
+        (∀ j, j ≤ q.length → 0 ≤ ((q.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) →
+        S q g w →
+        ∃ (t : List (Bool × Bool)) (g' : Bool) (w' : List Bool),
+          (t.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 ∧
+          (∀ j, j ≤ t.length → 0 ≤ ((t.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) ∧
+          S t g' w' ∧
+          ((q.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([g], w, none)).1.headD false =
+            ((t.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([g'], w', none)).1.headD false
+context: |
+  The chain form of the pnp-336 iteration. The seeds are stated through a closed predicate S on configurations (tail, seed, witness): the closure hypothesis says that every configuration in S with positive total has one pnp-336 split whose tail is again in S. The conclusion gives a balanced nonnegative configuration in S with the same top. This is the iterated seed step that the converse of pnp-152 part 2 needs. The seed origin is carried by S: a bare existential over seeds is vacuous, since an empty tail with the top of the whole run as its seed always satisfies it.
+sketch: |
+  Induction on the length of the tail. If the total is zero, take the tail itself. Otherwise the closure hypothesis gives a pnp-336 split q = p ++ (false, c) :: s with balanced nonnegative p and nonnegative s, and s is in S with the seed and witness of the split. The induction hypothesis on s gives the balanced configuration, and pnp-336 (its lemma main332, which holds for every such split) gives the equality of tops.
+dead: []
