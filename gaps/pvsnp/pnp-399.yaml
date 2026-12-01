@@ -1,0 +1,52 @@
+id: pnp-399
+problem: pvsnp
+title: "Run-state closure: a nonnegative tail that follows a prefix from the empty stack splits at one up pair, and the prefix extended by the block and the up pair leaves the same stack tail"
+status: open
+imports:
+- Mathlib
+- MPP.Solutions.Pnp212
+- MPP.Solutions.Pnp331
+- MPP.Solutions.Pnp335
+- MPP.Solutions.Pnp336
+open: []
+depends:
+- pnp-212
+- pnp-331
+- pnp-335
+- pnp-336
+statement: |
+  ∀ (W : List Bool) (P q : List (Bool × Bool)),
+    (∀ j, j ≤ q.length → 0 ≤ ((q.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) →
+    0 < (q.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum →
+    ∀ (g : Bool) (t w : List Bool),
+      (P.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl MPP.Solutions.Pnp212.step212 ([], W, none) = (g :: t, w, none) →
+      ∃ (p s : List (Bool × Bool)) (c : Bool),
+        q = p ++ (false, c) :: s ∧
+        (p.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 ∧
+        (∀ j, j ≤ p.length → 0 ≤ ((p.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) ∧
+        (∀ j, j ≤ s.length → 0 ≤ ((s.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) ∧
+        ((P ++ p ++ [(false, c)]).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl MPP.Solutions.Pnp212.step212 ([], W, none) =
+          (if c then (((p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl MPP.Solutions.Pnp212.step212 ([g], w, none)).1.headD false ::
+                ((p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl MPP.Solutions.Pnp212.step212 ([g], w, none)).1.headD false :: t,
+                w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2), none)
+           else ((w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2)).headD false ::
+                ((p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl MPP.Solutions.Pnp212.step212 ([g], w, none)).1.headD false :: t,
+                (w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2)).drop 1, none))
+context: |
+  Step toward the closure hypothesis of pnp-393 (the iterated pnp-336 seed chain) for the converse of pnp-152 part 2.
+  The naive run predicate (any prefix, any tail) does not satisfy that hypothesis: a tail that is not nonnegative can
+  have no split (see the counterexample recorded on pnp-393). Here the tail q is nonnegative with positive total, and P
+  is any prefix whose run from the empty stack ends with stack g :: t and remaining witness w. The statement is the one-step
+  form: the pnp-336 split q = p ++ (false, c) :: s has a balanced nonnegative block p and nonnegative rest s, and the run
+  of P ++ p ++ [(false, c)] from the empty stack has stack tail t and the seed of pnp-336 on top, with the witness advanced
+  by the (false, false) pairs of p and by one more bit when c is false. This is a fact about lists of pairs and the fold:
+  no machine, no polynomial bound, no P, and it does not decide P vs NP.
+sketch: |
+  Take the split of pnp-336 (main336 in MPP.Solutions.Pnp336) for q. Write the run of P ++ p ++ [(false, c)] with
+  List.flatMap_append and List.foldl_append. The run of P ends in (g :: t, w, none). By the stack-suffix lemma of
+  MPP.Solutions.Pnp331 (run_suffix, with the stack below the top untouched on nonnegative lists) and the one-cell
+  block lemma of MPP.Solutions.Pnp335 (core_tail), the run of p from (g :: t, w, none) ends in (h :: t, w.drop k, none),
+  where h is the top of the run of p from [g] and k is the number of (false, false) pairs of p. The final pair (false, c)
+  is two reads of step212: for c true the pending false and the bit true copy the top h; for c false the bit false pushes
+  the head of w.drop k and drops it. Both cases are definitional unfolding of step212 on the shape h :: t.
+dead: []
