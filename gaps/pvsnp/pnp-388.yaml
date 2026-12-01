@@ -1,0 +1,38 @@
+id: pnp-388
+problem: pvsnp
+title: "A chain of block folds with tops s 0 to s n, each block one leaf-consuming run from a one-cell stack, folds the concatenated block list from the first top to the last, the witness consumed block by block"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+    F = (fun st b => match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+    ∀ (n : ℕ) (s : ℕ → Bool) (B : ℕ → List (Bool × Bool)),
+      (∀ k, k < n → ∃ w : List Bool, w.length = (B k).countP (fun q : Bool × Bool => !q.1 && !q.2) ∧
+        ∃ w' : List Bool, ((B k).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([s k], w, none) =
+          ([s (k + 1)], w', none)) →
+      ∃ W : List Bool, W.length = ((List.range n).flatMap B).countP (fun q : Bool × Bool => !q.1 && !q.2) ∧
+        ∃ W' : List Bool, (((List.range n).flatMap B).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F
+          ([s 0], W, none) = ([s n], W', none)
+context: |
+  Step toward pnp-152, the block-chain glue of the pnp-133 fold (the composition that pnp-152 needs
+  after the block decomposition). If every block of a list of pair blocks takes the one-cell stack [s
+  k] to [s (k+1)] with a witness of exactly its leaf count, then the concatenation of the blocks takes
+  [s 0] to [s n] with the witness consumed block by block. The statement is pure list and Boolean
+  logic: no machine, no polynomial bound, and it does not decide P vs NP. The proof inlines the
+  witness-split law (the fold of a run of pairs from a witness w ++ T leaves T), so it has no depends.
+sketch: |
+  Witness-split law by induction on the pair list, generalising the stack: a leaf pair (false, false)
+  reads the first witness bit and the other three pair kinds leave the witness alone. Then induction
+  on the number of blocks m, with the claim that there is a witness W of the leaf count of the first m
+  blocks such that for every suffix T the fold from [s 0] with W ++ T ends at [s m] with T. The step
+  appends block m, uses the witness split with its own witness w, and applies the block hypothesis.
+dead: []
