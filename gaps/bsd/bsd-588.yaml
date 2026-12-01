@@ -1,0 +1,34 @@
+id: bsd-588
+problem: bsd
+title: 'Doubling is surjective: over an algebraically closed field, every point of a Weierstrass elliptic curve is twice some point'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-221
+- bsd-587
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] [IsAlgClosed K] (W : WeierstrassCurve K) [W.IsElliptic]
+    (P : W.toAffine.Point), ∃ Q : W.toAffine.Point, (2 : ℕ) • Q = P
+context: |
+  The surjectivity input of the torsion prime-power bound (bsd-237 and bsd-238 assume that multiplication by ℓ is
+  surjective on the points over the algebraic closure, and name it as a separate gap). This is the case ℓ = 2 of that
+  input, and it needs no characteristic hypothesis. Proof idea (standard, e.g. Silverman III.2 / the 2-division
+  polynomial): for P = O take Q = O. For P = (x₀, y₀), the quartic f(x) = N(x) − x₀·Ψ(x) is monic of degree 4, where
+  N and Ψ are as in bsd-587, so it has a root r over the algebraic closure. By bsd-587, Ψ(r) ≠ 0, hence
+  ψ = 2y + a₁r + a₃ ≠ 0 for any y with the curve equation over r (because ψ² = Ψ(r) by the curve identity). Choose y
+  with the curve equation at r (a quadratic in y, solvable over an algebraically closed field), so Q = (r, y) is a
+  nonsingular point. By bsd-221, the x-coordinate x' of Q + Q satisfies x'·ψ² = N(r) = x₀·Ψ(r) = x₀·ψ², so x' = x₀.
+  Then Q + Q = (x₀, y') with y' a root of the same quadratic as y₀, so y' = y₀ or y' = −y₀ − a₁x₀ − a₃. In the first
+  case 2Q = P; in the second 2(−Q) = −(Q+Q) = P. Both cases are given by Mathlib's point negation and addition.
+  The statement is true; it is the step that makes bsd-589 (the ℓ = 2 case of bsd-193) go through.
+sketch: |
+  Case split on P (zero or some x₀ y₀ h₀). For the affine case obtain the root r of f = N − C x₀ · Ψ by
+  IsAlgClosed.exists_root (f has degree 4 > 0; monic, so use Polynomial.degree and natDegree). Get Ψ(r) ≠ 0 from
+  bsd-587 applied to f(r) = 0 (N(r) = x₀Ψ(r), so both vanish if Ψ(r) = 0). Get y with
+  y² + (a₁r + a₃)y = r³ + a₂r² + a₄r + a₆ by IsAlgClosed.exists_root of the quadratic, and nonsingular from
+  equation_iff_nonsingular with 2y + a₁r + a₃ ≠ 0 (the square of it is Ψ(r) by the curve equation). Apply bsd-221 to
+  get x' with x'·ψ² = N(r) and Q + Q = some x' y' h'. Compare y' with y₀ using the quadratic (y'−y₀)(y'+y₀+a₁x₀+a₃)=0
+  (both points on the curve with x' = x₀), and conclude with Point.neg_some and two_nsmul.
+dead: []
