@@ -1,0 +1,28 @@
+id: pnp-400
+problem: pvsnp
+title: "A nonempty stack stays nonempty under every run of the pnp-152 fold"
+status: open
+imports:
+- Mathlib
+- MPP.Solutions.Pnp212
+open: []
+depends:
+- pnp-212
+statement: |
+  ∀ (bs : List Bool) (st : List Bool × List Bool × Option Bool),
+    st.1 ≠ [] → (bs.foldl MPP.Solutions.Pnp212.step212 st).1 ≠ []
+context: |
+  Helper for the converse of pnp-152 part 2, where the run of the fold must keep a bottom cell. The fold
+  step of pnp-212 never empties the stack once it is nonempty: a NAND replaces the top two cells by one
+  cell (so a stack of height one stays at height one), a copy or a witness read pushes a cell, and a
+  single bit with no pending value only records it. This is a fact about the fold on lists of bits, with
+  no machine and no polynomial bound. It does not decide P vs NP, and it is much smaller than the
+  pnp-152 gap it serves.
+sketch: |
+  Induction on bs, generalising the state. For the empty list the claim is the hypothesis. For a cons,
+  case on the pending value of the state. With no pending value, step212 keeps the stack and only sets
+  the pending bit. With a pending value a and bit b, the four cases of step212 produce either the
+  unchanged stack (a true, b false), or a stack whose head is a new cell in front of the old stack or a
+  NAND of two cells (which is a cons in every case). Each case is a definitional unfolding of step212
+  followed by List.cons_ne_nil.
+dead: []
