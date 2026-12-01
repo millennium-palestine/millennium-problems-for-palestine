@@ -1,0 +1,25 @@
+id: bsd-638
+problem: bsd
+title: 'Distinct seven-division roots: on an elliptic curve over a field in which 7 is nonzero, the 7-division polynomial preΨ 7 has no repeated root over the algebraic closure'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) [W.IsElliptic],
+    (7 : K) ≠ 0 → Squarefree (W.preΨ' 7)
+context: |
+  The separability step of the ℓ = 7 lower bound bsd-193 (the seven-torsion analogue of bsd-278, which does the same for
+  ℓ = 5). Over the algebraic closure the 24 roots of ψ₇ = preΨ 7 must be distinct, so that each root gives a separate
+  pair of points ±P (bsd-639 turns each root into seven-torsion points). Standard fact: for m prime to the characteristic
+  and a nonsingular curve, the nonzero m-torsion x-coordinates are the roots of ψ_m, which are simple, since ψ_m is
+  separable (Silverman, The Arithmetic of Elliptic Curves, Chapter III and Exercise 3.7). Not checked in Lean; the
+  discriminant identity needed for a certificate is not in Mathlib.
+sketch: |
+  Route as in bsd-278: Squarefree is gcd(ψ₇, ψ₇') = 1. A common root would give a repeated root of ψ₇, which the
+  discriminant of the Weierstrass curve together with 7 forbids. The certificate would be a Bezout identity
+  A·ψ₇ + B·ψ₇' = c·Δ^k with c a power of 7, which is a much larger computation than for ψ₅ (degree 24 in x). A
+  resultant route (Res(ψ₇, ψ₇') = c·Δ^k, then Mathlib exists_mul_add_mul_eq_C_resultant) is the likely way to get the
+  cofactors. Consider first the short form a₁ = a₂ = a₃ = 0 in a separate gap, as bsd-288 did for ℓ = 5.
+dead: []

@@ -1,0 +1,26 @@
+id: bsd-640
+problem: bsd
+title: 'Coprime division polynomials for seven: on an elliptic curve in which 2, 3 and 7 are nonzero, the 3-division polynomial and the 7-division polynomial have no common root in the field'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) [W.IsElliptic] (x : K),
+    (2 : K) ≠ 0 → (3 : K) ≠ 0 → (7 : K) ≠ 0 →
+    3 * x ^ 4 + W.b₂ * x ^ 3 + 3 * W.b₄ * x ^ 2 + 3 * W.b₆ * x + W.b₈ = 0 →
+    (W.preΨ' 7).eval x ≠ 0
+context: |
+  The coprimality input for the ℓ = 7 lower bound bsd-193, the seven-torsion analogue of bsd-276 (which gives the same
+  statement for ℓ = 5). It rules out 3P = 0 at a root of ψ₇ (so the seven-torsion points are not 3-torsion) and keeps
+  the lifts of the roots away from 2-torsion. It is the classical fact that the division polynomials ψ₃ and ψ₇ are
+  coprime when 2, 3 and 7 are invertible, since gcd(3, 7) = 1 (the division polynomials form a divisibility sequence;
+  Silverman, Exercise 3.7). Not checked in Lean.
+sketch: |
+  Mirror bsd-276. Suppose Ψ₃(x) = 0 and ψ₇(x) = 0. Use the Bezout identity U·ψ₃ + V·ψ₇ = c (a constant that is a power of
+  2, 3 and 7 up to units) on the degree-wise ring Z[b₂, b₄, b₆, b₈][x] specialised, if a sympy certificate exists with
+  small cofactors (use cofactor pseudo-division as in the memory for bsd-276; expect large size). The hypotheses 2, 3, 7
+  nonzero make c a unit, so 1 = U(x)·Ψ₃(x) + V(x)·ψ₇(x) gives a contradiction. An alternative is the chord route: a point
+  with x = x0 would be 3-torsion and 7-torsion, hence 0, impossible for an affine point.
+dead: []
