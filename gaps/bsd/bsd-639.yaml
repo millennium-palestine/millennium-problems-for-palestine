@@ -1,0 +1,28 @@
+id: bsd-639
+problem: bsd
+title: 'Seven-torsion converse: a nonsingular affine point (x, y) with 2y + a₁x + a₃ ≠ 0 and 7 nonzero, whose x-coordinate is a root of the 7-division polynomial, satisfies 7 • P = 0'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) (x y : K) (h : W.toAffine.Nonsingular x y),
+    (7 : K) ≠ 0 → 2 * y + W.a₁ * x + W.a₃ ≠ 0 →
+    (W.preΨ' 7).eval x = 0 →
+    (7 : ℤ) • (WeierstrassCurve.Affine.Point.some x y h : W.toAffine.Point) = 0
+context: |
+  The ℓ = 7 step of the lower bound bsd-193: each root x0 of ψ₇ = preΨ 7 lifts to a point P with 7 • P = 0, the
+  seven-torsion analogue of bsd-275 (which does this for ℓ = 5). The hypothesis 2y + a₁x + a₃ ≠ 0 says that P is not
+  2-torsion. For such P, the classical fact is ψ₇(x(P)) = 0 if and only if 7 • P = 0 (Silverman, Exercise 3.7 and
+  Chapter III). The proof should follow bsd-275: compare x(4P) with x(3P) through the chord formulas (bsd-264, bsd-265,
+  bsd-272 are the geometric and algebraic halves, already on main) and conclude 4P = −3P, hence 7P = 0. Not checked in
+  Lean.
+sketch: |
+  Write g = Ψ₂Sq (so ψ₂² = g(x)), Ψ₃ = 3x⁴ + b₂x³ + 3b₄x² + 3b₆x + b₈, and preΨ₄ as in bsd-264. Use bsd-264 (x(3P)) and
+  bsd-265 (x(4P)) together with bsd-272 (the seventh division identity) to show x(4P) = x(3P) when preΨ 7 vanishes at x,
+  under the hypothesis that the relevant denominators are nonzero. Then x(4P) = x(3P) with 2P ≠ 0 means 4P = ±3P, and 4P = 3P
+  gives P = 0, so 4P = −3P, i.e. 7 • P = 0. Denominators: g(x) ≠ 0 by 2y + a₁x + a₃ ≠ 0 and Ψ₃(x) ≠ 0 must be derived
+  from ψ₇(x) = 0 (the coprimality of bsd-640); if that is awkward, add Ψ₃(x) ≠ 0 as a hypothesis first (it is true
+  at the roots, by bsd-640).
+dead: []

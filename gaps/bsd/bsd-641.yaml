@@ -1,0 +1,38 @@
+id: bsd-641
+problem: bsd
+title: 'Seven-torsion lower bound: an elliptic curve over an algebraically closed field in which 2, 3 and 7 are nonzero has at least forty-nine points killed by 7'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-217
+- bsd-243
+- bsd-256
+- bsd-638
+- bsd-639
+- bsd-640
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] [IsAlgClosed K] (W : WeierstrassCurve K) [W.IsElliptic],
+    (2 : K) ≠ 0 → (3 : K) ≠ 0 → (7 : K) ≠ 0 →
+    49 ≤ Nat.card {P : W.toAffine.Point // (7 : ℤ) • P = 0}
+context: |
+  The ℓ = 7 case of the torsion lower bound bsd-193 (the m-torsion has at least m² points when p does not divide m),
+  the analogue of bsd-279 for ℓ = 5 (which gives 25 points). Its three inputs are the squarefree seven-division
+  polynomial (bsd-638), the converse that each root gives 7-torsion (bsd-639) and the coprimality with the 3-division
+  polynomial (bsd-640). Over the algebraic closure ψ₇ has 24 distinct roots, each root x0 lifts to a nonsingular point
+  (bsd-243) which is seven-torsion (bsd-639), and P and −P are distinct (2y + a₁x + a₃ ≠ 0). Points over distinct roots
+  have distinct x-coordinates, so bsd-217 keeps them apart. Together with the zero point: 1 + 2 · 24 = 49. The group of
+  seven-torsion points is finite (the argument of bsd-312 with ℓ = 7, using bsd-256 and bsd-217), so the cardinality is
+  meaningful. The statement is true (E[7] ≅ (ℤ/7)² over the algebraic closure when the characteristic is not 7).
+  Once proved, its ℓ = 7 instance feeds the prime-power hypothesis of bsd-236. Not checked in Lean.
+sketch: |
+  (1) R = roots of W.preΨ' 7 as a finset. Squarefree by bsd-638 and IsAlgClosed give R.card = 24 (natDegree 24 from
+  natDegree_preΨ' with (7 : K) ≠ 0, then splitting, as in bsd-279 step 1).
+  (2) For x0 in R, bsd-640 gives Ψ₃(x0) ≠ 0; bsd-243 gives y0 with W.toAffine.Nonsingular x0 y0. If 2y0 + a₁x0 + a₃ = 0
+  then Ψ₂Sq(x0) = 0 and ψ₇(x0) is a unit times Ψ₃(x0)^3 (as in the bsd-279 hD step), which is nonzero: contradiction.
+  Then bsd-639 gives 7 • P = 0 for P = some x0 y0 h, and also for −P.
+  (3) Injection from R × Bool into the subtype (plus 0), using bsd-217 for distinctness, as in bsd-279 step 3.
+  (4) Finiteness of the seven-torsion set (bsd-312 pattern, with bsd-256 and bsd-217) so that Nat.card is the cardinality;
+  then Nat.card lower bound through Finset.card_le_card_of_injOn or Nat.card_le_card_of_injective; 1 + 2 · 24 = 49.
+dead: []
