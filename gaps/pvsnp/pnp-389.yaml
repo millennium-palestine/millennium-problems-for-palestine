@@ -1,0 +1,44 @@
+id: pnp-389
+problem: pvsnp
+title: "A chain of block folds over consecutive boundary intervals of a pair list folds the prefix up to the last boundary, the witness consumed block by block"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+      F = (fun st b => match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+      ∀ (q : List (Bool × Bool)) (p : ℕ → ℕ) (n : ℕ) (s : ℕ → Bool),
+        (∀ k, p k ≤ p (k + 1)) → p 0 = 0 →
+        (∀ k, k < n → ∃ w : List Bool,
+          w.length = ((q.drop (p k)).take (p (k + 1) - p k)).countP (fun q : Bool × Bool => !q.1 && !q.2) ∧
+          ∃ w' : List Bool, (((q.drop (p k)).take (p (k + 1) - p k)).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F
+            ([s k], w, none) = ([s (k + 1)], w', none)) →
+        ∃ W : List Bool, W.length = (q.take (p n)).countP (fun q : Bool × Bool => !q.1 && !q.2) ∧
+          ∃ W' : List Bool, ((q.take (p n)).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F
+            ([s 0], W, none) = ([s n], W', none)
+context: |
+  Step toward pnp-152, the block-chain glue of the pnp-133 fold, on the blocks that pnp-337 and pnp-344 use.
+  pnp-337 reads a block of a pair list q as the interval (q.drop i).take (j - i), and pnp-344 decides a chain over
+  block boundaries p 0 = 0 <= p 1 <= ... . This gap joins the two: when every boundary block takes the one-cell stack
+  [s k] to [s (k + 1)] with a witness of its leaf count, the prefix of q up to p n takes [s 0] to [s n], the witness
+  consumed block by block. The boundary intervals concatenate to the prefix q.take (p n), which is the arithmetic
+  identity the proof checks by induction. Pure list and Boolean logic: no machine, no polynomial bound, and it does
+  not decide P vs NP. It is the chain-to-fold direction only; the other direction (every run splits into such
+  blocks) is still open and is the harder half of pnp-152 part 2. The proof inlines the block-chain lemma of pnp-388
+  and the witness-split law, so the statement has no depends.
+sketch: |
+  Prove the block-chain statement for an abstract block function (the pnp-388 argument): induction on the number of
+  blocks, with a witness W of the leaf count of the first m blocks such that every suffix T gives the fold from
+  [s 0] with W ++ T ending at [s m] with T. The step uses the witness split (a run of pairs with witness w ++ T
+  leaves T) and the block hypothesis. Then instantiate the block function at the interval (q.drop (p k)).take
+  (p (k + 1) - p k). Its concatenation is q.take (p m), by induction on m with List.take_add, since p is monotone with
+  p 0 = 0.
+dead: []
