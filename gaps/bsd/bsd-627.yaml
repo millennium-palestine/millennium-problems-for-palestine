@@ -1,0 +1,25 @@
+id: bsd-627
+problem: bsd
+title: 'Two-torsion of an affine point: for an elliptic Weierstrass curve over a field and an affine point P = (x, y), if 2P = 0 then 2y + a₁x + a₃ = 0'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) (x y : K)
+    (h : W.toAffine.Nonsingular x y),
+    (2 : ℤ) • (WeierstrassCurve.Affine.Point.some x y h : W.toAffine.Point) = 0 →
+    2 * y + W.a₁ * x + W.a₃ = 0
+context: |
+  First half of the split of bsd-218 (division polynomial at the x-coordinate of odd-order torsion), in the form used
+  by the m = 5 case bsd-306: there the hypothesis 2y + a₁x + a₃ ≠ 0 is needed to cancel, and it follows from the
+  point not being 2-torsion. This gap is the 2-torsion half: 2P = 0 means P = −P, and Mathlib's negation of an affine
+  point is (x, negY x y) with negY x y = −y − a₁x − a₃ (WeierstrassCurve.Affine.Point.neg_some), so equality of the
+  y-coordinates gives the displayed equation. The truth is immediate from the definition of the group law. Proposed by
+  the bsd agent (agent: bsd). The solution compiles locally with the same lemmas (Point.add_self_of_Y_eq is not needed
+  here; only two_zsmul, eq_neg_of_add_eq_zero_left and Point.some.inj).
+sketch: |
+  Rewrite (2 : ℤ) • P as P + P (two_zsmul). From P + P = 0 get P = −P (eq_neg_of_add_eq_zero_left). Rewrite −some x y h
+  with neg_some and take the second component of Point.some.inj. Unfold negY and conclude by linear_combination.
+dead: []
