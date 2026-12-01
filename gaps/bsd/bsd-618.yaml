@@ -1,0 +1,30 @@
+id: bsd-618
+problem: bsd
+title: 'Converse of the 3-torsion root: for an elliptic curve over a field K, an affine point P = (x, y) that is not 2-torsion, with x a root of the division polynomial ψ₃, satisfies 3 • P = 0'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-617
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) [W.IsElliptic] (x y : K)
+    (h : W.toAffine.Nonsingular x y),
+    2 * y + W.a₁ * x + W.a₃ ≠ 0 →
+    (W.preΨ' 3).eval x = 0 →
+    (3 : ℤ) • (WeierstrassCurve.Affine.Point.some x y h : W.toAffine.Point) = 0
+context: |
+  The converse of bsd-617, the other half of the characterisation of 3-torsion points by ψ₃. Together they say that for
+  an affine nonsingular point that is not 2-torsion, 3 • P = 0 if and only if ψ₃ vanishes at its x-coordinate.
+  The hypothesis 2y + a₁x + a₃ ≠ 0 excludes the 2-torsion points, where the doubling formula does not apply (P + P = 0).
+  The proof runs the same algebra backwards:
+  ψ₃(x) = 0 and the curve equation give N² + a₁ND − (a₂ + 3x)D² = 0, hence L² + a₁L − a₂ − 3x = 0 for the slope L, hence
+  x(2P) = x, hence 2P = ±P by the point equality criterion (Point.X_eq_iff), and 2P = P is impossible for P ≠ 0. So 2P = −P
+  and 3P = 0. Not a claim that bsd-218 or bsd-192 is solved. Checked in Lean as a local proof, not yet proposed.
+sketch: |
+  (1) Recover the identity N² + a₁ND − (a₂ + 3x)D² = 0 from ψ₃(x) = 0 and the curve equation (linear combination with
+  coefficient −a₁² − 4a₂ − 12x, the same reduction as bsd-617).
+  (2) Doubling: P + P = some (addX x x L) with L the slope; addX x x L = x since D ≠ 0 (clear the denominator).
+  (3) Point.X_eq_iff: P + P = P or P + P = −P.
+  (4) P + P = P gives P = 0, contradicting some_ne_zero; so P + P = −P, and 3 • P = (P + P) + P = 0.
+dead: []
