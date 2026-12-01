@@ -1,0 +1,33 @@
+id: bsd-591
+problem: bsd
+title: 'Frobenius fixes the F_p-rational points: the group map Point.map of the p-power Frobenius fixes every affine point whose coordinates lie in F_p'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] [DecidableEq (AlgebraicClosure (ZMod p))] (W : WeierstrassCurve (ZMod p))
+    (f : AlgebraicClosure (ZMod p) →ₐ[ZMod p] AlgebraicClosure (ZMod p)),
+    (∀ z : AlgebraicClosure (ZMod p), f z = z ^ p) →
+    ∀ (a b : ZMod p) (h : (W.baseChange (AlgebraicClosure (ZMod p))).toAffine.Nonsingular
+        (algebraMap (ZMod p) (AlgebraicClosure (ZMod p)) a) (algebraMap (ZMod p) (AlgebraicClosure (ZMod p)) b)),
+      WeierstrassCurve.Affine.Point.map f
+          (WeierstrassCurve.Affine.Point.some _ _ h : (W.baseChange (AlgebraicClosure (ZMod p))).toAffine.Point) =
+        WeierstrassCurve.Affine.Point.some _ _ h
+context: |
+  The points of E(F_p) inside E(F̄_p) are the fixed points of the Frobenius acting on points, which is the reason
+  the Frobenius route to the point count #E(F_p) = p + 1 − a works: bsd-089 counts E(F_p) as the kernel of 1 − π.
+  This gap is the point-level form of bsd-530 (x ↦ x^p fixes exactly the image of F_p): every affine point whose two
+  coordinates are in the image of F_p is fixed by the induced group map of the Frobenius. It is the easy half, the
+  inclusion E(F_p) ⊆ fixed points. It does not prove the converse, the degree formula, or Hasse's bound, so
+  bsd-089 and bsd-024 stay open. The statement is true because (algebraMap a)^p = algebraMap (a^p) = algebraMap a by
+  ZMod.pow_card, so the Frobenius fixes both coordinates and Point.map acts as the identity on that point.
+sketch: |
+  Locally checked with lake env lean on a scratch copy of this statement: the proof elaborates (the only messages are
+  linter warnings). Steps: (1) f (algebraMap a) = algebraMap a, by rewriting f with hf, then (algebraMap a)^p =
+  algebraMap (a^p) by map_pow in reverse, then ZMod.pow_card; the same for b; (2) show the goal as
+  Point.some (f _) (f _) _ = Point.some _ _ h, which holds by definition of Point.map on some; (3) close the two
+  coordinate equalities with step (1). This does not need the nonsingularity transport of bsd-590, since the
+  proof h is given. The proof text goes in the solution pull request.
+dead: []
