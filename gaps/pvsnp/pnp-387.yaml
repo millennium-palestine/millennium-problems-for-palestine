@@ -1,0 +1,55 @@
+id: pnp-387
+problem: pvsnp
+title: "The table map of pnp-152 exists: one pair of polynomial-time split maps whose cell step iterates to a polynomial-time table map (composition of pnp-380 and pnp-381)"
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-021
+- pnp-025
+- pnp-026
+- pnp-029
+- pnp-030
+- pnp-031
+- pnp-032
+- pnp-240
+- pnp-241
+- pnp-243
+- pnp-245
+- pnp-353
+statement: |
+  ∃ a b : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) a) ∧
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) b) ∧
+      (∀ x : List Bool, ∀ l m J r i k : ℕ,
+        J = (List.range (l + 1)).countP (fun t => decide (t * (t + 1) ≤ 2 * l)) - 1 →
+        r = l - J * (J + 1) / 2 → i = J - r → k = i + m →
+        a (pair (pair x (List.replicate l false)) (List.replicate m true)) =
+            List.replicate (k * (k + 1) / 2 + m) false ∧
+        b (pair (pair x (List.replicate l false)) (List.replicate m true)) =
+            List.replicate (J * (J + 1) / 2 + (J - (k + 1))) false) ∧
+      ∀ p : Polynomial ℕ, ∃ s T : List Bool → List Bool,
+        Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) s) ∧
+        (∀ x w : List Bool, s (pair x w) = pair x (w ++ [(List.range ((pair x (List.replicate w.length false)).length + 1)).any
+            (fun m =>
+              w.getD (a (pair (pair x (List.replicate w.length false)) (List.replicate m true))).length false &&
+                w.getD (b (pair (pair x (List.replicate w.length false)) (List.replicate m true))).length false)])) ∧
+        Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) T) ∧
+        ∀ x w : List Bool, T (pair x w) = s^[p.eval (pair x w).length] (pair x w)
+context: |
+  Part 1 of the pnp-152 table: the split maps a and b of pnp-380 and the cell step with its polynomial-time
+  iterate of pnp-381, put into one existential statement with a and b fixed first, so that the index property
+  and the table map are both available for the same split pair. The proof inlines the proof of pnp-380 (the
+  CYK split cells as unary triangular positions) and composes it with the merged pnp-240 and pnp-241 through
+  the pnp-381 argument. It is a composition of proved gaps and does not state the CYK recurrence or any machine,
+  and it does not decide P vs NP.
+sketch: |
+  Take a and b with their index property from the pnp-380 argument (closure lemmas of pnp-006, 021, 025, 026, 029,
+  030, 031, 032, 243, 245, 353). Then for each polynomial p, take the cell step s from pnp-240 for these a and b,
+  and the iterate T of s for p from pnp-241. The conclusion is the conjunction of these witnesses.
+dead: []
