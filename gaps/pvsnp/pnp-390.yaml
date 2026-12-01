@@ -1,0 +1,55 @@
+id: pnp-390
+problem: pvsnp
+title: "A Boolean chain fold over the boundaries of a pair list accepts the fold of the prefix up to the last boundary, the table agreeing with the block relation (pnp-344 composed with pnp-389)"
+status: open
+imports:
+- Mathlib
+- MPP.Solutions.Pnp344
+open: []
+depends:
+- pnp-344
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+      F = (fun st b => match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+      ∀ (p : ℕ → ℕ) (X : ℕ → ℕ → Bool × Bool → Prop) (c : ℕ → ℕ → Bool × Bool → Bool)
+        (q : List (Bool × Bool)),
+        (∀ k, p k ≤ p (k + 1)) → p 0 = 0 →
+        (∀ i j : ℕ, ∀ r : Bool × Bool, i ≤ j → (c i j r = true ↔ X i j r)) →
+        (∀ i j : ℕ, ∀ r : Bool × Bool, X i j r → ∃ w : List Bool,
+          w.length = ((q.drop i).take (j - i)).countP (fun q : Bool × Bool => !q.1 && !q.2) ∧
+          ∃ w' : List Bool, (((q.drop i).take (j - i)).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F
+            ([r.1], w, none) = ([r.2], w', none)) →
+        ∀ (n : ℕ) (v t : Bool),
+        ((t = true ∧ ((List.range n).foldl (fun (S : Bool × Bool) (k : ℕ) =>
+            ((S.1 && c (p k) (p (k + 1)) (false, false)) || (S.2 && c (p k) (p (k + 1)) (true, false)),
+             (S.1 && c (p k) (p (k + 1)) (false, true)) || (S.2 && c (p k) (p (k + 1)) (true, true))))
+            (!v, v)).2 = true) ∨
+         (t = false ∧ ((List.range n).foldl (fun (S : Bool × Bool) (k : ℕ) =>
+            ((S.1 && c (p k) (p (k + 1)) (false, false)) || (S.2 && c (p k) (p (k + 1)) (true, false)),
+             (S.1 && c (p k) (p (k + 1)) (false, true)) || (S.2 && c (p k) (p (k + 1)) (true, true))))
+            (!v, v)).1 = true)) →
+        ∃ W : List Bool, W.length = (q.take (p n)).countP (fun q : Bool × Bool => !q.1 && !q.2) ∧
+          ∃ W' : List Bool, ((q.take (p n)).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F
+            ([v], W, none) = ([t], W', none)
+context: |
+  Step toward pnp-152, part 2 (the block-chain glue of the pnp-133 fold), joining the two merged halves: pnp-344
+  says a chain over block boundaries of a table c that agrees with the block relation X exists exactly when the
+  Boolean fold of c over the boundaries reaches the target, and pnp-389 says a chain of block folds over consecutive
+  boundary intervals of a pair list folds the prefix up to the last boundary. So a Boolean fold over the table
+  accepts the fold of the prefix of the pair list, the witness consumed block by block. Only the chain-to-fold
+  direction is stated: the converse (every run of the fold splits into such blocks) is the harder half of
+  pnp-152 part 2 and is not claimed here. Pure list and Boolean logic: no machine, no polynomial bound, and it does
+  not decide P vs NP. The proof uses the merged proof of pnp-344 and inlines the proof of pnp-389.
+sketch: |
+  Apply pnp-344 (the direction from the Boolean fold to the chain of table relations) to get boundary tops s with
+  s 0 = v, s n = t and X (p k) (p (k + 1)) (s k, s (k + 1)) for k < n. Each X step gives, by the fold-part hypothesis,
+  a witness of the leaf count of its boundary interval and the fold of that interval from [s k] to [s (k + 1)].
+  Then the chain-to-fold lemma of pnp-389 (the boundary intervals concatenate to q.take (p n), and the block folds
+  chain) gives the witness and the fold of the prefix from [v] to [t].
+dead: []
