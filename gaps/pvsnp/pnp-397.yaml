@@ -1,0 +1,24 @@
+id: pnp-397
+problem: pvsnp
+title: For a fixed first component, the pair encoding determines its witness
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends: []
+statement: |
+  ∀ x w w' : List Bool, pair x w = pair x w' → w = w'
+context: |
+  Injectivity step toward pnp-141. The reduction of pnp-141 must read the witness back out of a pair
+  x w, so that a satisfying leaf assignment of the postfix program is the same thing as a witness of the
+  verifier. This gap says that, for a fixed first component x, the pair encoding is injective in the
+  witness. The pair encoding is x doubled, then the separator [false, true], then w, so the separator
+  and the doubled prefix fix the position of w. It does not decide P vs NP.
+sketch: |
+  Unfold pair in the hypothesis. Both sides are the same doubled prefix followed by the same separator,
+  followed by w resp. w'. Cancel the common prefix on the left twice, first the doubled list, then the
+  separator [false, true], with List.append_cancel_left, to get w = w'.
+dead: []
