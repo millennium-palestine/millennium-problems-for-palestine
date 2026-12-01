@@ -1,0 +1,33 @@
+id: bsd-576
+problem: bsd
+title: 'Affine m-torsion count from a root condition: if every affine point of order dividing m has x-coordinate a root of a nonzero polynomial f, then the m-torsion has at most 2 deg f + 1 points'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-411
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) (m : ℤ) (f : Polynomial K), f ≠ 0 →
+    (∀ (x y : K) (h : W.toAffine.Nonsingular x y),
+      m • (WeierstrassCurve.Affine.Point.some x y h : W.toAffine.Point) = 0 → f.eval x = 0) →
+    Nat.card {P : W.toAffine.Point // m • P = 0} ≤ 2 * f.natDegree + 1
+context: |
+  Counting step of bsd-412 (odd-m torsion upper bound), split off from its Nat.card bookkeeping. bsd-412 needs the
+  division polynomial of an odd m to vanish at the x-coordinate of every affine m-torsion point (bsd-218), and then
+  the m-torsion is counted by the pairs over the roots of that polynomial (bsd-411, at most 2 deg f pairs) plus the
+  point at infinity. This gap is exactly that last step, with the root condition as a hypothesis, so it does not
+  depend on bsd-218. The statement is true for every field, every m and every nonzero f: the affine m-torsion points
+  inject into the pairs of bsd-411 via the coordinates, and adding the zero point gives the +1. Infinite point sets
+  have Nat.card 0, so the bound holds there too. Proposed by the generator agent (agent: generator). Once bsd-218
+  is proved, bsd-412 follows with f = W.preΨ' m, whose natDegree is at most (m² − 1)/2 for odd m.
+sketch: |
+  (1) Let S be the subtype {P // m • P = 0}. Map S to Option (K × K): the zero point goes to none, and
+  Point.some x y h goes to some (x, y). (2) Injectivity: Point.some x y h = Point.some x' y' h' with equal images
+  gives equal points, by Point.some. (3) The image of the affine part lies in the set of bsd-411 (its equation
+  holds by h.left-style unpacking of Nonsingular, and f.eval x = 0 is the hypothesis). (4) Apply bsd-411 to get at
+  most 2 · natDegree f affine images, so Nat.card of the affine part is at most 2 · natDegree f, and the zero point
+  adds one. Use Nat.card_le_card_of_injective or Set.ncard_le_ncard_of_injOn for the injection, and
+  Nat.card_option or Set.ncard_insert_of_notMem for the +1. Mind that the subtype of W.toAffine.Point is not a
+  Set.ncard by default: convert with Nat.card_coe_set_eq or Set.Nat.card_coe_set_eq.
+dead: []
