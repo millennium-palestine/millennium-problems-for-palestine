@@ -1,0 +1,42 @@
+id: pnp-392
+problem: pvsnp
+title: The tail top of a nonnegative pair list equals the top of a balanced nonnegative list no longer than it, from a seed
+status: open
+imports:
+- Mathlib
+- MPP.Solutions.Pnp336
+open: []
+depends:
+- pnp-336
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+      F = (fun st b => match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+      ∀ (q : List (Bool × Bool)),
+        (∀ j, j ≤ q.length → 0 ≤ ((q.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) →
+        ∀ (g : Bool) (w : List Bool),
+          ∃ (s : List (Bool × Bool)) (v : Bool) (u : List Bool),
+            s.length ≤ q.length ∧
+            (s.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 ∧
+            (∀ j, j ≤ s.length → 0 ≤ ((s.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) ∧
+            (((q.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([g], w, none)).1.headD false =
+              ((s.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([v], u, none)).1.headD false)
+context: |
+  Iterated form of pnp-336, the step that the fold-to-chain converse of pnp-152 part 2 was missing
+  (see the status comment of the claim on issue 945). pnp-336 turns the top of a nonnegative pair list
+  with positive total into the top of a strictly shorter nonnegative rest, started from a seed (the
+  top of a balanced prefix, or a witness bit). Iterating that step ends at a list with total zero.
+  This gap states the iteration as one fact: the top of any nonnegative pair list is the top of a
+  balanced nonnegative list no longer than it, run from some seed. It is a fact about lists of pairs
+  and the fold: no machine, no polynomial bound, no P, and it does not decide P vs NP.
+sketch: |
+  Strong induction on the length. If the total of q is zero, take s = q with its own seed (g, w).
+  If the total is positive, pnp-336 gives q = p ++ (false, c) :: s with s nonnegative and the top of
+  q equal to the top of the run of s from the seed. The rest s is shorter than q, so the induction
+  hypothesis applied to s, from the seed, gives the balanced list and its seed. Chain the two equalities.
+dead: []
