@@ -1,0 +1,36 @@
+id: bsd-592
+problem: bsd
+title: 'Frobenius fixed points on points: a point over the algebraic closure of F_p fixed by the group map Point.map of the p-power Frobenius has coordinates in F_p'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] [DecidableEq (AlgebraicClosure (ZMod p))] (W : WeierstrassCurve (ZMod p))
+    (f : AlgebraicClosure (ZMod p) →ₐ[ZMod p] AlgebraicClosure (ZMod p)),
+    (∀ z : AlgebraicClosure (ZMod p), f z = z ^ p) →
+    ∀ (x y : AlgebraicClosure (ZMod p)) (h : (W.baseChange (AlgebraicClosure (ZMod p))).toAffine.Nonsingular x y),
+      WeierstrassCurve.Affine.Point.map f
+          (WeierstrassCurve.Affine.Point.some x y h : (W.baseChange (AlgebraicClosure (ZMod p))).toAffine.Point) =
+        WeierstrassCurve.Affine.Point.some x y h →
+      ∃ a b : ZMod p, x = algebraMap (ZMod p) (AlgebraicClosure (ZMod p)) a ∧
+        y = algebraMap (ZMod p) (AlgebraicClosure (ZMod p)) b
+context: |
+  The converse of bsd-591 at the level of points, and the second half of the identification E(F_p) = fixed points
+  of the Frobenius, which is the input that the point count of bsd-089 uses (#E(F_p) is the number of fixed points
+  of the Frobenius acting on E(F̄_p)). bsd-591 says that an F_p-rational point is fixed; this gap says that a fixed
+  point has F_p-rational coordinates. The coordinate step is the statement that x ↦ x^p fixes exactly the image of
+  F_p in a field K with an F_p-algebra structure (bsd-530 states this on its own). The proof here is self-contained:
+  if x^p = x and x is not in the image of F_p, the polynomial X^p − X would have the p + 1 distinct roots x and the
+  p elements of the image, but it has degree p. The gap does not prove the degree formula of bsd-089, and does not
+  prove Hasse's bound. The statement is true.
+sketch: |
+  Locally checked with lake env lean on a scratch copy: the helper lemma (x ^ p = x for x in a field with an
+  F_p-algebra structure gives a point of the image of F_p) and the main step elaborate with no sorry. Steps: (1) from
+  the equality of points, read off f x = x and f y = y by the injectivity of Point.some (the .left and .right parts of
+  Point.some.inj); (2) rewrite f x as x ^ p by the hypothesis; (3) the helper lemma: the image of ZMod p has p
+  elements, all roots of X ^ p − X, and X ^ p − X has natural degree p (FiniteField.X_pow_card_sub_X_natDegree_eq),
+  so a root outside the image would give p + 1 roots, contradicting card_le_degree_of_subset_roots. The proof text
+  goes in the solution pull request.
+dead: []
