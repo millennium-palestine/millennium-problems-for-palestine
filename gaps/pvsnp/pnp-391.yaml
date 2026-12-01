@@ -1,0 +1,49 @@
+id: pnp-391
+problem: pvsnp
+title: "The pnp-152 language is in P once a polynomial-time map and a polynomial-time decision give its fold relation (assembly of pnp-152)"
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+- MPP.Solutions.Pnp006
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+statement: |
+  ∀ (T : List Bool → List Bool) (D : List Bool → Bool),
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) T) →
+    InP D →
+    (∀ x : List Bool, D (T x) = true ↔ ∃ w : List Bool, w.length ≤ x.length ∧
+      (x.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+        match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)).1.headD false = true) →
+    ∃ L : Lang, InP L ∧ ∀ x : List Bool, L x = true ↔ ∃ w : List Bool, w.length ≤ x.length ∧
+      (x.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+        match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)).1.headD false = true
+context: |
+  Assembly step of pnp-152, the one that turns its two missing parts into the statement. pnp-152 asks for a
+  polynomial-time language whose value at x is the fold relation of pnp-133 with the witness of length at most
+  |x|. The route through the pnp-287 table (pnp-387 gives a polynomial-time table map T, and pnp-359 gives a
+  polynomial-time Boolean decision D of the table) reaches it only if D (T x) is that fold relation for every x.
+  This gap says exactly that: given a polynomial-time map T, a language D in P, and the equivalence for D (T x),
+  the language x ↦ D (T x) is in P and has the fold relation of pnp-152. The composition is pnp-006, so the gap
+  is a closure step and does not decide P vs NP. Its hypothesis is the open part of pnp-152: once a proof of it
+  is accepted, pnp-152 reduces to the two pieces (table map and decision) plus the equivalence of pnp-390.
+sketch: |
+  Put L x = D (T x). The map T is polynomial-time by hypothesis, and D is in P, so pnp-006 (the composition of
+  two polynomial-time machines, with the encodings id, id and encodeBool) gives that x ↦ D (T x) is in P.
+  The equivalence for L is the hypothesis, verbatim. So the witness is L with the hypothesis as the iff part.
+dead: []
