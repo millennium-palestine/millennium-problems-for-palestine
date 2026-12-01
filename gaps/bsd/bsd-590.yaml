@@ -1,0 +1,36 @@
+id: bsd-590
+problem: bsd
+title: 'Frobenius on points: the group map Point.map of the p-power Frobenius sends an affine point (x, y) over the algebraic closure of F_p to (x^p, y^p)'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] [DecidableEq (AlgebraicClosure (ZMod p))] (W : WeierstrassCurve (ZMod p))
+    (f : AlgebraicClosure (ZMod p) →ₐ[ZMod p] AlgebraicClosure (ZMod p)),
+    (∀ z : AlgebraicClosure (ZMod p), f z = z ^ p) →
+    ∀ (x y : AlgebraicClosure (ZMod p)) (h : (W.baseChange (AlgebraicClosure (ZMod p))).toAffine.Nonsingular x y),
+      ∃ h' : (W.baseChange (AlgebraicClosure (ZMod p))).toAffine.Nonsingular (x ^ p) (y ^ p),
+        WeierstrassCurve.Affine.Point.map f
+            (WeierstrassCurve.Affine.Point.some x y h : (W.baseChange (AlgebraicClosure (ZMod p))).toAffine.Point) =
+          WeierstrassCurve.Affine.Point.some (x ^ p) (y ^ p) h'
+context: |
+  The first step of the Frobenius route to bsd-089 at the level of the group of points. Mathlib's
+  WeierstrassCurve.Affine.Point.map f is already an additive group homomorphism from the points over a field F to
+  the points over a field K, for an algebra homomorphism f : F →ₐ[ZMod p] K. Here F = K = the algebraic closure of
+  F_p and f is the p-power Frobenius, which is ZMod p-linear because it fixes F_p. This gap says that the induced
+  group endomorphism of E(F̄_p) acts on affine points by the coordinate formula (x, y) ↦ (x^p, y^p). So later steps
+  can compute with the Frobenius of E as a map on coordinates, and need not prove that it is a homomorphism (Mathlib
+  already gives that). It does not prove the degree formula of bsd-089 and does not prove Hasse's bound. The
+  statement is true: the p-power map fixes the coefficients of W (they lie in F_p), so it carries nonsingular points
+  to nonsingular points (bsd-531 is the same fact on its own), and the coordinate map of Point.map is f on each
+  coordinate by its definition.
+sketch: |
+  Locally checked with lake env lean on a scratch copy of this statement: the proof elaborates with no sorry. Steps:
+  (1) for h' rewrite x ^ p and y ^ p as f x and f y, using hypothesis hf and the rewrite in the reverse direction;
+  (2) f is injective (it is a ring homomorphism between fields), so WeierstrassCurve.Affine.baseChange_nonsingular with
+  the injectivity hypothesis turns h into the nonsingularity of (f x, f y), which is h'; (3) the point identity holds
+  by definition of Point.map on some, so show the goal as Point.some (f x) (f y) _ = _ and close the two coordinate
+  equalities with hf. The proof text goes in the solution pull request.
+dead: []
