@@ -1,0 +1,28 @@
+id: bsd-617
+problem: bsd
+title: 'Division polynomial at the x-coordinate of a 3-torsion point: for an elliptic curve over a field K, an affine point P with 3 • P = 0 has x-coordinate a root of the division polynomial ψ₃ (the m = 3 case of bsd-218)'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) [W.IsElliptic] (x y : K)
+    (h : W.toAffine.Nonsingular x y),
+    (3 : ℤ) • (WeierstrassCurve.Affine.Point.some x y h : W.toAffine.Point) = 0 →
+    (W.preΨ' 3).eval x = 0
+context: |
+  The m = 3 case of bsd-218, which is the open link between the group law and the division polynomial for odd m.
+  It covers the base case of an induction on odd m, and it needs no recursion for ψ_m: the proof is a finite
+  computation with the doubling formula. From
+  3 • P = 0 with P affine and nonzero, 2 • P = −P, and P is not 2-torsion (otherwise P = 3 • P − 2 • P = 0). So the
+  doubling formula gives x(2P) = x(P), that is, L² + a₁L − a₂ − 3x = 0 for the slope L = (3x² + 2a₂x + a₄ − a₁y)/(2y + a₁x + a₃).
+  Clearing denominators and using the curve equation, the resulting relation is −ψ₃(x) = 0, with ψ₃ = Mathlib's
+  W.preΨ' 3 = W.Ψ₃ (preΨ'_three). Not a claim that bsd-218 is solved. Checked in Lean as a local proof, not yet proposed.
+sketch: |
+  (1) Derive 2 • P = −P from 3 • P = 0 (add_zsmul, two_zsmul, eq_neg_of_add_eq_zero_left).
+  (2) 2y + a₁x + a₃ ≠ 0: otherwise P + P = 0 (add_self_of_Y_eq) and so P = 3 • P − 2 • P = 0, contradicting some_ne_zero.
+  (3) Compare x-coordinates of P + P (add_self_of_Y_ne) and −P (neg_some), using Point.some.inj.
+  (4) Clear the denominator: N² + a₁ N D − (a₂ + 3x) D² = 0 with N = 3x² + 2a₂x + a₄ − a₁y, D = 2y + a₁x + a₃.
+  (5) Reduce modulo the curve equation: ψ₃(x) = −(N² + a₁ND − (a₂+3x)D²) + (−a₁² − 4a₂ − 12x)(curve), a linear combination.
+dead: []
