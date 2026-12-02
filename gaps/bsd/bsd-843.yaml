@@ -1,0 +1,28 @@
+id: bsd-843
+problem: bsd
+title: 'Coefficients of (X³ + b)^11 over F_23: the coefficient of X^n is C(11, n/3) b^(11 − n/3) when 3 divides n, and 0 otherwise'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ZMod 23) (n : ℕ),
+    ((Polynomial.X ^ 3 + Polynomial.C b : Polynomial (ZMod 23)) ^ 11).coeff n =
+      if 3 ∣ n then ((Nat.choose 11 (n / 3) : ℕ) : ZMod 23) * b ^ (11 - n / 3) else 0
+context: |
+  Bridge step for bsd-844 (the a = 0 slice of the Toeplitz symbol nonvanishing bsd-254 at p = 23). With a = 0 the
+  short cubic is X³ + b, and the symbol g = (X³ + b)^11 (K = (p − 1)/2 = 11) has only the coefficients at multiples of 3.
+  This gap reads them off in closed form, so that the 11×11 Toeplitz matrix in bsd-844 becomes an explicit matrix over
+  F_23 whose entries are given by a formula in b. The statement is a pure binomial expansion: add_pow expands the
+  power as a sum over m ≤ 11 of (X³)^m (C b)^(11 − m) C(11, m), and Polynomial.coeff of a finite sum with one
+  monomial per term gives the claim (the term with 3m = n is the only nonzero one). It is true for every b and n, including
+  n/3 > 11 where Nat.choose 11 (n/3) = 0. It does not use that 23 is prime.
+sketch: |
+  Rewrite with add_pow (the binomial theorem in the commutative ring Polynomial (ZMod 23)), giving
+  Σ_{m ∈ range 12} (X³)^m * (C b)^(11 − m) * ↑(choose 11 m). Pull each term into the form C (c_m) * X^(3m) with
+  c_m = b^(11 − m) * choose 11 m (← pow_mul, map_pow, Polynomial.C_mul, Nat.cast), then use
+  Polynomial.finset_sum_coeff and Polynomial.coeff_C_mul_X_pow: the coefficient at n is Σ_{m ∈ range 12} if n = 3m then c_m
+  else 0. Finish with Finset.sum_ite_eq' after the case split on 3 ∣ n (n = 3 * (n / 3) in that case, and no m works
+  otherwise). Use omega for the arithmetic on n / 3 and the bound 11 − m. Stay with the statement as written.
+dead: []
