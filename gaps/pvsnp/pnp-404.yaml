@@ -1,0 +1,29 @@
+id: pnp-404
+problem: pvsnp
+title: The shape language, false^k followed by two free bits, is in P
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends: []
+statement: |
+  ∃ L : Lang, InP L ∧
+    ∀ w : List Bool, L w = true ↔
+      ∃ (k : ℕ) (f1 f2 : Bool), w = List.replicate k false ++ [f1, f2]
+context: |
+  The bespoke machine behind pnp-362, the shape test that the chain decision of pnp-357 needs. A string
+  has this shape when it is some false symbols followed by exactly two free bits. Once the shape test is
+  in P, the pair-encoding version follows by pnp-405 (the witness lift) without any new machine. This gap
+  is a finite-state scan: no pair encodings are involved, and it does not decide P vs NP.
+sketch: |
+  Two stacks as in pnp-013 and pnp-122: `false` is the input, `true` the output. The state is
+  (p, q, ok, nonEmpty), where p and q are the last two symbols read (`Option Bool`, `none` before they
+  are read), ok stays true while every symbol that left the two-symbol buffer was false, and nonEmpty
+  records the last pop. On a symbol c the new buffer is (q, some c) and ok becomes ok && !(p.getD false).
+  When the input is empty, push `ok && p.isSome` onto the output and reset as in pnp-122. The run lemma
+  is by induction on the input with a closed form for the output. The characterisation with replicate
+  is by induction on the list: a::b::c::l has the shape exactly when a = false and b::c::l has it.
+dead: []
