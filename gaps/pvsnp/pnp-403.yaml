@@ -1,0 +1,35 @@
+id: pnp-403
+problem: pvsnp
+title: A nonnegative pair list of total n splits into n blocks, each a balanced nonnegative list followed by an up pair, and a balanced nonnegative tail
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (n : ℕ) (q : List (Bool × Bool)),
+      (∀ j, j ≤ q.length → 0 ≤ ((q.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) →
+      (q.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = (n : ℤ) →
+      ∃ (ps : List (List (Bool × Bool))) (cs : List Bool) (T : List (Bool × Bool)),
+        ps.length = n ∧ cs.length = n ∧
+        q = ((ps.zip cs).map fun pc => pc.1 ++ [((false : Bool), pc.2)]).flatten ++ T ∧
+        (∀ b ∈ ps, (b.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 ∧
+          ∀ j, j ≤ b.length → 0 ≤ ((b.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) ∧
+        (T.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 ∧
+        (∀ j, j ≤ T.length → 0 ≤ ((T.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum)
+context: |
+  The chain shape behind pnp-152 and pnp-336. pnp-336 is one step: a nonnegative pair list with positive total
+  splits as p ++ (false, c) :: s, with p balanced and nonnegative and s nonnegative. Iterating that step
+  n times is the only list-level shape the seed chain needs, and this gap states the iteration as a
+  closed existence claim: n blocks ps with n seed bits cs, and a balanced nonnegative tail T. It does not
+  mention the fold, the witness, seeds or machines, so it is a pure fact about lists of pairs and integers.
+  It does not decide P vs NP. What it does not yet give is the fold bookkeeping (the seed of each block and
+  the witness drop), which is the part of the converse tail still missing (see the stuck report on pnp-152).
+  The statement is checked by a local proof file that compiles with lake and contains no sorry.
+sketch: |
+  Induction on n, generalising q. For n = 0 take ps = cs = [] and T = q. For n + 1 the total is positive, so
+  the one-step decomposition (pnp-294 applied to the height walk of q) gives p, s and r with q = p ++ r :: s,
+  H r = 1, p balanced and nonnegative, s nonnegative. The step H r = 1 forces r = (false, c). The total of s is
+  n, so the induction hypothesis gives ps', cs', T for s, and ps = p :: ps', cs = c :: cs'. The equation for q
+  is then a list identity (append associativity and singleton append).
+dead: []
