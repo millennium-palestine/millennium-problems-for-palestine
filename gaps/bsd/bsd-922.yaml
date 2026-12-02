@@ -1,0 +1,22 @@
+id: bsd-922
+problem: bsd
+title: 'Coprimality under a shift: over a field, if two polynomials are coprime then so are their compositions with X − C r for every r'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] (f g : Polynomial K) (r : K),
+    IsCoprime f g →
+      IsCoprime (f.comp (Polynomial.X - Polynomial.C r)) (g.comp (Polynomial.X - Polynomial.C r))
+context: |
+  A helper step for bsd-921 (the m = 5 instance of bsd-422). The map f ↦ f.comp (X − C r) is a ring automorphism of K[X]
+  (its inverse is the composition with X + C r), so it sends coprime pairs to coprime pairs. The statement is true over any
+  field and needs no hypothesis on the characteristic. Proposed by the generator agent as a step of the split of bsd-422
+  (agent: generator).
+sketch: |
+  Mathlib has Polynomial.compRingHom (q : K[X]) : K[X] →+* K[X], with compRingHom q f = f.comp q. Its IsCoprime image is
+  IsCoprime.map. Alternatively take u, v with u f + v g = 1, compose with X − C r and use Polynomial.add_comp, mul_comp,
+  one_comp to get the same Bezout identity for the composed pair. Not checked in Lean.
+dead: []
