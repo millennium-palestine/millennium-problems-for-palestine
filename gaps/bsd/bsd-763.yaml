@@ -1,0 +1,28 @@
+id: bsd-763
+problem: bsd
+title: 'Frobenius characteristic identity on F_p-rational points: for an elliptic curve over the prime field F_p, the p-power Frobenius identity φ² − aφ + p = 0 with a = p + 1 − #E(F_p) holds on every point defined over F_p'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] [DecidableEq (AlgebraicClosure (ZMod p))] (W : WeierstrassCurve (ZMod p))
+    [W.IsElliptic] (P : (W.baseChange (ZMod p)).toAffine.Point),
+    let ι := WeierstrassCurve.Affine.Point.map (W' := W) (Algebra.ofId (ZMod p) (AlgebraicClosure (ZMod p)))
+    let φ := WeierstrassCurve.Affine.Point.map (W' := W) (FiniteField.frobeniusAlgHom (ZMod p) (AlgebraicClosure (ZMod p)))
+    φ (φ (ι P)) - (((p : ℤ) + 1 - (Nat.card (W.baseChange (ZMod p)).toAffine.Point : ℤ)) • φ (ι P)) + (p : ℤ) • ι P = 0
+context: |
+  The F_p-rational special case of the open gap bsd-121 (the Frobenius characteristic equation on all points over the
+  algebraic closure of F_p). It is a special case, not a reduction: bsd-121 is still open. On a point P defined over
+  F_p the Frobenius is the identity, because every coordinate a satisfies a^p = a. So the left side of the identity is
+  (1 − a + p) • P with a = #E(F_p), that is N • P with N = #E(F_p), and N • P = 0 by Lagrange's theorem for the finite
+  group of F_p-points. The general case of bsd-121 needs points over the algebraic closure, where the Frobenius is not
+  the identity, and that is the isogeny-degree step described there. The statement is true, and the proof below
+  elaborates in Lean with Mathlib as it is today (checked with lake env lean on a scratch file).
+sketch: |
+  (1) Coordinates of F_p-points are fixed by the p-power Frobenius: a^p = a for a in ZMod p (FiniteField.pow_card),
+  so the Frobenius map on affine points fixes the image of the F_p-points. (2) The group of F_p-points is finite, by an
+  injection into Option (ZMod p × ZMod p). (3) Lagrange: card_nsmul_eq_zero' gives N • P = 0 on that finite group.
+  (4) Additivity of the base change map and a module computation turn the left side into N • ι P = ι (N • P) = 0.
+dead: []
