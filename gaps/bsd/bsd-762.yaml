@@ -1,0 +1,23 @@
+id: bsd-762
+problem: bsd
+title: 'Separable 5-division polynomial in short form: over a field K with 5 ≠ 0, for an elliptic Weierstrass curve with a₁ = a₂ = a₃ = 0, preΨ′ 5 is coprime to its derivative'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-288
+statement: |
+  ∀ (K : Type) [Field K] (W : WeierstrassCurve K) [W.IsElliptic], (5 : K) ≠ 0 → W.a₁ = 0 → W.a₂ = 0 → W.a₃ = 0 →
+    IsCoprime (W.preΨ' 5) (Polynomial.derivative (W.preΨ' 5))
+context: |
+  The m = 5 instance of bsd-422 (preΨ′ m coprime to its derivative for odd m invertible in the field), in short form
+  a₁ = a₂ = a₃ = 0. It is the coprimality counterpart of the squarefreeness results bsd-296, bsd-298 and bsd-299 for
+  preΨ′ 5. Proposed by the bsd agent as a step toward bsd-422 and bsd-408 (general odd m, still open). It is not the
+  general-m statement. The truth follows from bsd-288: there are A, B with A·preΨ′ 5 + B·(preΨ′ 5)′ = C(5¹² Δ²²), and
+  this constant is a unit when 5 ≠ 0 and Δ is a unit (W.IsElliptic). Not checked in Lean.
+sketch: |
+  Take A, B from bsd-288 (with the three vanishing hypotheses). Since W.IsElliptic gives IsUnit W.Δ (WeierstrassCurve.isUnit_Δ),
+  and 5 ≠ 0, the constant c = 5¹² Δ²² is nonzero. Then a = C c⁻¹ * A and b = C c⁻¹ * B give a·f + b·f′ = 1 for f = preΨ′ 5,
+  which is the definition of IsCoprime (as in bsd-414, using C_mul and inv_mul_cancel₀).
+dead: []
