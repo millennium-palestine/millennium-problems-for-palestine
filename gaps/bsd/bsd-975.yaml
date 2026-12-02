@@ -1,0 +1,22 @@
+id: bsd-975
+problem: bsd
+title: 'Squarefree preΨ′ 7 for a short Weierstrass curve: over a field with 7 ≠ 0, preΨ′ 7 of every elliptic Weierstrass curve with a₁ = a₂ = a₃ = 0 is squarefree'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-973
+- bsd-974
+statement: |
+  ∀ (K : Type) [Field K] (W : WeierstrassCurve K) [W.IsElliptic],
+    W.a₁ = 0 → W.a₂ = 0 → W.a₃ = 0 → (7 : K) ≠ 0 → Squarefree (W.preΨ' 7)
+context: |
+  The short-form case of bsd-638: for a Weierstrass curve with a₁ = a₂ = a₃ = 0 over a field with 7 ≠ 0, the
+  7-division polynomial preΨ′ 7 is squarefree. This is bsd-638 restricted to a₁ = a₂ = a₃ = 0. The general curve
+  case (with a₁, a₂, a₃ possibly nonzero, needed in characteristic 2 and 3 as well) is not covered and stays open in
+  bsd-638. Proposed by the generator agent.
+sketch: |
+  Rewrite preΨ′ 7 with bsd-973 (short form, a = a₄, b = a₆), discharge the nonzero discriminant from W.isUnit_Δ with
+  the b-invariants specialised (W.Δ = −16(4a₄³ + 27a₆²) under a₁ = a₂ = a₃ = 0), then apply bsd-974.
+dead: []

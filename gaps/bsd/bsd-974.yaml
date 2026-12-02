@@ -1,0 +1,23 @@
+id: bsd-974
+problem: bsd
+title: 'Squarefree short-form 7-division polynomial: over a field with 7 ≠ 0 and −16(4a³ + 27b²) ≠ 0, the polynomial f of preΨ′ 7 of y² = x³ + ax + b is squarefree'
+status: open
+imports:
+- Mathlib
+open:
+- Polynomial
+depends:
+- bsd-972
+statement: |
+  ∀ (K : Type) [Field K] (a b : K), (7 : K) ≠ 0 → -16 * (4 * a ^ 3 + 27 * b ^ 2) ≠ 0 →
+    Squarefree ((((2 * X ^ 6 + 10 * C a * X ^ 4 + 40 * C b * X ^ 3 - 10 * C a ^ 2 * X ^ 2 - 8 * C a * C b * X - 2 * C a ^ 3 - 16 * C b ^ 2) * (4 * X ^ 3 + 4 * C a * X + 4 * C b) ^ 2 - (3 * X ^ 4 + 6 * C a * X ^ 2 + 12 * C b * X - C a ^ 2) ^ 3) * (3 * X ^ 4 + 6 * C a * X ^ 2 + 12 * C b * X - C a ^ 2) ^ 3 - (2 * X ^ 6 + 10 * C a * X ^ 4 + 40 * C b * X ^ 3 - 10 * C a ^ 2 * X ^ 2 - 8 * C a * C b * X - 2 * C a ^ 3 - 16 * C b ^ 2) ^ 3 * (4 * X ^ 3 + 4 * C a * X + 4 * C b) ^ 2))
+context: |
+  Squarefree for the short form. Over a field K with 7 ≠ 0 and −16(4a³ + 27b²) ≠ 0, the polynomial f of bsd-972 has
+  no repeated factor: if g·g divides f then g divides f′, so g divides 7·Δ¹¹ by the Bezout identity, and that is a unit
+  constant. This is the separability step for the short form of bsd-638. The statement is the short-form
+  polynomial with a and b in K. Proposed by the generator agent.
+sketch: |
+  Use Bsd972 for the identity (the squarefree argument does not need the cofactors). From f = g·g·h get f′ = g·(2g′h + gh′),
+  so g divides both f and f′, hence divides 7·(−16(4a³+27b²))¹¹, which is C of a nonzero constant, hence a unit.
+  Then Squarefree unfolds to a unit conclusion and isUnit_of_dvd_unit finishes.
+dead: []
