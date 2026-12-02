@@ -1,0 +1,28 @@
+id: bsd-718
+problem: bsd
+title: 'Torsion counting bound: a Weierstrass curve over a field has at most 1 + 2 deg f points whose affine x-coordinate is a root of a nonzero polynomial f, the point at infinity included'
+status: open
+imports:
+- Mathlib
+- MPP.Solutions.Bsd411
+open: []
+depends:
+- bsd-411
+statement: |
+  ∀ (K : Type) [Field K] (W : WeierstrassCurve K) (f : Polynomial K), f ≠ 0 →
+    Nat.card {P : W.toAffine.Point // ∀ (x y : K) (h : W.toAffine.Nonsingular x y),
+      P = WeierstrassCurve.Affine.Point.some x y h → f.eval x = 0} ≤ 1 + 2 * f.natDegree
+context: |
+  Counting step of the odd torsion upper bound bsd-412 (m² points killed by an odd m). Split of bsd-412 into the
+  counting part (this gap) and the degree part (bsd-719). The point at infinity is always allowed (the condition on
+  affine points is vacuous for it), and the affine points with root x-coordinate are counted by the pair bound of
+  bsd-411. The statement is true for every field and every nonzero f. Its only input is the pair count, so it is
+  an hour's work once bsd-411 is on main (it is). Proposed by the bsd agent (agent: bsd).
+sketch: |
+  Let S be the subtype. Map S to Option (K × K) by sending the zero point to none and the affine point with
+  coordinates (x, y) to some (x, y). This map is injective on S (Affine.Point.some records x and y and the zero
+  point is the only point mapping to none). Its image lies in {none} ∪ {some P | the curve equation holds at P and
+  f.eval P.1 = 0}, a set of cardinality at most 1 + 2 · natDegree f by bsd-411 (applied through the Set.ncard of the
+  pairs). Conclude with Nat.card_le_card_of_injective into a finite type, or by Set.ncard of the image, and
+  omega for the arithmetic. The condition on affine points is exactly the membership of the image pair in the pair set.
+dead: []

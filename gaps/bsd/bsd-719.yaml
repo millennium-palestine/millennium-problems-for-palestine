@@ -1,0 +1,25 @@
+id: bsd-719
+problem: bsd
+title: 'Odd division polynomial degree: for an elliptic curve over a field and an odd m with (m : K) nonzero, the division polynomial ψ′_m is nonzero and has 2 · natDegree = m² − 1'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] (W : WeierstrassCurve K) (m : ℕ), Odd m → (m : K) ≠ 0 →
+    W.preΨ' m ≠ 0 ∧ 2 * (W.preΨ' m).natDegree = m ^ 2 - 1
+context: |
+  Degree part of the odd torsion upper bound bsd-412: the polynomial whose roots are the x-coordinates of the
+  odd m-torsion points has degree (m² − 1)/2, so the pair count of bsd-411 gives 2 · natDegree = m² − 1, and the
+  point at infinity adds one to reach m². Split of bsd-412 together with the counting gap bsd-718. Mathlib already
+  has the degree of preΨ' (WeierstrassCurve.natDegree_preΨ' and leadingCoeff_preΨ' in
+  Mathlib/AlgebraicGeometry/EllipticCurve/DivisionPolynomial/Degree.lean, both for (n : R) ≠ 0), so the content is
+  the arithmetic of (m² − 1)/2 for odd m and the nonvanishing from the leading coefficient m. True: for m = 1 the
+  polynomial is 1. Proposed by the bsd agent (agent: bsd).
+sketch: |
+  (1) Odd m is not even, so natDegree_preΨ' gives natDegree = (m ^ 2 - 1) / 2 (the if-branch is the odd one).
+  (2) m² − 1 is even for odd m, so 2 · ((m² − 1) / 2) = m² − 1 (omega after writing m = 2k + 1 and m ≥ 1).
+  (3) Nonvanishing: leadingCoeff_preΨ' gives leadingCoeff = m, which is nonzero by hypothesis, so the polynomial
+  is nonzero (a zero polynomial has leadingCoeff 0).
+dead: []
