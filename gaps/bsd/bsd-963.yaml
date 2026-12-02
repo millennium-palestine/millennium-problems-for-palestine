@@ -1,0 +1,27 @@
+id: bsd-963
+problem: bsd
+title: 'Covering lemma: if a homomorphism from a group G to a finite group A has kernel inside 2G, then G is covered by finitely many cosets of 2G'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (G A : Type) [AddCommGroup G] [AddCommGroup A] [Finite A] (κ : G →+ A),
+    (∀ x : G, κ x = 0 → ∃ y : G, x = 2 • y) →
+    ∃ s : Finset G, ∀ P : G, ∃ Q ∈ s, ∃ R : G, P = Q + 2 • R
+context: |
+  Abstract last step of bsd-036 (weak Mordell–Weil: E(ℚ)/2E(ℚ) is finite). In the 2-descent proof of bsd-036
+  the Kummer map κ : E(ℚ) → A, with A a finite group of square classes, is a homomorphism whose kernel is 2E(ℚ).
+  This gap is the purely group-theoretic conclusion: a set of representatives s, one per value of κ, meets every
+  coset P + 2G. It contains no curve, no field and no Kummer map, so it can be proved independently of the
+  construction of κ. Together with a Kummer map to a finite target, it gives bsd-036 (the statement of bsd-036
+  is this lemma applied to G = E(ℚ)).
+sketch: |
+  Classical choice. Let f : A → G send a value a in the range of κ to a chosen preimage and every other a to 0,
+  and let s be the image of the finite type A under f (Finset.univ.image f, with Fintype.ofFinite).
+  For P in G, put Q = f (κ P). Then κ Q = κ P by construction, so κ (P − Q) = 0, hence P − Q = 2 • R for some R
+  by the hypothesis, and P = Q + 2 • R.
+  In Lean: intro G A _ _ _ κ hker; classical; haveI := Fintype.ofFinite A; use Finset.univ.image f;
+  the key fact is κ (f a) = a for a in the range, which is Classical.choose_spec on the existential.
+dead: []

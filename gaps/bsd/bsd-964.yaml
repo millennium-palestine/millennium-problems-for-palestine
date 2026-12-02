@@ -1,0 +1,26 @@
+id: bsd-964
+problem: bsd
+title: 'Finiteness of square-free integers supported on a finite set of primes: for every finite set S of naturals, the set of nonzero square-free integers all of whose prime divisors lie in S is finite'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ S : Finset ℕ, Set.Finite {d : ℤ | d ≠ 0 ∧ Squarefree d ∧ ∀ p : ℕ, p.Prime → (p : ℤ) ∣ d → p ∈ S}
+context: |
+  Finiteness ingredient of bsd-036 (weak Mordell–Weil). The Kummer target of the 2-descent for an elliptic curve over ℚ
+  is a group of square classes of ℚ* (or of an étale algebra over ℚ) whose valuations vanish outside the primes dividing
+  the discriminant. Every nonzero rational square class is represented by a square-free integer, and the classes that are
+  unramified outside a finite prime set S are represented by the square-free integers whose prime divisors lie in S.
+  This gap is the statement that this family is finite. It is pure elementary number theory on ℤ, with no curve in it,
+  and it is the step that makes the image of the Kummer map finite in the proof of bsd-036 (see Silverman, The Arithmetic of
+  Elliptic Curves, the chapter on 2-descent). It does not by itself prove bsd-036: the Kummer map and the fact that its
+  image lies in this family are still needed.
+sketch: |
+  Let N = ∏ p over the primes p in S (S.filter Nat.Prime). N is a positive natural number. For d in the set, d.natAbs is
+  square-free, so d.natAbs = ∏ p over d.natAbs.primeFactors (Nat.prod_primeFactors_of_squarefree), and the primeFactors
+  are primes lying in S, hence contained in S.filter Nat.Prime. So d.natAbs divides N (Finset.prod_dvd_prod_of_subset),
+  hence d.natAbs ≤ N (Nat.le_of_dvd, N > 0). Therefore the set is contained in Set.Icc (-N) N, which is finite
+  (Set.finite_Icc), and Set.Finite.subset closes the goal. Watch the coercion from ℤ to ℕ for the natAbs.
+dead: []
