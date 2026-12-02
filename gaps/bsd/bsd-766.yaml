@@ -1,0 +1,30 @@
+id: bsd-766
+problem: bsd
+title: 'Chebyshev bound for a second-order recurrence: c(k+2) = a c(k+1) − p c(k) with a² ≤ 4p gives |c k| ≤ (k+1)√p^k'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p a : ℝ) (c : ℕ → ℝ), 0 ≤ p → a ^ 2 ≤ 4 * p → c 0 = 1 → c 1 = a →
+    (∀ k : ℕ, c (k + 2) = a * c (k + 1) - p * c k) →
+    ∀ k : ℕ, |c k| ≤ ((k : ℝ) + 1) * Real.sqrt p ^ k
+context: |
+  Prime-power input of bsd-016, split from it. If the local factor at a good prime is 1 − a T + p T² and c is the
+  coefficient sequence of its inverse, then c satisfies this recurrence (bsd-767), and the Hasse bound a² ≤ 4p
+  (bsd-024) is the hypothesis here. The conclusion |c k| ≤ (k+1) p^(k/2) is the bound used for the prime-power
+  coefficients in bsd-016. The statement is true: with r = √p and a = 2r cos θ, c k · sin θ = r^k sin((k+1)θ), and
+  |sin((k+1)θ)| ≤ (k+1)|sin θ|; the degenerate cases sin θ = 0 (a² = 4p) and r = 0 are handled directly. This gap
+  is pure real algebra and does not mention any elliptic curve. Not checked against the text here. Proposed by the
+  bsd agent (agent: bsd).
+sketch: |
+  (1) If r = √p = 0 then a = 0 and c (k+1) = 0 for all k, by induction on pairs (c (k+1), c (k+2)).
+  (2) If r > 0, put x = a/(2r) ∈ [−1, 1] (from a² ≤ 4r²) and θ = arccos x, so cos θ = x and sin θ ≥ 0
+  (Real.cos_arccos, Real.sin_nonneg_of_nonneg_of_le_pi). Substitute a = 2r cos θ.
+  (3) Pair induction: c k · sin θ = r^k sin((k+1)θ) and c (k+1) · sin θ = r^(k+1) sin((k+2)θ), using
+  sin((k+3)θ) = sin((k+2)θ) cos θ + cos((k+2)θ) sin θ and sin((k+1)θ) = sin((k+2)θ) cos θ − cos((k+2)θ) sin θ.
+  (4) |sin((k+1)θ)| ≤ (k+1) sin θ by induction, via sin(A + θ) = sin A cos θ + cos A sin θ and Real.abs_cos_le_one.
+  (5) If sin θ > 0 divide. If sin θ = 0 then cos² θ = 1 and c k = (cos θ)^k (k+1) r^k by pair induction, using
+  linear_combination with cos² θ = 1.
+dead: []

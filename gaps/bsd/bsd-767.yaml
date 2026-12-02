@@ -1,0 +1,24 @@
+id: bsd-767
+problem: bsd
+title: 'Inverse of 1 − aX + pX² in the integer power series ring: the coefficients satisfy c₀ = 1, c₁ = a and c(k+2) = a c(k+1) − p c(k)'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (a p : ℤ) (c : ℕ → ℤ),
+    PowerSeries.mk c * (1 - PowerSeries.C a * PowerSeries.X + PowerSeries.C p * PowerSeries.X ^ 2) = 1 →
+    c 0 = 1 ∧ c 1 = a ∧ ∀ k : ℕ, c (k + 2) = a * c (k + 1) - p * c k
+context: |
+  Local-factor input of bsd-016, split from it. Mathlib defines the local power series of a curve with good reduction
+  as PowerSeries.invOfUnit (localPolynomial) 1 (WeierstrassCurve.localPowerSeries, LFunction.lean), where the local
+  polynomial is 1 − a T + q T² at good primes. Its coefficients are the inverse-series coefficients in this gap,
+  and this gap extracts the recurrence that bsd-766 needs. Pure power series algebra, no curves. Not checked against
+  the text here. Proposed by the bsd agent (agent: bsd).
+sketch: |
+  Multiply out: the product equals mk c − C a · (X · mk c) + C p · (X² · mk c) (by ring). Take coefficient n of
+  both sides (congrArg (PowerSeries.coeff n)) and use coeff_mk, coeff_C_mul. Then coeff_zero_X_mul and
+  coeff_succ_X_mul, coeff_X_pow_mul' and coeff_one give c 0 = 1 and c 1 − a c 0 = 0, and at n = k + 2 the
+  recurrence. Compiles locally as a standalone theorem (no sorry).
+dead: []
