@@ -1,0 +1,26 @@
+id: bsd-770
+problem: bsd
+title: 'Integer form inequality: if m² − a m n + p n² is nonnegative for all integers m, n with p ∤ m, then a² ≤ 4p (the converse of bsd-401, so bsd-327 forces Hasse)'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (a : ℤ),
+    (∀ m n : ℤ, ¬ (p : ℤ) ∣ m → 0 ≤ m ^ 2 - a * m * n + (p : ℤ) * n ^ 2) → a ^ 2 ≤ 4 * (p : ℤ)
+context: |
+  The elementary half of the link between bsd-327 and Hasse's bound (bsd-024). bsd-401 proves the converse direction:
+  a² ≤ 4p makes the form m² − a m n + p n² nonnegative for all integers. This gap proves the other direction for the
+  restricted family p ∤ m, which is exactly the hypothesis of bsd-327 with a = p + 1 − #E. Together, bsd-327 and this
+  gap give a² ≤ 4p, that is |#E − (p + 1)| ≤ 2√p after casting, so bsd-327 is the whole of the open Hasse input. It is
+  true and needs no geometry: the form is a single integer quadratic. The proof is elementary (take n = 2 and m = a, or
+  m = a + 1 when p divides a), so the gap is a one-hour lemma and does not split the geometric step.
+sketch: |
+  Let D = a² − 4p and suppose D > 0 (otherwise done). Take n = 2. Then the form equals (m − a)² − D.
+  Case p ∤ a: m = a gives −D < 0, contradicting the hypothesis.
+  Case p ∣ a: m = a + 1 is not divisible by p (p ≥ 2), and the form is 1 − D. Here p ∣ a gives p ∣ D = p(p t² − 4)
+  for a = p t, so D ≥ p ≥ 2 and 1 − D < 0. In both cases the hypothesis fails, so a² ≤ 4p.
+  Lean: by_contra, instantiate the hypothesis at (a, 2) or (a + 1, 2), split on p ∣ a, then nlinarith with the
+  prime bound p ≥ 2 (Nat.Prime.two_le) and the divisibility written as a = p * t.
+dead: []
