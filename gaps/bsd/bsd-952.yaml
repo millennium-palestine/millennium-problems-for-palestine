@@ -1,0 +1,16 @@
+id: bsd-952
+problem: bsd
+title: "Hasse–Weil character sum bound at p = 311, a-slice 224 ≤ a.val < 232: for every such a and every b in F_311 the square of Σ_x χ(x³ + ax + b) is at most 4·311"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 311) := ⟨by norm_num⟩
+  ∀ a b : ZMod 311, 224 ≤ a.val → a.val < 232 → (∑ x : ZMod 311, quadraticChar (ZMod 311) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (311 : ℤ)
+context: |
+  The a-slice 224 ≤ a.val < 232 of the prime 311 instance of bsd-142 (the Hasse–Weil character sum bound). It does not decide any Millennium problem; it is one of the 39 a-slices of bsd-142 at p = 311 (bsd-924 to bsd-962), each of at most 8 values of a. Not checked in Lean.
+sketch: |
+  One finite check over the 311 values of x for each pair (a, b) in the slice. The quadratic character is replaced by a table of signs, proved once per residue by fin_cases and rfl, then decide +kernel. Native decide is not allowed. Same shape as bsd-771.
+dead: []
