@@ -1,0 +1,36 @@
+id: bsd-764
+problem: bsd
+title: 'Ring step of the bsd-344 induction: the four-term instance at (m, k+2, 1, k+1) and the k+1 relation give the k+2 relation up to the factor ψ(k+2) ψ(k)'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] (W : WeierstrassCurve K) (k m : ℤ),
+    W.ψ (m + k + 2) * W.ψ (m - k - 2) * (W.ψ (k + 2) * W.ψ k) +
+        W.ψ (m + 1) * W.ψ (m - 1) * W.ψ (2 * k + 3) =
+      W.ψ (m + k + 1) * W.ψ (m - k - 1) * (W.ψ (k + 3) * W.ψ (k + 1)) →
+    W.ψ (m + k + 1) * W.ψ (m - k - 1) =
+      W.ψ (m + 1) * W.ψ (m - 1) * W.ψ (k + 1) ^ 2 - W.ψ (k + 2) * W.ψ k * W.ψ m ^ 2 →
+    (W.ψ (m + k + 2) * W.ψ (m - k - 2) -
+        (W.ψ (m + 1) * W.ψ (m - 1) * W.ψ (k + 2) ^ 2 - W.ψ (k + 3) * W.ψ (k + 1) * W.ψ m ^ 2)) *
+      (W.ψ (k + 2) * W.ψ k) = 0
+context: |
+  Split of bsd-344 (the induction step of bsd-210, the elliptic-net relation ψ(m+n) ψ(m−n) = ψ(m+1) ψ(m−1) ψ(n)² −
+  ψ(n+1) ψ(n−1) ψ(m)²). Write P(a, b) = ψ(a+b) ψ(a−b). The first hypothesis is the instance of the four-term
+  (Plücker) relation P(u,v) P(w,x) − P(u,w) P(v,x) + P(u,x) P(v,w) = 0 at (u, v, w, x) = (m, k+2, 1, k+1), using
+  ψ(1) = 1, ψ(−k) = −ψ(k) and P(k+2, k+1) = ψ(2k+3). The second hypothesis is the bsd-210 relation at (m, k+1).
+  The odd recursion ψ(2k+3) = ψ(k+3) ψ(k+1)³ − ψ(k+2)³ ψ(k) is Mathlib's WeierstrassCurve.ψ_odd at k+1.
+  The conclusion is the bsd-210 relation at (m, k+2) multiplied by ψ(k+2) ψ(k). Eliminating ψ(2k+3) and P(m, k+1)
+  is a ring identity, so this gap is a pure algebra step. The missing pieces of bsd-344 are the first hypothesis
+  (a four-term instance, a special case of bsd-507) and the cancellation of ψ(k+2) ψ(k), which holds in K[X][Y] only
+  when these division-polynomial values are nonzero; over a field where ψ(2) = 0 (characteristic 2 with a1 = a3 = 0)
+  the cancellation fails, so bsd-344 over all fields needs a separate argument (for example the universal ring).
+  Checked in Lean on this branch: the algebraic core is `linear_combination H4 + ψ(k+3) ψ(k+1) I1 − ψ(m+1) ψ(m−1) hodd`.
+sketch: |
+  Rewrite the odd recursion at k+1 (WeierstrassCurve.ψ_odd) with the index identities 2(k+1)+1 = 2k+3, k+1+2 = k+3,
+  k+1−1 = k and k+1+1 = k+2, then close the goal by linear_combination with the first hypothesis, the second
+  hypothesis times ψ(k+3) ψ(k+1), and the odd recursion times ψ(m+1) ψ(m−1). Use linear_combination (not exact) for
+  the odd recursion, since ψ(k) ψ(k+2)³ and ψ(k+2)³ ψ(k) differ only by commutativity and exact times out.
+dead: []
