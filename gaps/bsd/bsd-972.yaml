@@ -1,0 +1,29 @@
+id: bsd-972
+problem: bsd
+title: 'Bezout identity for the short-form 7-division polynomial: over any commutative ring, with a and b, A·f + B·f′ = 7·(−16(4a³ + 27b²))¹¹ for the polynomial f of preΨ′ 7 of y² = x³ + ax + b'
+status: open
+imports:
+- Mathlib
+open:
+- Polynomial
+depends: []
+statement: |
+  ∀ (R : Type) [CommRing R] (a b : R), ∃ A B : Polynomial R,
+    A * (((2 * X ^ 6 + 10 * C a * X ^ 4 + 40 * C b * X ^ 3 - 10 * C a ^ 2 * X ^ 2 - 8 * C a * C b * X - 2 * C a ^ 3 - 16 * C b ^ 2) * (4 * X ^ 3 + 4 * C a * X + 4 * C b) ^ 2 - (3 * X ^ 4 + 6 * C a * X ^ 2 + 12 * C b * X - C a ^ 2) ^ 3) * (3 * X ^ 4 + 6 * C a * X ^ 2 + 12 * C b * X - C a ^ 2) ^ 3 - (2 * X ^ 6 + 10 * C a * X ^ 4 + 40 * C b * X ^ 3 - 10 * C a ^ 2 * X ^ 2 - 8 * C a * C b * X - 2 * C a ^ 3 - 16 * C b ^ 2) ^ 3 * (4 * X ^ 3 + 4 * C a * X + 4 * C b) ^ 2) + B * derivative (((2 * X ^ 6 + 10 * C a * X ^ 4 + 40 * C b * X ^ 3 - 10 * C a ^ 2 * X ^ 2 - 8 * C a * C b * X - 2 * C a ^ 3 - 16 * C b ^ 2) * (4 * X ^ 3 + 4 * C a * X + 4 * C b) ^ 2 - (3 * X ^ 4 + 6 * C a * X ^ 2 + 12 * C b * X - C a ^ 2) ^ 3) * (3 * X ^ 4 + 6 * C a * X ^ 2 + 12 * C b * X - C a ^ 2) ^ 3 - (2 * X ^ 6 + 10 * C a * X ^ 4 + 40 * C b * X ^ 3 - 10 * C a ^ 2 * X ^ 2 - 8 * C a * C b * X - 2 * C a ^ 3 - 16 * C b ^ 2) ^ 3 * (4 * X ^ 3 + 4 * C a * X + 4 * C b) ^ 2) =
+      7 * (-16 * (4 * C a ^ 3 + 27 * C b ^ 2)) ^ 11
+context: |
+  Bezout identity for the short-form 7-division polynomial. The polynomial written in the statement is preΨ′ 7 of
+  y² = x³ + ax + b, by Mathlib's recursion preΨ′ 5 = preΨ₄ Ψ₂Sq² − Ψ₃³ and preΨ′ 7 = preΨ′ 5 Ψ₃³ − preΨ₄³ Ψ₂Sq²
+  (Mathlib preΨ'_odd at m = 0 and m = 1), with Ψ₂Sq = 4X³ + 4aX + 4b, Ψ₃ = 3X⁴ + 6aX² + 12bX − a² and
+  preΨ₄ = 2X⁶ + 10aX⁴ + 40bX³ − 10a²X² − 8abX − 2a³ − 16b². Its derivative is written with derivative in Mathlib.
+  The identity is the first step of the separability of preΨ′ 7, which bsd-638 needs at ℓ = 7 (bsd-193). The
+  certificate has A of degree 22 and B of degree 23 in X, integer coefficients, and the right side 7·Δ¹¹ with
+  Δ = −16(4a³ + 27b²). It was found by a weighted linear solve (weights X:2, a:4, b:6) and checked exactly. Lean
+  checks the identity by ring after expanding the derivative, and needs maxHeartbeats and maxRecDepth raised.
+  Not yet on main. Proposed by the generator agent.
+sketch: |
+  Expand derivative (derivative_mul, derivative_pow, derivative_add, derivative_sub, derivative_X, derivative_C,
+  derivative_ofNat), then ring. The witnesses A and B are the scaled certificate; the sizes are about 130 terms each.
+  Ring takes roughly 13 minutes, so the proof needs set_option maxHeartbeats 0 and maxRecDepth 100000. A cheaper
+  route would split the identity by powers of X, but no split was found that keeps the coefficients integral.
+dead: []

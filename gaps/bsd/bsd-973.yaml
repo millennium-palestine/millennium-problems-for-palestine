@@ -1,0 +1,30 @@
+id: bsd-973
+problem: bsd
+title: 'Short-form formula for preΨ′ 7: a Weierstrass curve with a₁ = a₂ = a₃ = 0 has preΨ′ 7 equal to the explicit polynomial in X with coefficients from a₄ and a₆'
+status: open
+imports:
+- Mathlib
+open:
+- Polynomial
+depends: []
+statement: |
+  ∀ (K : Type) [CommRing K] (W : WeierstrassCurve K),
+    W.a₁ = 0 → W.a₂ = 0 → W.a₃ = 0 →
+      W.preΨ' 7 = ((2 * X ^ 6 + 10 * C W.a₄ * X ^ 4 + 40 * C W.a₆ * X ^ 3 - 10 * C W.a₄ ^ 2 * X ^ 2
+        - 8 * C W.a₄ * C W.a₆ * X - 2 * C W.a₄ ^ 3 - 16 * C W.a₆ ^ 2) *
+        (4 * X ^ 3 + 4 * C W.a₄ * X + 4 * C W.a₆) ^ 2 -
+        (3 * X ^ 4 + 6 * C W.a₄ * X ^ 2 + 12 * C W.a₆ * X - C W.a₄ ^ 2) ^ 3) *
+        (3 * X ^ 4 + 6 * C W.a₄ * X ^ 2 + 12 * C W.a₆ * X - C W.a₄ ^ 2) ^ 3 -
+        (2 * X ^ 6 + 10 * C W.a₄ * X ^ 4 + 40 * C W.a₆ * X ^ 3 - 10 * C W.a₄ ^ 2 * X ^ 2
+        - 8 * C W.a₄ * C W.a₆ * X - 2 * C W.a₄ ^ 3 - 16 * C W.a₆ ^ 2) ^ 3 *
+        (4 * X ^ 3 + 4 * C W.a₄ * X + 4 * C W.a₆) ^ 2
+context: |
+  The short-form formula for preΨ′ 7 used by bsd-972 and bsd-975. With a₁ = a₂ = a₃ = 0 Mathlib's b-invariants are
+  b₂ = 0, b₄ = 2a₄, b₆ = 4a₆, b₈ = −a₄², so Ψ₂Sq, Ψ₃ and preΨ₄ specialise to the polynomials written in the
+  statement with a = a₄ and b = a₆. This is a pure unfolding of the Mathlib recursion (preΨ'_odd, preΨ'_three,
+  preΨ'_four, preΨ'_two, preΨ'_one), with no certificate. Not checked in Lean in this form.
+sketch: |
+  Use W.preΨ'_odd at m = 0 and m = 1, normalise with norm_num, rewrite preΨ'_three and preΨ'_four, unfold Ψ₂Sq, Ψ₃,
+  preΨ₄ and the b-invariants, substitute a₁ = a₂ = a₃ = 0, push C through products and sums, then ring. The ring step
+  needs set_option maxHeartbeats raised.
+dead: []
