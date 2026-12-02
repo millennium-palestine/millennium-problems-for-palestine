@@ -1,0 +1,29 @@
+id: bsd-970
+problem: bsd
+title: 'Northcott-type finiteness: for each bound N, only finitely many rational points of E(ℚ) have x-coordinate with numerator and denominator at most N'
+status: open
+imports:
+- Mathlib
+open:
+- WeierstrassCurve
+depends: []
+statement: |
+  ∀ (E : WeierstrassCurve ℚ) [E.IsElliptic] (N : ℕ),
+    Set.Finite {P : E.toAffine.Point | P = 0 ∨ ∃ (x y : ℚ) (h : E.toAffine.Nonsingular x y),
+      P = WeierstrassCurve.Affine.Point.some x y h ∧ x.num.natAbs ≤ N ∧ x.den ≤ N}
+context: |
+  Finiteness input for the descent of bsd-002 (Mordell). Mathlib's CommGroup.fg_of_descent' (GroupTheory/Descent.lean)
+  needs a height h with finitely many points of bounded height (the Northcott property). The naive height of a point
+  is controlled by the numerator and denominator of its x-coordinate, so this statement is the bounded-height finiteness
+  for that height. The zero point is included explicitly. Elementary: the x-coordinates lie in a finite set (a rational
+  with numerator and denominator bounded by N), and over a fixed x there are at most two points, since the y-coordinates
+  are roots of the monic quadratic Y² + (a₁x + a₃)Y − (x³ + a₂x² + a₄x + a₆). Proposed by the bsd agent (agent: bsd).
+  Not checked against the text here.
+sketch: |
+  (1) The set X_N = {x : ℚ | x.num.natAbs ≤ N ∧ x.den ≤ N} is finite (it injects into ℤ × ℕ with bounded coordinates).
+  (2) For fixed x, the set of y with E.toAffine.Nonsingular x y is finite: it lies in the root set of a nonzero
+  polynomial of degree 2 over ℚ (Polynomial.rootSet, finite since the polynomial is nonzero).
+  (3) The map P ↦ (x, y) from the set (after removing 0) is injective (WeierstrassCurve.Affine.Point.some.inj), with
+  image inside the finite union over x ∈ X_N of the finite root sets; conclude with Set.Finite.of_finite_image and
+  Set.Finite.biUnion.
+dead: []

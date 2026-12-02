@@ -1,0 +1,26 @@
+id: bsd-971
+problem: bsd
+title: 'Weak Mordell–Weil: the rational points of an elliptic curve modulo twice the group form a finite quotient, E(ℚ)/2E(ℚ) is finite'
+status: open
+imports:
+- Mathlib
+open:
+- WeierstrassCurve
+depends: []
+statement: |
+  ∀ (E : WeierstrassCurve ℚ) [E.IsElliptic],
+    Finite (E.toAffine.Point ⧸ (nsmulAddMonoidHom (α := E.toAffine.Point) 2).range)
+context: |
+  Weak Mordell–Weil theorem, the finiteness half of the 2-descent in bsd-002 (Mordell 1922). It is exactly the
+  hypothesis H₁ of the additive form of Mathlib's CommGroup.fg_of_descent' (GroupTheory/Descent.lean), with n = 2.
+  Together with the Northcott-type finiteness bsd-970 and a parallelogram estimate for the naive height (not yet
+  split), it gives bsd-002. The statement is a true theorem about every elliptic curve over ℚ; the proof is the
+  2-descent map E(ℚ) → (ℚ*/ℚ*²)² (the 2-isogeny descent of the general case) with finite image and kernel 2E(ℚ).
+  Proposed by the bsd agent (agent: bsd). Not checked against the text here; no reference is cited.
+sketch: |
+  Standard 2-descent, to be checked against a textbook before use. For the general curve, use the 2-isogeny descent:
+  a map δ : E(ℚ) → (ℚ*/ℚ*²)² that is a group homomorphism, whose kernel is the image of the dual isogeny applied to
+  E'(ℚ), so the kernel is contained in 2E(ℚ) (point-halving argument); the image lies in the finite set of square
+  classes of divisors of the discriminant of the quartic model. Each step is a separate lemma; the first is that δ is
+  a homomorphism on the affine points.
+dead: []
