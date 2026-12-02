@@ -1,0 +1,29 @@
+id: bsd-923
+problem: bsd
+title: 'Bad-prime local factor: the power series inverse of 1 - ε T for ε ∈ {1, -1, 0} has coefficients bounded by (k+1)√p^k'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ), p.Prime → ∀ (ε : ℤ) (c : ℕ → ℤ),
+    (ε = 1 ∨ ε = -1 ∨ ε = 0) →
+    PowerSeries.mk c * (1 - PowerSeries.C ε * PowerSeries.X) = 1 →
+    ∀ k : ℕ, |(c k : ℝ)| ≤ ((k : ℝ) + 1) * Real.sqrt (p : ℝ) ^ k
+context: |
+  Bad-reduction piece of bsd-016 (the coefficient bound ‖L_n‖ ≤ d(n)√n for the L-function of a Weierstrass curve over ℚ).
+  At a prime p where E has split multiplicative reduction the local polynomial of Mathlib's WeierstrassCurve.localPolynomial
+  is 1 - T, at nonsplit multiplicative reduction it is 1 + T, and at additive reduction it is 1 (see
+  Mathlib/AlgebraicGeometry/EllipticCurve/LFunction.lean). The local power series is its inverse. This gap proves that
+  inverse bound uniformly for the three values ε = 1, -1, 0 of the coefficient of T: the coefficients are c_k = ε^k, so
+  |c_k| ≤ 1 ≤ (k+1)√p^k because p ≥ 2. The good-reduction case is bsd-766 and bsd-767 (Hasse's bound and the recurrence),
+  and bsd-016 still needs the Mathlib bridge from the Euler product to these local series and Hasse's bound bsd-142.
+  Nothing here is checked in Lean yet. A counterexample to the statement counts as much as a proof.
+sketch: |
+  Induction on k with c 0 = 1 (coefficient 0 of mk c * (1 - C ε X) = 1) and c (k+1) = ε * c k (coefficient k+1 of the
+  same identity, using PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_mk). So c k = ε ^ k,
+  hence |(c k : ℝ)| = |ε| ^ k ≤ 1 (case split on ε). Finally 1 ≤ √p ^ k because p ≥ 1 gives √p ≥ 1, and 1 ≤ k + 1.
+  Mathlib: PowerSeries.mk, PowerSeries.coeff_mk, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_C_mul, Real.one_le_sqrt,
+  one_le_pow₀, Nat.Prime.one_lt.
+dead: []
