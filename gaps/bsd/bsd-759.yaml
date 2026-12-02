@@ -1,0 +1,26 @@
+id: bsd-759
+problem: bsd
+title: 'Level-set partition: for the cubic x³ + ax + b over ZMod p (p ≠ 2), the points with value 1, the points with value −1 under the Euler power, and the zeros of the cubic together number p'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → ∀ a b : ZMod p,
+    (Finset.univ.filter (fun x : ZMod p => (x ^ 3 + a * x + b) ^ ((p - 1) / 2) = 1)).card
+      + (Finset.univ.filter (fun x : ZMod p => (x ^ 3 + a * x + b) ^ ((p - 1) / 2) = -1)).card
+      + (Finset.univ.filter (fun x : ZMod p => x ^ 3 + a * x + b = 0)).card = p
+context: |
+  First of three bookkeeping steps that reduce the level-set bound bsd-172 to its character-sum core. Write
+  T₊ and T₋ for the two level sets of g = f^((p−1)/2) with f(x) = x³ + ax + b, as in bsd-172, and Z for the zeros
+  of f. Euler's criterion (bsd-171: every nonzero y has y^((p−1)/2) = ±1, and 0 has power 0) puts each point of ZMod p
+  in exactly one of T₊, T₋, Z. This gap is the counting form of that trichotomy and is elementary. It does not
+  bound anything by itself; it is the identity |T₊| + |T₋| = p − |Z| that the reduction uses. It is true for every odd
+  prime p and every a, b. Mathlib has the pointwise input: `ZMod.pow_div_two_eq_neg_one_or_one`, `ZMod.neg_one_ne_one`.
+sketch: |
+  Rewrite each card as a sum of indicator values (`Finset.card_filter`), combine the three sums with
+  `Finset.sum_add_distrib`, and show the summand is 1 for every x: if f(x) = 0 only the last indicator is 1 (the
+  power 0^((p−1)/2) is 0, not ±1), and otherwise `ZMod.pow_div_two_eq_neg_one_or_one` gives exactly one of the first two.
+  Use (p−1)/2 = p/2 (p odd) to match `ZMod.pow_div_two_eq_neg_one_or_one`, and `ZMod.card` for the final count.
+dead: []

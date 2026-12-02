@@ -1,0 +1,22 @@
+id: bsd-760
+problem: bsd
+title: 'Zero count of a cubic: over ZMod p, the cubic x³ + ax + b has at most three roots'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (a b : ZMod p),
+    (Finset.univ.filter (fun x : ZMod p => x ^ 3 + a * x + b = 0)).card ≤ 3
+context: |
+  Second bookkeeping step of the reduction of bsd-172 to the character sum. The zero set Z of f(x) = x³ + ax + b
+  enters the level-set identity of bsd-759 as an error term of size at most 3, which is absorbed into the constant
+  C of bsd-172. The statement is elementary and true for every prime p and every a, b (a monic cubic over a field
+  has at most three roots, counted with multiplicity). Mathlib has `Polynomial.card_roots'` (the number of roots
+  with multiplicity is at most the degree) and `Multiset.toFinset_card_le`.
+sketch: |
+  Let F = X³ + C a · X + C b. F is nonzero (its coefficient of X³ is 1), and its natDegree is at most 3
+  (`compute_degree!`). Every x in the filter is a root of F (`Polynomial.mem_roots`, `Polynomial.IsRoot`), so the
+  filter is contained in F.roots.toFinset. Then card ≤ card roots.toFinset ≤ card roots ≤ natDegree ≤ 3.
+dead: []

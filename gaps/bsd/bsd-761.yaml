@@ -1,0 +1,26 @@
+id: bsd-761
+problem: bsd
+title: 'Level-set difference is the Euler character sum: over ZMod p (p ≠ 2), the difference of the two level-set counts of x³ + ax + b, cast to ZMod p, equals the sum of the Euler powers over x'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → ∀ a b : ZMod p,
+    (((Finset.univ.filter (fun x : ZMod p => (x ^ 3 + a * x + b) ^ ((p - 1) / 2) = 1)).card : ℤ)
+      - ((Finset.univ.filter (fun x : ZMod p => (x ^ 3 + a * x + b) ^ ((p - 1) / 2) = -1)).card : ℤ) : ZMod p)
+      = ∑ x : ZMod p, (x ^ 3 + a * x + b) ^ ((p - 1) / 2)
+context: |
+  Third bookkeeping step of the reduction of bsd-172. Let D = |T₊| − |T₋| (an integer) and S = Σₓ f(x)^((p−1)/2) (in ZMod p,
+  the Legendre-type character sum of the cubic). This gap says D ≡ S (mod p): each point contributes +1, −1 or 0
+  to both sides (bsd-171 for the values of the Euler power). Combined with bsd-759 and bsd-760, the level-set bound
+  2|T₊| − p ≤ C√p is equivalent, up to the absolute constant from |Z| ≤ 3, to the bound |D| ≤ C′√p on the integer
+  D. The integer lift of S is therefore the whole content of bsd-172 and of the weak Hasse–Weil bound bsd-142: this
+  gap does not bound it and is not a route around the wall. It is true for every odd prime p and every a, b.
+sketch: |
+  Rewrite both cards as sums of indicators (`Finset.card_filter`), push the cast through the sums (`push_cast`),
+  combine with `Finset.sum_sub_distrib`, and check the summand pointwise: f(x) = 0 gives 0 = 0 (zero power, neither
+  test passes), otherwise `ZMod.pow_div_two_eq_neg_one_or_one` gives the value 1 or −1 and the indicators give +1 or −1.
+  Use (p−1)/2 = p/2 for p odd, and `ZMod.neg_one_ne_one` to separate the two tests.
+dead: []
