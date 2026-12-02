@@ -1,0 +1,28 @@
+id: bsd-637
+problem: bsd
+title: 'Shaped independence for one auxiliary term (J = 1): r₀ + r₁·f^((p−1)/2) = 0 with deg r₀, deg r₁ < (p−1)/2 forces r₀ = r₁ = 0'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (a b : ZMod p) (r₀ r₁ : Polynomial (ZMod p)),
+    r₀.natDegree < (p - 1) / 2 → r₁.natDegree < (p - 1) / 2 →
+      r₀ + r₁ * (Polynomial.X ^ 3 + Polynomial.C a * Polynomial.X + Polynomial.C b) ^ ((p - 1) / 2) = 0 →
+      r₀ = 0 ∧ r₁ = 0
+context: |
+  The J = 1 case of bsd-183 (Stepanov's shaped independence for the level-set auxiliary family, used in bsd-172).
+  With J = 1 the auxiliary polynomial is r₀ + r₁·g with g = f^c, c = (p−1)/2, f = X³ + aX + b and deg r_i < c.
+  Since f is monic of degree 3, g is monic of degree 3c, so for r₁ ≠ 0 the product r₁·g has degree at least 3c ≥ c,
+  which is larger than deg r₀ < c; hence the relation forces r₁ = 0 and then r₀ = 0. The statement is true for every
+  prime p, with no hypothesis on a and b. It is the easy end of the family: the hard step is the general J case
+  (bsd-183), where the K×K Toeplitz determinant has to be shown nonzero. This gap only settles J = 1 and is not a
+  step toward that determinant. Not checked in Lean.
+sketch: |
+  (1) Let f = X³ + C a·X + C b, which is monic of natDegree 3 (Polynomial.monic_X_pow_add or the Monic.add_of_left lemmas).
+  (2) Its power g = f^c is monic with natDegree 3c (Polynomial.Monic.pow, Polynomial.natDegree_pow).
+  (3) If r₁ = 0 then r₀ = 0 by the equation. Otherwise natDegree (r₁ * g) = natDegree r₁ + 3c ≥ 3c (Polynomial.natDegree_mul
+  with NoZeroDivisors, since ZMod p is a field under Fact p.Prime).
+  (4) From r₀ = −r₁·g, natDegree r₀ = natDegree (r₁·g) ≥ 3c ≥ c, contradicting natDegree r₀ < c. So r₁ = 0.
+dead: []
