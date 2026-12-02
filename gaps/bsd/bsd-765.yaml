@@ -1,0 +1,27 @@
+id: bsd-765
+problem: bsd
+title: 'Divisor bound from prime powers: a multiplicative integer sequence with |g(p^k)| ≤ (k+1)√p^k satisfies |g(n)| ≤ d(n)√n'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (g : ℕ → ℤ), g 1 = 1 → (∀ m n : ℕ, Nat.Coprime m n → g (m * n) = g m * g n) →
+    (∀ p k : ℕ, p.Prime → |(g (p ^ k) : ℝ)| ≤ ((k : ℝ) + 1) * Real.sqrt (p : ℝ) ^ k) →
+    ∀ n : ℕ, 0 < n → |(g n : ℝ)| ≤ (n.divisors.card : ℝ) * Real.sqrt (n : ℝ)
+context: |
+  Assembly step of bsd-016 (the L-coefficient bound d(n)√n), split from it. The L-function of a Weierstrass
+  curve over ℚ is multiplicative (Mathlib: WeierstrassCurve.LFunction is an Euler product, LFunction.lean), and
+  d(n)√n is multiplicative too, since d is multiplicative on coprime arguments (Nat.Coprime.card_divisors_mul)
+  and √ turns products into products. So the bound reduces to prime powers p^k, where d(p^k) = k + 1 and
+  √(p^k) = √p^k. This gap is curve-free: it takes an arbitrary integer sequence g with the three hypotheses.
+  The prime-power input is bsd-766 (Chebyshev bound) together with the local-factor identification of bsd-767
+  and Hasse's bound (bsd-024). Not checked against the text here. Proposed by the bsd agent (agent: bsd).
+sketch: |
+  Induct with Nat.recOnPosPrimePosCoprime (motive: 0 < n → |g n| ≤ d(n)√n). The prime-power case: d(p^n) = n + 1 by
+  Nat.divisors_prime_pow and Finset.card_map, and √(p^n) = √p^n by writing p^n = (√p^n)^2 and Real.sqrt_sq. The
+  coprime case: Int.cast_mul, abs_mul, Nat.Coprime.card_divisors_mul, Real.sqrt_mul, then mul_le_mul of the two
+  induction hypotheses and ring. The base case 1 is g 1 = 1. The 0 case is vacuous. Checked to compile locally
+  as a standalone theorem (no sorry).
+dead: []
