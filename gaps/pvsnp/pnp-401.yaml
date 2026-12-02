@@ -1,0 +1,26 @@
+id: pnp-401
+problem: pvsnp
+title: "First passage: a pair list whose height walk reaches -1 splits at its first -1 step into a balanced nonnegative block, a -1 pair, and a rest"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (H : Bool × Bool → ℤ), (∀ r : Bool × Bool, H r = if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1) →
+    ∀ q : List (Bool × Bool), (∃ j, j ≤ q.length ∧ ((q.map H).take j).sum = -1) →
+    ∃ p s : List (Bool × Bool), ∃ r : Bool × Bool, q = p ++ r :: s ∧ H r = -1 ∧ (p.map H).sum = 0 ∧
+      (∀ j, j ≤ p.length → 0 ≤ ((p.map H).take j).sum)
+context: |
+  Step toward pnp-330 (the block decomposition of a pair list, whose blocks are balanced nonnegative blocks each followed
+  by a (true, true) pair). Iterating this first-passage split over the list gives the blocks of pnp-330, with the
+  nonnegative tail after the last first passage. The weight H is the NAND weight of the pnp-152 fold: (true, true) has
+  weight -1, (true, false) has weight 0, and the other pairs have weight 1. The statement is about the walk of prefix
+  sums of a list of pairs, with no machine, no polynomial bound, and no P, and it does not decide P vs NP.
+sketch: |
+  Let j be the least index with the prefix sum equal to -1 (Nat.find on the existential). Then j is at least 1, the prefix
+  sums before j are nonnegative, and the step at j - 1 has weight -1 and starts from 0, since weights are at least -1.
+  Take p = q.take (j - 1), r = q.get (j - 1) and s = q.drop j. The sum of p is 0 and its prefix sums are the walk
+  before j, so they are nonnegative. The step equation q = p ++ r :: s comes from List.take_append_drop. Each prefix
+  sum step is an integer in {-1, 0, 1} by the definition of H, which is the one arithmetic fact needed (omega).
+dead: []
