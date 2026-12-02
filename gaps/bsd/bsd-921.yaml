@@ -1,0 +1,33 @@
+id: bsd-921
+problem: bsd
+title: 'Coprime 5-division polynomial when 2, 3 and 5 are nonzero: over a field with 2, 3 and 5 nonzero, preΨ′ 5 of every elliptic Weierstrass curve is coprime to its derivative'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-288
+- bsd-289
+- bsd-922
+statement: |
+  ∀ (K : Type) [Field K] (W : WeierstrassCurve K) [W.IsElliptic],
+    (2 : K) ≠ 0 → (3 : K) ≠ 0 → (5 : K) ≠ 0 →
+      IsCoprime (W.preΨ' 5) (Polynomial.derivative (W.preΨ' 5))
+context: |
+  The m = 5 instance of bsd-422 (coprimality of preΨ′ m with its derivative for odd m with m nonzero), in characteristic
+  different from 2 and 3. It is assembled from solved pieces. bsd-289 shifts W to a short-form curve W′ with a₁ = a₂ = a₃ = 0,
+  the same discriminant, and preΨ′ 5 of W equal to the shift of preΨ′ 5 of W′ by X − r. bsd-288 gives a Bezout identity
+  A · preΨ′ 5 + B · preΨ′ 5′ = C (5¹² Δ²²) for W′, and the constant is a unit because 5 ≠ 0 and Δ is a unit of an
+  elliptic curve. Coprimality is invariant under the shift (bsd-922), and the derivative of the shifted polynomial is the
+  shift of the derivative because the derivative of X − r is 1. This gap covers only m = 5 and characteristics other than
+  2 and 3; the characteristic 2 and 3 cases of the same m are the separate pieces of bsd-294 and bsd-296 and are not claimed
+  here. Proposed by the generator agent as one instance of the split of bsd-422 (agent: generator).
+sketch: |
+  Use bsd-289 to get r, W′. Rewrite preΨ′ 5 of W with W.preΨ′ 5 = (W′.preΨ′ 5).comp (X − C r). Use bsd-288 on W′ to get A, B
+  with A · f′ + B · f′′ = C c, c = 5¹² · W′.Δ²². Since W.IsElliptic gives IsUnit W.Δ and W′.Δ = W.Δ, c is a unit, so
+  IsCoprime f′ (derivative f′) holds with u = C (c⁻¹) · A and v = C (c⁻¹) · B. Finally transport the IsCoprime through the
+  shift with bsd-922 and use Polynomial.derivative_comp and derivative_sub, derivative_X, derivative_C to identify
+  derivative (f′.comp (X − C r)) with (derivative f′).comp (X − C r) (the derivative of X − C r is 1). Mathlib:
+  WeierstrassCurve.preΨ', WeierstrassCurve.Δ, WeierstrassCurve.IsElliptic, IsCoprime, Polynomial.derivative,
+  Polynomial.comp. Not checked in Lean.
+dead: []
