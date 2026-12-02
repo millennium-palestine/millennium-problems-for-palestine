@@ -1,0 +1,28 @@
+id: bsd-768
+problem: bsd
+title: 'Divisor-weighted square-root sequence is L-summable for Re s > 3/2: Σ d(n)√n · n^(−s) converges absolutely'
+status: open
+imports:
+- Mathlib
+open:
+- LSeries
+depends: []
+statement: |
+  ∀ s : ℂ, 3 / 2 < s.re →
+    LSeriesSummable (fun n : ℕ => (((n.divisors.card : ℝ) * Real.sqrt (n : ℝ) : ℝ) : ℂ)) s
+context: |
+  Summability half of bsd-006 (the L-series of an elliptic curve converges for Re s > 3/2). Together with the
+  coefficient bound |a_n| ≤ d(n)√n of bsd-016 and the domination lemma bsd-769, this gives bsd-006. The sequence
+  n ↦ d(n)√n is the majorant. Its summability is a consequence of the divisor function being the convolution
+  of the constant sequence 1 with itself: d = 1 ⍟ 1 (ArithmeticFunction.zeta ⍟ zeta), and the zeta series converges
+  absolutely for Re t > 1 (ArithmeticFunction.LSeriesSummable_zeta_iff). Put t = s − 1/2, so Re t > 1 exactly when
+  Re s > 3/2, and n^(−s) √n = n^(−t). The statement is a pure fact about the sequence and does not mention any
+  curve. Not checked against the text here. Proposed by the bsd agent (agent: bsd).
+sketch: |
+  (1) LSeriesSummable (fun _ => 1) (s − 1/2) from LSeriesSummable_zeta_iff, via LSeriesSummable_congr (the two
+  sequences agree away from 0). (2) LSeriesSummable.convolution gives summability of (1 ⍟ 1) at s − 1/2, and
+  convolution_def with Nat.map_div_right_divisors identifies (1 ⍟ 1) n with the divisor count. (3) Summable of the
+  norms via summable_norm_iff (finite dimensional over ℝ). (4) Summable.of_norm_bounded: at n ≠ 0 the norm of
+  term D s n equals the norm of term d (s − 1/2) n, using term_of_ne_zero, Complex.norm_natCast_cpow_of_pos,
+  Real.rpow_sub and Real.sqrt_eq_rpow; at n = 0 both terms are 0.
+dead: []

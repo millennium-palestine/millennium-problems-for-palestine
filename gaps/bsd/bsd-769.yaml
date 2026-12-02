@@ -1,0 +1,24 @@
+id: bsd-769
+problem: bsd
+title: 'Domination of L-series: if ‖f n‖ ≤ g n for all n and the real majorant g has summable L-series, then f has summable L-series'
+status: open
+imports:
+- Mathlib
+open:
+- LSeries
+depends: []
+statement: |
+  ∀ (f : ℕ → ℂ) (g : ℕ → ℝ) (s : ℂ), (∀ n : ℕ, ‖f n‖ ≤ g n) →
+    LSeriesSummable (fun n : ℕ => ((g n : ℝ) : ℂ)) s → LSeriesSummable f s
+context: |
+  Comparison step that joins bsd-768 (summability of the majorant d(n)√n for Re s > 3/2) and the coefficient bound of
+  bsd-016 into bsd-006: the L-coefficients of E are dominated by d(n)√n, so their L-series is summable. Pure
+  comparison of series: term f s n has norm ‖f n‖ / ‖n^s‖ and the same holds for g. The majorant needs g n ≥ 0, which
+  follows from the hypothesis since a norm is nonnegative. Not checked against the text here. Proposed by the bsd
+  agent (agent: bsd).
+sketch: |
+  unfold LSeriesSummable. The norms of the terms of the majorant are summable: summable_norm_iff (finite dimensional
+  over ℝ) applied to the hypothesis. Then Summable.of_norm_bounded with the pointwise bound at each n: at n = 0 both
+  terms vanish (simp [term]); at n ≠ 0 use term_of_ne_zero, norm_div, Complex.norm_real, Real.norm_of_nonneg (from
+  0 ≤ g n), and div_le_div_of_nonneg_right. Compiles locally as a standalone theorem (no sorry).
+dead: []
