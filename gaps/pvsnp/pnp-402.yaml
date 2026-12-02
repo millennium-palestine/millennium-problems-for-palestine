@@ -1,0 +1,32 @@
+id: pnp-402
+problem: pvsnp
+title: One fold step from a clean pending slot stores the bit as pending and leaves the stack and witness unchanged
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends: []
+statement: |
+  ∀ (s w : List Bool) (b : Bool),
+    (fun (st : List Bool × List Bool × Option Bool) (c : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some c)
+      | some a =>
+        if a then (if c then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if c then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none)))
+      (s, w, none) b = (s, w, some b)
+context: |
+  The fold in the statement of pnp-141 reads its program two bits at a time. The first bit of a pair finds the
+  pending slot empty and stores itself there; the second bit is then combined with the stored one. This gap
+  is the first half of that step, the case where the pending slot is empty: the stack and the witness are not
+  touched and the bit is only stored. It is a one-line computation with no polynomial-time content. It is
+  the base case for the induction on pairs in the run semantics of the fold, and it does not decide P vs NP.
+sketch: |
+  The pending slot is none, so the match returns (s, w, some c). Instantiate c with b. Both sides are the
+  same tuple, so the statement holds by rfl after intro.
+dead: []
