@@ -1,0 +1,36 @@
+id: pnp-405
+problem: pvsnp
+title: A language on witnesses lifts to a language on pair encodings
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-008
+- pnp-011
+- pnp-021
+- pnp-025
+- pnp-026
+- pnp-037
+- pnp-085
+statement: |
+  ∀ S : Lang, InP S →
+    ∃ L : Lang, InP L ∧
+      ∀ z : List Bool, L z = true ↔ ∃ (x w : List Bool), z = pair x w ∧ S w = true
+context: |
+  The composition step of pnp-362: a string is accepted when it is a pair encoding z = pair x w whose witness
+  w is accepted by S. The validity of the encoding is decided in P by the equality test of pnp-085 on
+  z and pair (d z) (e z), where d and e are the decoder and witness projection of pnp-021 and pnp-025. The
+  witness test S is composed with e. No new machine is needed: this is a closure lemma and it does not
+  decide P vs NP.
+sketch: |
+  Take d from pnp-021 and e from pnp-025. Build the map p z = pair (d z) (e z) by pnp-026 and the map
+  q z = pair z (p z) by pnp-026 again, with the identity of pnp-037 as the first argument. The language
+  L z = (L0 (q z) && S (e z)), where L0 is the equality language of pnp-085, is in P by pnp-008 applied to
+  L0 and q, pnp-008 applied to S and e, and pnp-011 for the conjunction. For the iff: L0 (q z) holds exactly
+  when pair (d z) (e z) = z, which gives z = pair (d z) (e z) with S (e z); conversely, for z = pair x w,
+  d z = x and e z = w, so the equality holds and S w is the hypothesis.
+dead: []
