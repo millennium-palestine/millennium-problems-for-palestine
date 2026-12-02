@@ -1,0 +1,25 @@
+id: bsd-723
+problem: bsd
+title: 'Coprime 3-division polynomial: over a field in which 3 is nonzero, preΨ′ 3 of every elliptic Weierstrass curve is coprime to its derivative'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-722
+statement: |
+  ∀ (K : Type) [Field K] (W : WeierstrassCurve K) [W.IsElliptic], (3 : K) ≠ 0 →
+    IsCoprime (W.preΨ' 3) (Polynomial.derivative (W.preΨ' 3))
+context: |
+  Step two of the m = 3 case of bsd-422 (coprimality with the derivative, the separable form of the squarefree
+  3-division polynomial). Given the Bezout identity A f + B f′ = C(−81 Δ²) of bsd-722, the constant −81 Δ² is a unit
+  because 3 ≠ 0 in K and Δ is a unit for an elliptic curve (W.IsElliptic gives IsUnit W.Δ). Multiplying A and B by the
+  inverse constant gives IsCoprime. The statement is true, and the hypothesis 3 ≠ 0 is needed for the unit: in
+  characteristic 3 the factor 3 in preΨ′ 3 vanishes, so this gap does not claim the characteristic-3 case. Not checked in
+  Lean.
+sketch: |
+  Obtain A, B from bsd-722 (depends). Show IsUnit (C ((-81 : K) * W.Δ ^ 2)) from IsUnit W.Δ (the IsElliptic instance,
+  WeierstrassCurve.isUnit_Δ or the equivalent lemma), (3 : K) ≠ 0 via norm_num and the field structure, then
+  Polynomial.isUnit_C. Take the unit u with u * C(c) = 1 (IsUnit.unit, Units.inv_mul) and use IsCoprime with
+  witnesses C u⁻¹ * A and C u⁻¹ * B. Mathlib: IsCoprime, IsUnit.mul, Polynomial.isUnit_C, WeierstrassCurve.isUnit_Δ.
+dead: []

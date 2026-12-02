@@ -1,0 +1,30 @@
+id: bsd-722
+problem: bsd
+title: 'Bezout identity for the 3-division polynomial: for a Weierstrass curve over any field, preΨ′ 3 and its derivative generate the constant −81 Δ² modulo polynomials'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] (W : WeierstrassCurve K),
+    ∃ A B : Polynomial K,
+      A * W.preΨ' 3 + B * Polynomial.derivative (W.preΨ' 3) = Polynomial.C ((-81 : K) * W.Δ ^ 2)
+context: |
+  The general-coefficient Bezout certificate for the 3-division polynomial, the m = 3 case of bsd-422 (separable
+  division polynomial, the odd-m squarefree step of bsd-408). Mathlib gives preΨ′ 3 = Ψ₃ = 3X⁴ + b₂X³ + 3b₄X² + 3b₆X + b₈
+  (preΨ'_three). Writing a₁, a₂, a₃, a₄, a₆ for the Weierstrass coefficients, the Mathlib invariants are
+  b₂ = a₁² + 4a₂, b₄ = a₁a₃ + 2a₄, b₆ = a₃² + 4a₆, b₈ = a₁²a₆ + 4a₂a₆ − a₁a₃a₄ + a₂a₃² − a₄², and
+  Δ = −b₂²b₈ − 8b₄³ − 27b₆² + 9b₂b₄b₆. A computer-algebra check (sympy, exact over ℤ) gives the Sylvester resultant of
+  f = Ψ₃ and f′ as −81 Δ² identically in ℤ[a₁, a₂, a₃, a₄, a₆], and the cofactors A (degree at most 2 in X) and B (degree
+  at most 3 in X) with A f + B f′ = −81 Δ² identically, each with about 70 monomials in the a's. So no division and no
+  hypothesis on the field is needed: the identity holds in any commutative ring. Not checked in Lean.
+  This gap is one of two steps: bsd-723 deduces the coprimality of preΨ′ 3 with its derivative from this identity when
+  Δ and 3 are nonzero, and bsd-421 turns coprimality into squarefreeness.
+sketch: |
+  Take A and B as explicit polynomials in X whose coefficients are polynomials in W.a₁, W.a₂, W.a₃, W.a₄, W.a₆ (the
+  cofactors from the computer-algebra check; they are the first column of the adjugate of the 7 × 7 Sylvester-type
+  matrix of the coefficients of X^i f and X^j f′). Rewrite preΨ′ 3 by preΨ'_three, unfold Ψ₃ and the b-invariants
+  (W.b₂, W.b₄, W.b₆, W.b₈ and their simp lemmas), take the derivative with Polynomial.derivative_mul and derivative_pow,
+  and close the identity with ring. Mathlib: WeierstrassCurve.preΨ'_three, WeierstrassCurve.Ψ₃, WeierstrassCurve.Δ.
+dead: []
