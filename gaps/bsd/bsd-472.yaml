@@ -1,0 +1,26 @@
+id: bsd-472
+problem: bsd
+title: 'Multiplicative coefficient bound: if prime-power values of a multiplicative integer function are at most (k+1) p^(k/2), then every value is at most d(n) sqrt(n)'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (f : ArithmeticFunction ℤ), f.IsMultiplicative →
+    (∀ (p k : ℕ), p.Prime → ‖((f (p ^ k) : ℤ) : ℂ)‖ ≤ ((k : ℝ) + 1) * Real.sqrt ((p : ℝ) ^ k)) →
+    ∀ n : ℕ, 0 < n → ‖((f n : ℤ) : ℂ)‖ ≤ (n.divisors.card : ℝ) * Real.sqrt (n : ℝ)
+context: |
+  Assembly step of bsd-016 (the L-coefficient bound at n, for n > 0), with no curve and no Hasse input.
+  bsd-016 needs the coefficients of E.LFunction to be bounded by d(n) sqrt(n). The function LFunction of an
+  elliptic curve over Q is multiplicative (merged, bsd-020), so this gap reduces the whole bound to prime powers:
+  the hypothesis is exactly the prime-power bound (k+1) p^(k/2), written with a real square root. The conclusion is
+  d(n) sqrt(n) = prod over p | n of (k_p + 1) sqrt(p^(k_p)), because d is multiplicative and sqrt(n) = prod sqrt(p^(k_p)).
+  Hasse's bound (bsd-024) and the Euler product link are not needed here; they feed the prime-power hypothesis.
+sketch: |
+  Use the factorisation formula for multiplicative functions (IsMultiplicative.multiplicative_factorization over
+  n.primeFactors, with the factorization exponents), so that f n is a product over the prime factors. Bound the norm
+  of the product by the product of the norms (norm_prod, Finset.prod_le_prod with nonnegative terms). On the other
+  side use Nat.card_divisors (d(n) = prod over primeFactors of (factorization + 1)) and Real.sqrt of a product of
+  nonnegative reals (Real.sqrt_mul, or push the square root inside Finset.prod). Case n = 1 is f 1 = 1.
+dead: []

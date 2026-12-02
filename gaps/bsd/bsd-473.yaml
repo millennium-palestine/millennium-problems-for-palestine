@@ -1,0 +1,25 @@
+id: bsd-473
+problem: bsd
+title: 'Prime-power coefficients with the Hasse-type discriminant bound: if c0 = 1, c1 = a, c(k+2) = a c(k+1) - p c(k) and a^2 at most 4p, then the norm of c k is at most (k+1) p^(k/2)'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) (a : ℤ) (c : ℕ → ℤ), c 0 = 1 → c 1 = a →
+    (∀ k : ℕ, c (k + 2) = a * c (k + 1) - (p : ℤ) * c k) → a ^ 2 ≤ 4 * (p : ℤ) →
+    ∀ k : ℕ, ‖((c k : ℤ) : ℂ)‖ ≤ ((k : ℝ) + 1) * Real.sqrt ((p : ℝ) ^ k)
+context: |
+  Good-prime half of the prime-power bound in bsd-016. For a prime p of good reduction, the coefficients of the
+  local factor 1/(1 - a_p T + p T^2) are c_0 = 1, c_1 = a_p, c_(k+2) = a_p c_(k+1) - p c_k, and Hasse's bound gives
+  a_p^2 at most 4p. This gap is the real-square-root form of bsd-424 (merged): the squared bound
+  c_k^2 at most (k+1)^2 p^k, after taking square roots, is exactly the norm bound stated here. The hypothesis
+  a^2 at most 4p is the Hasse input; this gap does not prove it (that is bsd-024).
+  Together with bsd-472 and bsd-474 this is the prime-power hypothesis of bsd-472.
+sketch: |
+  Either re-prove the squared bound by the complex-sum route of bsd-424 (c_k is the sum of alpha^j beta^(k-j) with
+  alpha beta = p and alpha + beta = a), or cite the merged solution MPP.Solutions.Bsd424 as an import once it is on
+  main, and take square roots: |c_k| = sqrt(c_k^2) at most sqrt((k+1)^2 p^k) = (k+1) sqrt(p^k). The cast
+  ‖((c k : ℤ) : ℂ)‖ = |(c k : ℝ)| (Complex.norm_intCast) and Real.sqrt_le_sqrt / Real.sqrt_sq are the bridges.
+dead: []
