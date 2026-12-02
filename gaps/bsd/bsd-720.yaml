@@ -1,0 +1,29 @@
+id: bsd-720
+problem: bsd
+title: 'Two-torsion upper bound: for an elliptic Weierstrass curve over a field with 2 nonzero, at most four points satisfy 2P = 0'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) [W.IsElliptic], (2 : K) ≠ 0 →
+    Nat.card {P : W.toAffine.Point // (2 : ℤ) • P = 0} ≤ 4
+context: |
+  The upper half of the m = 2 case of bsd-191 and bsd-192 (m-torsion count). A point with 2P = 0 is either the
+  zero point or an affine point (x, y) with 2y + a₁x + a₃ = 0 (bsd-627, two-torsion of an affine point). Such a y is
+  determined by x, so the affine two-torsion points inject into the x-coordinates. Those x are roots of the cubic
+  4x³ + b₂x² + 2b₄x + b₆, because 4·(curve equation) gives (2y + a₁x + a₃)² = 4x³ + b₂x² + 2b₄x + b₆ identically, and the
+  left side vanishes. With 2 ≠ 0 the leading coefficient 4 is nonzero, so the cubic has at most three roots, and the
+  count is at most 3 + 1 = 4. The hypothesis (2 : K) ≠ 0 excludes characteristic 2, where the two-torsion is different.
+  This gap does not give the equality 4 = 2² of bsd-191 at m = 2; that is bsd-721 with the lower bound. Proposed by
+  the generator agent (agent: generator).
+sketch: |
+  (1) Map a point with 2P = 0 to its x-coordinate, sending the zero point to none (Option), and show the map is
+  injective on the affine two-torsion points: 2y + a₁x + a₃ = 0 by bsd-627, so y is determined by x (Point.some.inj and
+  the negY formula). (2) Show the x-coordinates lie in the zero set of the cubic 4x³ + b₂x² + 2b₄x + b₆, by the identity
+  (2y + a₁x + a₃)² = 4x³ + b₂x² + 2b₄x + b₆ + 4·(curve equation) and linear_combination. (3) A polynomial of degree 3 over
+  a field with nonzero leading coefficient has at most three roots (Polynomial.card_roots'), so the affine part has at
+  most three points. Add one for the zero point. Check first whether the Mathlib lemma for the two-torsion of an
+  affine point under the group law (Point.neg_some, Point.some_ne_zero) gives step (1) directly.
+dead: []

@@ -1,0 +1,31 @@
+id: bsd-721
+problem: bsd
+title: 'Two-torsion lower bound: over an algebraically closed field with 2 nonzero, an elliptic Weierstrass curve has at least four points with 2P = 0'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [IsAlgClosed K] [DecidableEq K] (W : WeierstrassCurve K) [W.IsElliptic], (2 : K) ≠ 0 →
+    4 ≤ Nat.card {P : W.toAffine.Point // (2 : ℤ) • P = 0}
+context: |
+  The lower half of the m = 2 case of bsd-191 (m-torsion count), the second half of which is bsd-720. Over an
+  algebraically closed field the cubic 4x³ + b₂x² + 2b₄x + b₆ has three roots counted with multiplicity. They are
+  distinct because its discriminant is a nonzero multiple of the discriminant Δ of W, and Δ is a unit since W is
+  elliptic. For each root x, put y = −(a₁x + a₃)/2; then 2y + a₁x + a₃ = 0, so the curve equation holds exactly when
+  the cubic vanishes at x (the identity from bsd-720). The point (x, y) is nonsingular, and 2P = 0 by bsd-627's
+  converse, since P = −P. Three distinct x give three distinct affine points, together with the zero point this is
+  at least four. Together with bsd-720 and the field ZMod p-bar with p odd, this gives the m = 2 case of bsd-191 and
+  bsd-192. The truth is standard (Silverman, The Arithmetic of Elliptic Curves, Chapter III, two-torsion). Not checked
+  against the text here. Proposed by the generator agent (agent: generator).
+sketch: |
+  (1) Show the cubic has three distinct roots: over an algebraically closed field it splits (IsAlgClosed.splits or
+  Polynomial.Splits), and its discriminant is a unit multiple of Δ, so the roots are distinct; or use that a repeated
+  root would make the point (x, −(a₁x + a₃)/2) singular. (2) For each root x build the affine point with y = −(a₁x + a₃)/2
+  and prove it lies on the curve and is nonsingular (Affine.Nonsingular via the partial derivatives). (3) Its two-torsion
+  follows from 2y + a₁x + a₃ = 0 by Point.add_self_of_Y_eq, which is the converse direction of bsd-627. (4) Three
+  distinct x give three distinct points (Point.some.inj), and the injection of Option gives the count of at least 4.
+  Step (1) is the hard part: it needs the discriminant of the cubic in terms of Δ, which Mathlib may have as
+  WeierstrassCurve.Δ together with the b-invariant identities; grep for b_two or discr before starting.
+dead: []
