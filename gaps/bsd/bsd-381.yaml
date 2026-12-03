@@ -1,0 +1,28 @@
+id: bsd-381
+problem: bsd
+title: 'Change of variables preserves the point count: for a Weierstrass curve over a prime field, a change of variables gives the same number of points, zero included'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (W : WeierstrassCurve (ZMod p)) (C : WeierstrassCurve.VariableChange (ZMod p)),
+    Nat.card (C • W).toAffine.Point = Nat.card W.toAffine.Point
+context: |
+  Counting input for bsd-024 (Hasse's bound) in the case p ≥ 5. A change of variables (x, y) ↦ (u²x + r, u³y + u²sx + t)
+  is a bijection of the affine plane over any ring, and Mathlib shows that it carries the Weierstrass equation and the
+  nonsingularity condition of W to those of C • W (lemmas equation_iff_variableChange and nonsingular_iff_variableChange
+  in Mathlib/AlgebraicGeometry/EllipticCurve/Affine/Basic.lean). The point type of an affine Weierstrass curve is the
+  zero point together with the nonsingular affine points (Mathlib Affine/Point.lean, nonsingularPointEquiv), so the
+  two point counts agree. No hypothesis on the characteristic or on ellipticity is needed. The statement is true:
+  isomorphic curves have the same number of F_p-points. It is used by bsd-382 to move a curve into short form.
+sketch: |
+  Let N be the equivalence nonsingularPointEquiv of Affine/Point.lean, which identifies W.toAffine.Point with
+  WithZero of the nonsingular pairs of W, and the same for C • W. Build maps of nonsingular pairs in both directions
+  from C and from the inverse change of variables C⁻¹ (VariableChange has an Inv instance and a group structure).
+  Each map sends a nonsingular pair to a nonsingular pair by nonsingular_iff_variableChange. The two composites are the
+  identity by ring identities in u, r, s, t with u ≠ 0 (use units and field_simp or linear_combination on each
+  coordinate). Extend the bijection by sending zero to zero (WithZero.map or Equiv.optionCongr), and conclude with
+  Nat.card_congr.
+dead: []
