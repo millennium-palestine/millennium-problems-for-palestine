@@ -1,0 +1,28 @@
+id: bsd-388
+problem: bsd
+title: 'Doubling abscissa: on a Weierstrass curve with a1 = a3 = 0, if R = (u, v) with v nonzero and 2R has abscissa x, then the point (x, y) is twice a point'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (E : WeierstrassCurve ℚ) (x y u v : ℚ) (h : E.toAffine.Nonsingular x y) (hR : E.toAffine.Nonsingular u v),
+    E.a₁ = 0 → E.a₃ = 0 → v ≠ 0 →
+    ((3 * u ^ 2 + 2 * E.a₂ * u + E.a₄) / (2 * v)) ^ 2 - E.a₂ - 2 * u = x →
+    ∃ R : E.toAffine.Point, WeierstrassCurve.Affine.Point.some x y h = 2 • R
+context: |
+  Group-law step of the 2-descent for bsd-036 (weak Mordell-Weil). In the Weierstrass model with a1 = a3 = 0,
+  the doubling of R = (u, v) has abscissa lambda^2 - a2 - 2u with lambda = (3u^2 + 2 a2 u + a4)/(2v). If that
+  abscissa equals x, then 2R = P or 2R = -P, because two points of the curve with the same abscissa are
+  equal or opposite. In the second case take -R, since 2(-R) = P. The hypothesis v nonzero makes 2R
+  an affine point, so the doubling formula applies. This is the general fact behind the halving step used
+  in bsd-389, stated for an arbitrary curve in this form.
+sketch: |
+  Since v is nonzero, 2R is an affine point with abscissa x and ordinate y' = -(lambda (x - u) + v), by the
+  doubling formula with slope lambda = (3u^2 + 2a2 u + a4)/(2v) (valid because a1 = a3 = 0). Both (x, y) and
+  (x, y') lie on the curve, and the quadratic in the ordinate has roots y and -y (for a1 = a3 = 0 the two
+  points of abscissa x are (x, y) and (x, -y)), so y' = y or y' = -y. In the first case 2R = P; in the
+  second, 2(-R) = -(2R) = P. Lean: the doubling lemma for Point.some and the negation lemma for Point.some
+  (names to be checked in the current Mathlib), then a case split on the ordinate.
+dead: []

@@ -1,0 +1,29 @@
+id: bsd-389
+problem: bsd
+title: 'Full 2-torsion kernel: on y^2 = (x-e1)(x-e2)(x-e3) over Q, a point with x - e_i = s_i^2 for nonzero s_i is twice a rational point'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-387
+- bsd-388
+statement: |
+  ∀ (E : WeierstrassCurve ℚ) (e1 e2 e3 x y s1 s2 s3 : ℚ) (h : E.toAffine.Nonsingular x y),
+    E.a₁ = 0 → E.a₃ = 0 → E.a₂ = -(e1 + e2 + e3) → E.a₄ = e1 * e2 + e1 * e3 + e2 * e3 → E.a₆ = -(e1 * e2 * e3) →
+    x - e1 = s1 ^ 2 → x - e2 = s2 ^ 2 → x - e3 = s3 ^ 2 →
+    s1 ≠ 0 → s2 ≠ 0 → s3 ≠ 0 →
+    ∃ R : E.toAffine.Point, WeierstrassCurve.Affine.Point.some x y h = 2 • R
+context: |
+  The full-2-torsion case of the Kummer kernel for bsd-036 (weak Mordell-Weil: E(Q)/2E(Q) is finite). For a curve
+  with all of its 2-torsion rational, the Kummer map is x - e_i and its kernel is 2E(Q); this gap is the kernel
+  statement for points with nonzero x - e_i, the classical halving of Silverman X.1.4. It is the assembly of
+  bsd-387 (the algebra producing the half (u, v)) and bsd-388 (the doubling step). The general curve, where
+  the cubic has one rational root, is not covered; the covering and finiteness steps are bsd-963 and bsd-964.
+sketch: |
+  Let u, v come from bsd-387 applied to e1 e2 e3 x s1 s2 s3. The coefficients E.a₂ and E.a₄ are the values
+  in bsd-387's doubling identity, so rewrite with the hypotheses. Nonsingularity of (u, v) on E: its
+  equation is v^2 = u^3 + a2 u^2 + a4 u + a6, which holds because a6 = -e1 e2 e3 and v^2 = (u-e1)(u-e2)(u-e3)
+  (expand the product). The gradient is nonzero since v is nonzero, so the point is nonsingular. Then apply
+  bsd-388 with R = the point (u, v).
+dead: []
