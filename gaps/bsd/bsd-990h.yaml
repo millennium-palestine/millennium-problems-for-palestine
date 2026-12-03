@@ -1,0 +1,16 @@
+id: bsd-990h
+problem: bsd
+title: "Hasse–Weil character sum bound at p = 337, 240 ≤ a.val < 255: for every such a and every b in F_337 the square of Σ_x χ(x³ + ax + b) is at most 4·337"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 337) := ⟨by norm_num⟩
+  ∀ a b : ZMod 337, 240 ≤ a.val → a.val < 255 → (∑ x : ZMod 337, quadraticChar (ZMod 337) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * ((337 : ℕ) : ℤ)
+context: |
+  The a-slice 240 ≤ a.val < 255 of the prime 337 instance of bsd-142 (the Hasse–Weil character sum bound). It does not decide any Millennium problem; it is one of the 23 a-slices of bsd-142 at p = 337 (bsd-329 to bsd-990n), with slices of width 15. Not checked in Lean.
+sketch: |
+  One finite check over the 337 values of x for each pair (a, b) in the slice. The quadratic character is read from a table proved once per residue by fin_cases and rfl, then decide +kernel. Native decide is not allowed. Same shape as bsd-601.
+dead: []
