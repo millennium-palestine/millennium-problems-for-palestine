@@ -1,0 +1,28 @@
+id: bsd-192a
+problem: bsd
+title: 'Two points with the same x-coordinate: three distinct y-values cannot all satisfy the Weierstrass equation (fibre of the x-map has at most two points)'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] (W : WeierstrassCurve K) (x y1 y2 y3 : K),
+    y1 ^ 2 + W.a₁ * x * y1 + W.a₃ * y1 = x ^ 3 + W.a₂ * x ^ 2 + W.a₄ * x + W.a₆ →
+    y2 ^ 2 + W.a₁ * x * y2 + W.a₃ * y2 = x ^ 3 + W.a₂ * x ^ 2 + W.a₄ * x + W.a₆ →
+    y3 ^ 2 + W.a₁ * x * y3 + W.a₃ * y3 = x ^ 3 + W.a₂ * x ^ 2 + W.a₄ * x + W.a₆ →
+    y1 ≠ y2 → y1 ≠ y3 → y2 ≠ y3 → False
+context: |
+  Fibre step of bsd-192 (m-torsion upper bound, odd m). For a fixed x, the Weierstrass equation
+  y² + (a₁x + a₃) y − (x³ + a₂x² + a₄x + a₆) = 0 is quadratic in y, so over a field it has at most two
+  solutions. Hence the affine points of E over K with a given x-coordinate are at most two, and the
+  nonzero m-torsion points of the odd-m case are counted by twice the number of their x-coordinates.
+  This is pure algebra in the coefficients; it does not use the group law. The statement is true:
+  subtracting the equations for y1 and y2 gives (y1 − y2)(y1 + y2 + a₁x + a₃) = 0, so y1 + y2 = −(a₁x + a₃),
+  and likewise y1 + y3 = −(a₁x + a₃), so y2 = y3.
+sketch: |
+  From W.Equation x y1 and W.Equation x y2 the difference is (y1 − y2)(y1 + y2 + a₁x + a₃) = 0. Since
+  y1 ≠ y2 the second factor vanishes (mul_left_cancel₀ or mul_eq_zero). Do the same for y1 and y3.
+  Subtracting gives y2 = y3 by linear_combination, contradicting y2 ≠ y3. Lean: unfold Equation,
+  two linear_combination steps with the sub_ne_zero facts.
+dead: []
