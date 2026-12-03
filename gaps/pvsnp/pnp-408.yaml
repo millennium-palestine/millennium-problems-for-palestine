@@ -1,0 +1,39 @@
+id: pnp-408
+problem: pvsnp
+title: Every witness can be replaced by one of exactly the program length without changing the postfix fold
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (prog w : List Bool),
+    (prog.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)).1 =
+    (prog.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([],
+        w.take prog.length ++ List.replicate (prog.length - (w.take prog.length).length) false, none)).1
+context: |
+  The normal form of the witness in pnp-141. The statement there asks for a witness of length at most |f x|, and the
+  fold reads at most one witness bit per program bit (pnp-407), while a read past the end sees false (pnp-406). So
+  the witness may be cut to the program length and padded with false bits to exactly that length, and the stack of the
+  fold does not change. This gap is the composition of those two facts, stated for the postfix fold alone. It does
+  not touch the padding of the program, any machine, or any polynomial bound, and it does not decide P vs NP.
+sketch: |
+  Let n be the program length. The two witnesses agree at every index below n: below the length of w the take keeps
+  w's bits, and past it both sides read false. Then apply the read bound of pnp-407, whose hypothesis is exactly this
+  agreement below n. The proof file inlines the state invariant of pnp-407 and the agreement check, so it depends on
+  no other gap.
+dead: []
