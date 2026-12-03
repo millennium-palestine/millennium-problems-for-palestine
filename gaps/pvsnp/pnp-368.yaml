@@ -1,0 +1,36 @@
+id: pnp-368
+problem: pvsnp
+title: "Segment tie: the fold of a pair list splits the witness at its leaf count, and the rest of the list continues from the stack it leaves"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+    F = (fun st b => match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+    ∀ (A B : List (Bool × Bool)) (s wA wB : List Bool),
+      wA.length = A.countP (fun q : Bool × Bool => !q.1 && !q.2) →
+      ∃ s1 : List Bool,
+        (A.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (s, wA ++ wB, none) = (s1, wB, none) ∧
+        ((A ++ B).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (s, wA ++ wB, none) =
+          (B.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (s1, wB, none)
+context: |
+  Step toward pnp-152, used by the block chain. When the witness is split as wA ++ wB with wA of
+  exactly the leaf count of the first segment A, running A and then B on the witness is the same as
+  running A to its stack s1 with the leftover witness wB and then running B from s1. So a relation
+  over block boundaries can use a separate witness segment for each block. The statement is a
+  fact about the fold alone, with no polynomial-time claim. It does not decide P vs NP.
+sketch: |
+  The first conjunct is the witness part of the fold of A from the stack s: a pair list consumes
+  exactly its leaf count of witness bits, so the leftover is (wA ++ wB).drop wA.length = wB. The
+  second conjunct is the associativity of the left fold over the concatenation A ++ B, since the
+  flat bit list of A ++ B is the flat list of A followed by that of B. The consumption step is the
+  induction of pnp-367 on A.
+dead: []

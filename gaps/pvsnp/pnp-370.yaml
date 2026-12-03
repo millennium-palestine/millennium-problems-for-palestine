@@ -1,0 +1,41 @@
+id: pnp-370
+problem: pvsnp
+title: "Singleton split of a balanced segment fold: a witness of the two-segment fold splits at a one-value boundary"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+      F = (fun st b => match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+      ∀ (H : Bool × Bool → ℤ), (∀ r : Bool × Bool, H r = if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1) →
+      ∀ (A B : List (Bool × Bool)) (x : Bool) (Q : List Bool → Prop),
+        (∀ j, j ≤ A.length → 0 ≤ ((A.map H).take j).sum) → (A.map H).sum = 0 →
+        ((∃ W : List Bool, W.length ≤ A.countP (fun q : Bool × Bool => !q.1 && !q.2) + B.countP (fun q : Bool × Bool => !q.1 && !q.2) ∧
+            Q (((A ++ B).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([x], W, none)).1) ↔
+          ∃ g : Bool, ∃ wA wB : List Bool, wA.length = A.countP (fun q : Bool × Bool => !q.1 && !q.2) ∧
+            wB.length ≤ B.countP (fun q : Bool × Bool => !q.1 && !q.2) ∧
+            ((A.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([x], wA, none)).1 = [g] ∧
+            Q ((B.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([g], wB, none)).1)
+context: |
+  Step toward pnp-152, the boundary step of the interval relation of pnp-337. A balanced segment A with
+  nonnegative prefix sums of the NAND weight, started from a one-value stack [x], ends with a
+  one-value stack [g] for every witness, because the stack length changes by the weight sum. So a
+  witness of the two-segment fold splits into a segment for A ending on [g] and a segment for B
+  started from [g]. This is the existential split of pnp-369 with the middle stack forced to a
+  single value, which is the form the second disjunct of the interval recurrence needs. It is a fact
+  about the fold alone and does not decide P vs NP.
+sketch: |
+  Length invariant: by the stack-length formula of the fold of a pair list (the core of pnp-330), the
+  stack after A from [x] has length 1 + (sum of the weights of A) = 1, so it is a singleton [g]. Then
+  apply the existential split of pnp-369 with s = [x]. The forward direction takes the witness wA of
+  the split and rewrites its middle stack to [g]; the backward direction is the split read in reverse
+  after rewriting the middle stack to [g].
+dead: []
