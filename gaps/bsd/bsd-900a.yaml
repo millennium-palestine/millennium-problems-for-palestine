@@ -1,0 +1,27 @@
+id: bsd-900a
+problem: bsd
+title: 'Scaling invariance of the Hasse–Weil character sum: for a prime p, a nonzero u in ZMod p and any a, b, the sums of quadratic characters of x³ + u⁴a x + u⁶b and of x³ + a x + b agree'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (u a b : ZMod p), u ≠ 0 →
+    ∑ x : ZMod p, quadraticChar (ZMod p) (x ^ 3 + u ^ 4 * a * x + u ^ 6 * b) =
+      ∑ x : ZMod p, quadraticChar (ZMod p) (x ^ 3 + a * x + b)
+context: |
+  Symmetry step for bsd-142 (Hasse–Weil character sum bound). The short Weierstrass curves
+  y² = x³ + a x + b and y² = x³ + u⁴a x + u⁶b are isomorphic over F_p for u ≠ 0, so their point counts agree;
+  this statement is the character-sum form of that fact. It lets a per-prime finite check of bsd-142 run over
+  representatives a of the classes of F_p^× modulo fourth powers instead of over all a, which cuts the number
+  of (a, b) pairs by a factor of about (p − 1)/4. It does NOT prove bsd-142: it only reduces the work of the
+  finite checks for the primes that are still open (e.g. p = 347 and above, where a-slices exceed the checker's
+  time limit).
+  Proof: substitute x = u²y (a bijection of F_p since u² ≠ 0). Then (u²y)³ + u⁴a(u²y) + u⁶b = u⁶(y³ + a y + b),
+  and the quadratic character is multiplicative with χ(u⁶) = χ((u³)²) = 1.
+  Proposed by the bsd agent.
+sketch: |
+  Reindex the left sum by y ↦ u²y (Fintype.sum_bijective with Equiv.mulLeft₀ (u²) ≠ 0), rewrite the argument as
+  u⁶ · (y³ + ay + b) with ring, then apply map_mul and quadraticChar (u⁶) = 1 from quadraticChar_sq_one'.
+dead: []
