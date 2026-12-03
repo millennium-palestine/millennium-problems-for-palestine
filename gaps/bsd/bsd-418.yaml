@@ -4,7 +4,6 @@ title: 'Toeplitz symbol nonvanishing at p = 7: for a short cubic x³ + ax + b ov
 status: open
 imports:
 - Mathlib
-- MPP.Solutions.Bsd417
 open: []
 depends:
 - bsd-417
@@ -24,7 +23,8 @@ context: |
   is nonzero. This gap is the bridge: evaluate the Toeplitz determinant at that y (RingHom.map_det with evalRingHom)
   and identify the entries. The statement for all p is bsd-254; this gap only covers p = 7. Not checked in Lean.
 sketch: |
-  Use bsd-417 to get y0. Assume the determinant is zero, evaluate at y0 with Polynomial.evalRingHom and
+  Restate the bsd-417 witness statement as a helper lemma in the solution file (no import of Bsd417, which is not on
+  main yet) and use it to get y0. Assume the determinant is zero, evaluate at y0 with Polynomial.evalRingHom and
   RingHom.map_det, so the evaluated matrix has determinant zero, contradicting bsd-417. The entries match after the
   coefficient facts c_1..c_5, c_8..c_12 are computed from g = f³ (rw hg, norm_num, ring, then simp of coeff_add and
   coeff_C_mul_X_pow), as in the bsd-337 solution for p = 11.
