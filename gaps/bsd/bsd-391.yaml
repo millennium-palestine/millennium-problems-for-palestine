@@ -8,6 +8,7 @@ open: []
 depends: []
 statement: |
   ∀ (E : WeierstrassCurve ℚ) (e1 e2 e3 : ℚ),
+    e1 ≠ e2 → e1 ≠ e3 → e2 ≠ e3 →
     E.a₁ = 0 → E.a₃ = 0 → E.a₂ = -(e1 + e2 + e3) → E.a₄ = e1 * e2 + e1 * e3 + e2 * e3 →
     E.a₆ = -(e1 * e2 * e3) →
     ∃ T : Finset ℚ, ∀ (x y : ℚ) (h : E.toAffine.Nonsingular x y), x ≠ e1 →
@@ -21,6 +22,9 @@ context: |
   prime divisors of the square-free part of p - e1 q divide 2 times the numerators and denominators of the
   e_i - e_j, by the valuation argument at primes not dividing that set (the three factors x - e_i have product
   a square up to the values y^2 and at most one of them is divisible by a given such prime).
+  The hypothesis that the e_i are pairwise distinct (the curve is nonsingular) is needed: for e1 = e2 = 0, e3 = 1
+  the points (x, y) = (1 + t^2, t (1 + t^2)) with t rational lie on y^2 = x^2 (x - 1), and x - e1 = 1 + t^2
+  takes infinitely many square classes (t = 2 gives 5, of valuation 1 at 5).
 sketch: |
   Let S be the finite set of primes dividing 2 and the numerators and denominators of e1 - e2, e1 - e3,
   e2 - e3 (in lowest terms). Put T = the set of rationals c = ± prod of primes in S, with exponents in {0, 1}
@@ -28,8 +32,9 @@ sketch: |
   The argument: for a prime l not in S, the valuation v_l(x - e_i) is even for each i, because
   y^2 = prod (x - e_j) has even total valuation and at most one factor has positive l-adic valuation
   (two factors share a prime only if it divides an e_i - e_j, which is excluded). Then the square-free part
-  of x - e1 is supported on S and its sign is in {+1, -1}. In Lean, the easiest route is by the
-  product/squarefree bookkeeping on the numerator p - e1 q, or by Mathlib's valuation lemmas on
-  multiplicative functions. Settle the statement first on the 26 numerical points of y^2 = x^3 - 25x
-  (e = 0, 5, -5), where T = {±1, ±2, ±5, ±10} suffices.
+  of x - e1 is supported on S and its sign is in {+1, -1}. Lean route: bsd-393 gives the even valuations away
+  from a finite N, and bsd-392 turns those into a finite set of square classes; T is the finite set of rationals
+  whose numerator and denominator divide the product of the primes of N, with the witness from bsd-392.
+  Settle the statement first on the 26 numerical points of y^2 = x^3 - 25x (e = 0, 5, -5), where the 78
+  values x - e1 with x ≠ e1 all lie in ±{1, 2, 5, 10} (checked numerically).
 dead: []
