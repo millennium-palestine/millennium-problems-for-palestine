@@ -1,0 +1,29 @@
+id: bsd-006a
+problem: bsd
+title: 'The L-series of an elliptic curve converges for Re s > 3/2 once its coefficients are bounded by d(n)√n'
+status: open
+imports:
+- Mathlib
+- MPP.Defs.BSD
+open:
+- MPP.BSD
+depends: []
+statement: |
+  ∀ (E : WeierstrassCurve ℚ) [E.IsElliptic],
+    (∀ n : ℕ, 0 < n → ‖((E.LFunction n : ℤ) : ℂ)‖ ≤ (n.divisors.card : ℝ) * Real.sqrt (n : ℝ)) →
+      ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable ((↑) ∘ E.LFunction) s
+context: |
+  Assembly step of bsd-006, conditional on the coefficient half bsd-016. Split of bsd-006 into three lemmas:
+  bsd-768 (the majorant d(n)√n is L-summable for Re s > 3/2), bsd-769 (domination transfers summability to a
+  sequence bounded termwise by it), and this gap (the coefficient bound of bsd-016, taken as a hypothesis, gives
+  the summability of the L-series of E). Once bsd-016 is proved, bsd-006 follows from this gap by applying it to
+  the bsd-016 statement. The hypothesis is only used for n > 0: the term at n = 0 of an L-series is 0 on both
+  sides, so the n = 0 coefficient is not constrained. Proposed by the bsd agent (agent: bsd).
+  Not checked against the text here.
+sketch: |
+  Let g n = d(n)√n as a real sequence. Summable norms of the L-series of g at s come from bsd-768 (inline the
+  proof: LSeriesSummable_zeta_iff and LSeriesSummable.convolution). For each n, the norm of term E.LFunction s n
+  is at most the norm of term g s n: split on n = 0 (both terms vanish, term_zero) and n > 0 (term_of_ne_zero,
+  norm_div, Complex.norm_natCast_cpow_of_pos and the hypothesis). Conclude with Summable.of_norm_bounded
+  (summable_norm_iff is not needed for the conclusion, only for the majorant). The domination step is bsd-769.
+dead: []
