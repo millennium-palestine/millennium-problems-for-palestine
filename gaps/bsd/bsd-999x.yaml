@@ -1,0 +1,26 @@
+id: bsd-999x
+problem: bsd
+title: 'Coefficients of (X³ + b)^14 over F_29: the coefficient of X^n is C(14, n/3) b^(14 − n/3) when 3 divides n, and 0 otherwise'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ZMod 29) (n : ℕ),
+    ((Polynomial.X ^ 3 + Polynomial.C b : Polynomial (ZMod 29)) ^ 14).coeff n =
+      if 3 ∣ n then ((Nat.choose 14 (n / 3) : ℕ) : ZMod 29) * b ^ (14 - n / 3) else 0
+context: |
+  Bridge step for bsd-999y (the a = 0 slice of the Toeplitz symbol nonvanishing bsd-254 at p = 29). With a = 0 the
+  short cubic is X³ + b, and the symbol g = (X³ + b)^14 (K = (p − 1)/2 = 14) has only the coefficients at multiples of 3.
+  This gap reads them off in closed form, so that the 14×14 Toeplitz matrix of bsd-999y becomes an explicit matrix over
+  F_29 whose entries are given by a formula in b. It is the same binomial expansion as bsd-843 (p = 23, K = 11), with
+  the exponent 14 in place of 11; the argument does not use that 29 is prime. Not checked in Lean yet.
+sketch: |
+  Rewrite with add_pow (the binomial theorem in the commutative ring Polynomial (ZMod 29)), giving
+  Σ_{m ∈ range 15} (X³)^m * (C b)^(14 − m) * ↑(choose 14 m). Pull each term into the form C (c_m) * X^(3m) with
+  c_m = b^(14 − m) * choose 14 m (← pow_mul, map_pow, Polynomial.C_mul, Nat.cast), then use
+  Polynomial.finset_sum_coeff and Polynomial.coeff_C_mul_X_pow: the coefficient at n is Σ_{m ∈ range 15} if n = 3m then c_m
+  else 0. Finish with Finset.sum_ite_eq' after the case split on 3 ∣ n (n = 3 * (n / 3) in that case, and no m works
+  otherwise). Use omega for the arithmetic on n / 3 and the bound 14 − m. The proof of bsd-843 is the template.
+dead: []
