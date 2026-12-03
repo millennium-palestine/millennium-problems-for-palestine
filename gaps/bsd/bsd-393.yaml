@@ -1,0 +1,33 @@
+id: bsd-393
+problem: bsd
+title: 'Valuations of abscissae on y^2 = (x-e1)(x-e2)(x-e3): away from a finite set of primes, the p-adic valuation of x - e1 is even at every affine point with x different from e1'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (E : WeierstrassCurve ℚ) (e1 e2 e3 : ℚ),
+    e1 ≠ e2 → e1 ≠ e3 → e2 ≠ e3 →
+    E.a₁ = 0 → E.a₃ = 0 → E.a₂ = -(e1 + e2 + e3) → E.a₄ = e1 * e2 + e1 * e3 + e2 * e3 →
+    E.a₆ = -(e1 * e2 * e3) →
+    ∃ N : ℕ, 0 < N ∧ ∀ (x y : ℚ) (h : E.toAffine.Nonsingular x y), x ≠ e1 →
+      ∀ ℓ : ℕ, ℓ.Prime → ¬ ℓ ∣ N → Even (padicValRat ℓ (x - e1))
+context: |
+  The valuation input for the finiteness of square classes in the 2-descent with full rational 2-torsion (bsd-036,
+  weak Mordell-Weil; Silverman, AEC, Ch. X). Take N to be 2 times the numerators and denominators of e1, e2, e3 and
+  of the differences e_i - e_j (in lowest terms). For a prime l not dividing N the numbers e_i are l-integral and
+  the differences e_i - e_j are l-units. Then for an affine point (x, y) with y nonzero, the identity
+  y^2 = prod (x - e_j) forces the l-adic valuation of x - e1 to be even: if v(x) < 0 all three factors have the
+  valuation v(x), so 2 v(y) = 3 v(x) gives v(x) even; if v(x) >= 0, at most one factor has positive valuation
+  (two would give an l-unit dividing a difference of e's), so its valuation is 2 v(y), which is even. Points with
+  y = 0 have x = e2 or x = e3 and x - e1 is a unit at l. Bsd-392 turns this into finitely many square classes.
+sketch: |
+  Put N = 2 times the product of the absolute values of the numerators and the denominators of e1, e2, e3,
+  e1 - e2, e1 - e3, e2 - e3 (the differences are nonzero by the hypotheses; Rat.num.natAbs, Rat.den). Fix a
+  prime l not dividing N and an affine point.
+  Case y = 0 separately (x - e1 is then e_j - e1 for j = 2 or 3, a unit at l). Case y nonzero: use padicValRat
+  additivity on the factorization y^2 = prod (x - e_j) (padicValRat.mul, padicValRat.pow) and the case split
+  on the sign of v_l(x) (padicValRat.min_le_of_add_eq or the ultrametric property of padicNorm). Mathlib has
+  padicValRat and padicNorm with the ultrametric inequality.
+dead: []

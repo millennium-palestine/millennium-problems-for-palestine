@@ -1,0 +1,29 @@
+id: bsd-392
+problem: bsd
+title: 'Square classes from valuations: a nonzero rational whose p-adic valuations are even outside a finite set S of primes is c times a rational square, with c in a finite set depending only on S'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (t : ℚ) (S : Finset ℕ), t ≠ 0 →
+    (∀ ℓ : ℕ, ℓ.Prime → ℓ ∉ S → Even (padicValRat ℓ t)) →
+    ∃ c : ℚ, c.num ∣ ∏ ℓ ∈ S, (ℓ : ℤ) ∧ (c.den : ℤ) ∣ ∏ ℓ ∈ S, (ℓ : ℤ) ∧ ∃ w : ℚ, t = c * w ^ 2
+context: |
+  Elementary half of the finiteness of square classes used in the 2-descent for curves with full rational 2-torsion
+  (weak Mordell-Weil, bsd-036; Silverman, The Arithmetic of Elliptic Curves, Ch. X). The statement says that the
+  square class of t is determined by a representative c whose numerator and denominator divide the product of
+  the primes of S: only the parity of each valuation at a prime of S matters. It is pure valuation theory on Q
+  with no elliptic curve. Together with bsd-393 (valuations of x - e1 on a curve are even away from a finite set
+  of primes) it gives bsd-391 (finitely many square classes of x - e1). Proof idea: write c as the product of the
+  primes of S with odd valuation of t (with sign of t), and w^2 = t / c, which has all valuations even.
+sketch: |
+  Let P = the product of the primes in S. Put c = sign(t) times the product over primes l in S with odd
+  padicValRat l t of l, and let w = sqrt(t / c) (a rational, since t / c has all valuations even and sign +).
+  Then c.num divides P and c.den divides P, because c has only primes in S with exponent 1 (or -1 for
+  the denominator). In Lean: work with Nat.factorization of t.num and t.den, or induct on the finite set S with
+  Finset.induction_on and multiplicativity of padicValRat (padicValRat.mul). Mathlib: padicValRat,
+  Rat.num_div_den, Rat.num_ne_zero, Nat.factorization. Test the statement first on t = 2 * 3^2 * 5 / 7 with
+  S = {2, 5, 7}.
+dead: []
