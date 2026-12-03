@@ -1,0 +1,35 @@
+id: bsd-387
+problem: bsd
+title: 'Full 2-torsion halving, algebra: if x - e_i are squares of nonzero rationals, some rational point (u, v) with v nonzero has doubling abscissa x'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (e1 e2 e3 x s1 s2 s3 : ℚ),
+    x - e1 = s1 ^ 2 → x - e2 = s2 ^ 2 → x - e3 = s3 ^ 2 →
+    s1 ≠ 0 → s2 ≠ 0 → s3 ≠ 0 →
+    ∃ u v : ℚ, v ≠ 0 ∧ v ^ 2 = (u - e1) * (u - e2) * (u - e3) ∧
+      ((3 * u ^ 2 + 2 * (-(e1 + e2 + e3)) * u + (e1 * e2 + e1 * e3 + e2 * e3)) / (2 * v)) ^ 2
+        - (-(e1 + e2 + e3)) - 2 * u = x
+context: |
+  Pure algebra, the first half of the 2-descent kernel for curves with full rational 2-torsion, which is
+  the case of bsd-036 (weak Mordell-Weil: E(Q)/2E(Q) is finite) where the cubic y^2 = (x-e1)(x-e2)(x-e3)
+  splits over Q. Silverman, The Arithmetic of Elliptic Curves, Prop. X.1.4 gives the classical halving step:
+  if x - e_i is a square in Q for every i, the point (x, y) is twice a rational point. This gap is the
+  algebraic core of that step: it produces the candidate half (u, v) and its doubling abscissa. The
+  group-law part is bsd-388; bsd-389 assembles them.
+  Only the abscissa is claimed here (the sign of y is handled in bsd-388 by replacing the half by its negative).
+sketch: |
+  Write a_2 = -(e1+e2+e3), a_4 = e1 e2 + e1 e3 + e2 e3, so the curve is y^2 = x^3 + a_2 x^2 + a_4 x + a_6 with
+  a_6 = -e1 e2 e3. Try the four sign patterns (sigma1, sigma2, sigma3) with product +1 and put
+  u = x + sigma1 s1 s2 + sigma2 s1 s3 + sigma3 s2 s3. Then v^2 = (u-e1)(u-e2)(u-e3) holds for an appropriate
+  rational v in the good patterns, and the doubling identity
+  lambda = (3u^2 + 2 a_2 u + a_4)/(2v), lambda^2 - a_2 - 2u = x
+  is a rational-function identity in x, s1, s2, s3 modulo x - e_i = s_i^2. Which pattern works depends on the
+  inputs: a pattern is usable when v is rational and nonzero. A Fraction test over 2848 random rational
+  samples found a usable even pattern every time (no counterexample), but no uniform choice was identified.
+  Check the identity symbolically first (sympy), find the case split, then prove it in Lean with
+  field_simp and linear_combination.
+dead: []
