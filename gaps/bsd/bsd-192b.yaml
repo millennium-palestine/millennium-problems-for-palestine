@@ -1,0 +1,32 @@
+id: bsd-192b
+problem: bsd
+title: 'Odd torsion count, glue: if the division polynomial vanishes at the x-coordinates of nonzero odd torsion points, the m-torsion has at most m² points'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-192a
+- bsd-218
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) [W.IsElliptic] (m : ℕ),
+    Odd m → (m : K) ≠ 0 →
+    (∀ (x y : K) (h : W.toAffine.Nonsingular x y),
+      (m : ℤ) • (WeierstrassCurve.Affine.Point.some x y h : W.toAffine.Point) = 0 →
+      (W.preΨ' m).eval x = 0) →
+    (Nat.card {P : W.toAffine.Point // (m : ℤ) • P = 0} : ℤ) ≤ (m : ℤ) ^ 2
+context: |
+  Odd-m case of the m-torsion upper bound in bsd-192 (the upper half of bsd-191), as a glue step. The hypothesis
+  is the root statement of bsd-218 (stated here as a hypothesis, so this gap does not need bsd-218 proved). The
+  proof counts: the zero point, plus at most two points over each x-coordinate (bsd-192a), and the x-coordinates
+  of the nonzero m-torsion points are roots of ψ_m = preΨ' m. For odd m with (m : K) ≠ 0, preΨ' m is nonzero
+  with natDegree (m² − 1)/2 (Mathlib: WeierstrassCurve.natDegree_preΨ', preΨ'_ne_zero), so there are at most
+  (m² − 1)/2 such x-values, and the total is at most 1 + 2 · (m² − 1)/2 = m². The bound is trivially true when
+  the subtype is infinite (Nat.card = 0). The even case of bsd-192 is not covered here.
+sketch: |
+  Let f = W.preΨ' m, a nonzero polynomial of natDegree (m²−1)/2 (natDegree_preΨ' with the odd case). Let R be the
+  finset f.roots.toFinset, so |R| ≤ natDegree f. Let S = {P // m • P = 0}. Use the root hypothesis to send each
+  nonzero P in S to its x-coordinate in R (points are Point.some x y h, and Point.zero is the only other point).
+  Each fibre has at most two points (bsd-192a, or the same argument inline). Then |S| ≤ 1 + 2 |R| ≤ 1 + (m² − 1) = m².
+  Lean: Finset.card_le_mul_card_image for the fibre bound, then Nat.card of a subtype via Set.ncard or Finite.
+dead: []
