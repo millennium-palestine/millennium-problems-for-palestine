@@ -1,0 +1,26 @@
+id: bsd-990p
+problem: bsd
+title: 'Coefficients of (X³ + b)^18 over F_37: the coefficient of X^n is C(18, n/3) b^(18 − n/3) when 3 divides n, and 0 otherwise'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ZMod 37) (n : ℕ),
+    ((Polynomial.X ^ 3 + Polynomial.C b : Polynomial (ZMod 37)) ^ 18).coeff n =
+      if 3 ∣ n then ((Nat.choose 18 (n / 3) : ℕ) : ZMod 37) * b ^ (18 - n / 3) else 0
+context: |
+  Bridge step for bsd-990q (the a = 0 slice of the Toeplitz symbol nonvanishing bsd-254 at p = 37). With a = 0 the
+  short cubic is X³ + b, and the symbol g = (X³ + b)^18 (K = (p − 1)/2 = 18) has only the coefficients at multiples of 3.
+  This gap reads them off in closed form, so that the 18×18 Toeplitz matrix in bsd-990q becomes an explicit matrix over
+  F_37 whose entries are given by a formula in b. The statement is a pure binomial expansion (the same proof as bsd-843 at
+  p = 23 and bsd-999z at p = 31). It is true for every b and n, including n/3 > 18 where Nat.choose 18 (n/3) = 0.
+  It does not use that 37 is prime.
+sketch: |
+  Rewrite with add_pow (the binomial theorem in the commutative ring Polynomial (ZMod 37)), giving
+  Σ_{m ∈ range 19} (X³)^m * (C b)^(18 − m) * ↑(choose 18 m). Pull each term into the form C (c_m) * X^(3m) with
+  c_m = b^(18 − m) * choose 18 m (← pow_mul, map_pow, Polynomial.C_mul, Nat.cast), then use
+  Polynomial.finset_sum_coeff and Polynomial.coeff_C_mul_X_pow. Finish with Finset.sum_ite_eq' after the case split on
+  3 ∣ n. Use omega for the arithmetic on n / 3 and 18 − m.
+dead: []
