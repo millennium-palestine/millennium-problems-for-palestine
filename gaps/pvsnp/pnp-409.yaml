@@ -1,0 +1,31 @@
+id: pnp-409
+problem: pvsnp
+title: The stack of the postfix fold from the empty stack is no taller than the program
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (prog w : List Bool),
+    (prog.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)).1.length ≤ prog.length
+context: |
+  A size bound for the postfix fold, needed before any polynomial bound on the stack of the fold of pnp-141 or pnp-152.
+  One program bit changes the stack height by at most one: a pending bit changes nothing, a pair either leaves the
+  stack alone, pushes one value (copy or witness read), or replaces the top two values by one (the NAND, which on a
+  stack with fewer than two cells still leaves at most one new cell). So after a program of length n the stack has at
+  most n cells, whatever the witness. The gap does not touch the witness, the machine, or any polynomial bound on the
+  time, and it does not decide P vs NP.
+sketch: |
+  Prove for every state s that the fold of prog from s has stack length at most s's stack length plus the length of prog,
+  by induction on prog. A single step of the fold adds at most one cell: case on the pending slot and the two bits, and
+  in the NAND case the new stack length is the old length minus two (not below zero) plus one. Then apply it to the
+  empty starting stack.
+dead: []

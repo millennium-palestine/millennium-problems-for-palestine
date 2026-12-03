@@ -1,0 +1,31 @@
+id: pnp-410
+problem: pvsnp
+title: A postfix fold from the empty stack ends with no pending bit exactly when the program has even length
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (prog w : List Bool),
+    (prog.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)).2.2 = none
+      ↔ prog.length % 2 = 0
+context: |
+  The pending slot of the postfix fold holds the first bit of an unfinished pair. Every program bit toggles it, so a
+  program of even length from the empty slot finishes every pair, and an odd one leaves a bit pending. This is the
+  parity fact that lets the program of pnp-141 be padded to an even length with no-op pairs without a pending bit
+  left over. It is a parity fact about the fold alone: no stack content, no witness content, no machine, and no P vs
+  NP content.
+sketch: |
+  Prove for every starting state s that the final pending slot is none exactly when (s pending is none) agrees with
+  (the length is even), by induction on the program. One step turns a none pending slot into some b and any some
+  pending slot into none, so it flips the pending-none predicate. The parity of the length flips with it. Apply the
+  claim to the empty stack with the pending slot none.
+dead: []
