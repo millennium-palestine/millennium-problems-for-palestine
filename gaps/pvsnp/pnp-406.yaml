@@ -1,0 +1,39 @@
+id: pnp-406
+problem: pvsnp
+title: Padding the witness of the postfix fold with false bits leaves the stack unchanged
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (prog w : List Bool) (k : Nat),
+    (prog.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)).1 =
+    (prog.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w ++ List.replicate k false, none)).1
+context: |
+  The witness half of the fold in pnp-141. In the fold, a pair (a, b) of program bits with a false and b false
+  reads the head of the witness and drops it. A read past the end of the witness sees false, so appending false
+  bits to the witness changes no read. This gap says that the stack of the fold is the same whether the witness
+  is w or w followed by k false bits. It is the length bookkeeping that lets the witness of the statement of
+  pnp-141 be taken of exactly the bound length. It does not touch the program, the padding of the program, or
+  any machine, and it does not decide P vs NP.
+sketch: |
+  Prove the stronger invariant on states: two states with equal stacks, equal pending slots, and witnesses that agree
+  at every index (with getD false) stay in this relation after one step of the fold, because the only witness access
+  is headD and drop 1, and both respect agreement at every index. Then induct on the program. The base case is the
+  two equal starting states, whose witnesses agree at every index since both are false past the end of w.
+dead: []

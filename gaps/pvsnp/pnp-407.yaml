@@ -1,0 +1,38 @@
+id: pnp-407
+problem: pvsnp
+title: The stack of the postfix fold depends only on the first witness bits its program can read
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (prog w1 w2 : List Bool),
+    (∀ i : Nat, i < prog.length → w1.getD i false = w2.getD i false) →
+    (prog.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w1, none)).1 =
+    (prog.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w2, none)).1
+context: |
+  The read bound for the fold of pnp-141. Each witness read takes the second bit of a pair, so a program of length n
+  reads at most n witness bits, at indices below n. Two witnesses that agree on their first n bits therefore give
+  the same stack. This is what lets the verifier of pnp-141 fix a witness of the program's length and ignore the
+  rest. The gap is about the postfix fold only, with no machine, no polynomial bound, and no P vs NP content.
+sketch: |
+  Generalise the claim to states: keep the index of the next unread witness bit, r, and the number of program bits
+  consumed, j, with r at most j / 2 and the relevant indices below n. Induct on the program. A step either stores a
+  pending bit (no read) or reads index r with the second bit of a pair, which is below n by the invariant. The
+  agreement hypothesis then gives equal reads, and the two stacks stay equal.
+dead: []
