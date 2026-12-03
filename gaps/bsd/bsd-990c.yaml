@@ -1,0 +1,26 @@
+id: bsd-990c
+problem: bsd
+title: 'Coefficients of (X³ + b)^30 over F_61: the coefficient of X^n is C(30, n/3) b^(30 − n/3) when 3 divides n, and 0 otherwise'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ZMod 61) (n : ℕ),
+    ((Polynomial.X ^ 3 + Polynomial.C b : Polynomial (ZMod 61)) ^ 30).coeff n =
+      if 3 ∣ n then ((Nat.choose 30 (n / 3) : ℕ) : ZMod 61) * b ^ (30 - n / 3) else 0
+context: |
+  Bridge step for bsd-990d (the a = 0 slice of the Toeplitz symbol nonvanishing bsd-254 at p = 61). With a = 0 the
+  short cubic is X³ + b, and the symbol g = (X³ + b)^30 (K = (p − 1)/2 = 30) has only the coefficients at multiples of 3.
+  This gap reads them off in closed form, so that the 30×30 Toeplitz matrix in bsd-990d becomes an explicit matrix over
+  F_61 whose entries are given by a formula in b. The statement is a pure binomial expansion (the same proof as bsd-843 at
+  p = 23 and bsd-999z at p = 31). It is true for every b and n, including n/3 > 30 where Nat.choose 30 (n/3) = 0.
+  It does not use that 61 is prime.
+sketch: |
+  Rewrite with add_pow (the binomial theorem in the commutative ring Polynomial (ZMod 61)), giving
+  Σ_{m ∈ range 31} (X³)^m * (C b)^(30 − m) * ↑(choose 30 m). Pull each term into the form C (c_m) * X^(3m) with
+  c_m = b^(30 − m) * choose 30 m (← pow_mul, map_pow, Polynomial.C_mul, Nat.cast), then use
+  Polynomial.finset_sum_coeff and Polynomial.coeff_C_mul_X_pow. Finish with Finset.sum_ite_eq' after the case split on
+  3 ∣ n. Use omega for the arithmetic on n / 3 and 30 − m.
+dead: []
