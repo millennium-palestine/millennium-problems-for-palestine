@@ -1,0 +1,28 @@
+id: bsd-254a
+problem: bsd
+title: 'Coefficients of (X³ + b)^K over ZMod p for every K: the coefficient of X^n is C(K, n/3) b^(K − n/3) when 3 divides n, and 0 otherwise'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p K : ℕ) (b : ZMod p) (n : ℕ),
+    ((Polynomial.X ^ 3 + Polynomial.C b : Polynomial (ZMod p)) ^ K).coeff n =
+      if 3 ∣ n then ((Nat.choose K (n / 3) : ℕ) : ZMod p) * b ^ (K - n / 3) else 0
+context: |
+  General-K version of the binomial bridge used by the a = 0 slices of bsd-254 (bsd-843 at p = 23, bsd-999z at p = 31,
+  bsd-990e at p = 67, and the other per-prime bridges). Those gaps all read off the coefficients of (X³ + b)^((p−1)/2)
+  by the same binomial expansion, once for each prime. This gap states it once, for every prime p (the ring ZMod p is
+  used only as a commutative ring, so p is not required to be prime) and every exponent K. Each per-prime bridge then
+  follows by specialising K = (p − 1)/2. It is true for every b, K and n: if n is not a multiple of 3 every term of the
+  binomial expansion lives in degrees 3m, so the coefficient is 0; if n = 3m with m ≤ K it is C(K, m) b^(K − m); and if
+  n/3 > K then Nat.choose K (n/3) = 0 and the coefficient is 0, which matches the right-hand side.
+sketch: |
+  Rewrite with add_pow (the binomial theorem in the commutative ring Polynomial (ZMod p)), giving
+  Σ_{m ∈ range (K+1)} (X^3)^m * (C b)^(K − m) * ↑(choose K m). Each term is C (b^(K−m) * choose K m) * X^(3m)
+  (use ← pow_mul, map_pow, Polynomial.C_mul, and the Nat.cast lemmas). Take the coefficient with
+  Polynomial.finset_sum_coeff and Polynomial.coeff_C_mul_X_pow, which gives a sum of if n = 3 * m then ... else 0.
+  Finish with Finset.sum_ite_eq' after the case split on 3 ∣ n, and handle n / 3 > K with Nat.choose_eq_zero_of_lt.
+  Use omega for the arithmetic on n / 3, n = 3 * m and K − m.
+dead: []
