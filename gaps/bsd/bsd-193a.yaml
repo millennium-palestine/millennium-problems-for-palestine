@@ -1,0 +1,29 @@
+id: bsd-193a
+problem: bsd
+title: 'Torsion counts multiply over coprime moduli: for an additive group A and coprime integers m and n, the (mn)-torsion has as many points as the m-torsion times the n-torsion'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (A : Type) [AddCommGroup A] (m n : ℤ), IsCoprime m n →
+    Nat.card {P : A // (m * n) • P = 0} = Nat.card {P : A // m • P = 0} * Nat.card {P : A // n • P = 0}
+context: |
+  A structural step toward bsd-191 and bsd-193 for composite m. For an elliptic curve over an algebraically
+  closed field the m-torsion subgroup is an abelian group, and the claimed m² count for odd composite m
+  is multiplicative in m, because the m-torsion and n-torsion of coprime m and n are complementary: a point
+  killed by mn splits as (b n)P + (a m)P with a m + b n = 1, the first summand killed by m and the second
+  by n. The statement is purely about an additive group and uses Nat.card, so it needs no finiteness
+  hypothesis: when one side is infinite both sides are 0 in Nat.card convention, and the bijection
+  A[m] × A[n] → A[mn], (x, y) ↦ x + y is an equivalence whether or not the groups are finite. It is the
+  bookkeeping that lets the prime-power cases of bsd-191 and bsd-193 (the ℓ-primary parts of the torsion)
+  be assembled into the general count, together with bsd-193b. The statement is true; Mathlib's zsmul and
+  smul lemmas (mul_smul, add_smul, smul_add) cover the algebra.
+sketch: |
+  Let a m + b n = 1 (IsCoprime gives the Bezout pair). Define the map A[mn] → A[m] × A[n] by P ↦
+  ((b n) • P, (a m) • P), which lands in the right subgroups because m • (b n) • P = b • (m n) • P = 0 and
+  n • (a m) • P = a • (m n) • P = 0. The inverse is (x, y) ↦ x + y, which is killed by mn because m n x = n (m x) = 0
+  and m n y = m (n y) = 0. The two composites are identities by (a m + b n) • P = P. Then Nat.card_prod and
+  Nat.card_congr finish the count. Do not assume finiteness: the equivalence is on the subtypes directly.
+dead: []

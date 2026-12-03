@@ -1,0 +1,32 @@
+id: bsd-193b
+problem: bsd
+title: 'Prime-power reduction: a multiplicative function on the natural numbers that equals the square on every prime power away from a fixed prime q equals the square on every positive integer not divisible by q'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (c : ℕ → ℕ) (q : ℕ), c 1 = 1 →
+    (∀ m n : ℕ, Nat.Coprime m n → c (m * n) = c m * c n) →
+    (∀ p k : ℕ, p.Prime → p ≠ q → 0 < k → c (p ^ k) = (p ^ k) ^ 2) →
+    ∀ m : ℕ, 0 < m → ¬ q ∣ m → c m = m ^ 2
+context: |
+  The arithmetic half of the reduction of bsd-191 and bsd-193 to prime powers. Apply it with q the
+  characteristic p of the curve field and c m the number of m-torsion points over the algebraic closure of
+  F_p: bsd-193a gives multiplicativity on coprime arguments, and the prime-power case of bsd-191 at the
+  primes ℓ different from p is the remaining input. So the composite case of the torsion count, for m
+  prime to p, is reduced to the ℓ-primary cases with ℓ ≠ p. The hypothesis is only required at primes
+  different from q, because the torsion count at the characteristic is not m² in general. The statement
+  is a plain fact about multiplicative functions: a positive integer prime to q is a product of prime powers
+  with primes different from q, and the square is multiplicative too. It is true (induction on the
+  factorization). It is not a substitute for the prime-power case itself, which is still open in general.
+sketch: |
+  Induction on m with Mathlib's Nat.recOnPosPrimePosCoprime, which has the four cases prime power, zero,
+  one, and coprime product. Prove the statement for m with 0 < m and not q dividing m. The zero case is
+  vacuous because 0 < 0 is false. The one case is c 1 = 1 = 1 ^ 2. The prime power case: a prime power p ^ n
+  with n > 0 and q not dividing it has p ≠ q (else q divides p ^ n), so the hypothesis applies. The coprime
+  case: for 0 < a b with Coprime a b and q not dividing a b, neither a nor b is divisible by q, the induction
+  hypotheses give c a = a ^ 2 and c b = b ^ 2, and hmul gives c (a b) = a ^ 2 b ^ 2 = (a b) ^ 2 by ring. Note
+  that c 1 = 1 is needed as a hypothesis, since c 1 = c 1 * c 1 alone allows c 1 = 0.
+dead: []
