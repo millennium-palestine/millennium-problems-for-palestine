@@ -1,0 +1,27 @@
+id: bsd-382
+problem: bsd
+title: 'Short form for p ≥ 5: every Weierstrass curve over a prime field F_p with p ≥ 5 has the same number of points as some curve y² = x³ + ax + b'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-381
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime], 5 ≤ p → ∀ (W : WeierstrassCurve (ZMod p)), ∃ a b : ZMod p,
+    Nat.card W.toAffine.Point = Nat.card (WeierstrassCurve.mk (0 : ZMod p) 0 0 a b).toAffine.Point
+context: |
+  Reduction of bsd-024 to short forms for p ≥ 5. Over a field in which 2 and 3 are invertible, Mathlib gives a
+  change of variables to the short normal form (WeierstrassCurve.exists_variableChange_isShortNF in
+  Mathlib/AlgebraicGeometry/EllipticCurve/NormalForms.lean), and IsShortNF says a₁ = a₂ = a₃ = 0. So the changed curve
+  is y² = x³ + a₄x + a₆. By bsd-381 the change of variables does not change the point count. Together with bsd-141,
+  bsd-142 and bsd-143 (short-form point count, the character sum bound, and the glue to |#E − (p + 1)| ≤ 2√p) this
+  gives bsd-024 for all curves over F_p with p ≥ 5, once bsd-142 is proved. The cases p = 2 and p = 3 are not covered.
+  The statement does not decide anything about Millennium problems.
+sketch: |
+  From p ≥ 5 get Invertible (2 : ZMod p) and Invertible (3 : ZMod p) (both are nonzero in ZMod p since p is prime and
+  p ∤ 2, p ∤ 6; use invertibleOfNonzero). Take C from exists_variableChange_isShortNF applied to W, and let a = (C • W).a₄,
+  b = (C • W).a₆. IsShortNF gives a₁ = a₂ = a₃ = 0, so C • W = WeierstrassCurve.mk 0 0 0 a b by WeierstrassCurve.ext
+  and the three zero coefficients. Then rewrite the point count with bsd-381 (applied to W and C), using the equation
+  C • W = mk 0 0 0 a b, and take this a and b as the witnesses.
+dead: []
