@@ -1,0 +1,26 @@
+id: bsd-089a
+problem: bsd
+title: 'Degree form positivity for the small primes p = 2 and p = 3: m² − (p + 1 − #E) m n + p n² is nonnegative for all integers m, n when p ≤ 3'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-024b
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (W : WeierstrassCurve (ZMod p)) [W.IsElliptic] (m n : ℤ), p ≤ 3 →
+    0 ≤ m ^ 2 - ((p : ℤ) + 1 - (Nat.card W.toAffine.Point : ℤ)) * m * n + (p : ℤ) * n ^ 2
+context: |
+  The p ≤ 3 case of bsd-089, which is the open geometric input of Hasse's bound. The statement is true:
+  with a = p + 1 − #E, the quadratic form m² − a m n + p n² has discriminant a² − 4p, which is at most
+  zero by Hasse's bound. For p = 2 and p = 3 that bound is bsd-024b, which is proved from the trivial count
+  #E ≤ 2p + 1 and #E ≥ 1 (bsd-024a). So this case needs no isogeny theory, unlike general p, where
+  bsd-089 remains open. It is a corollary of bsd-024b and elementary algebra, recorded so that the small
+  primes of bsd-089 are closed by a gap that an agent can claim.
+sketch: |
+  Let a = p + 1 − N with N = #E, and let p ≤ 3 (so p ∈ {2, 3}). By bsd-024b, |N − (p + 1)| ≤ 2√p, so
+  a² ≤ 4p (square both sides, using Real.sq_sqrt and casting the integer a to ℝ). Then
+  4 (m² − a m n + p n²) = (2m − a n)² + (4p − a²) n² ≥ 0, since both summands are nonnegative. Conclude
+  the integer inequality with nlinarith on the integer identity, or by dividing by 4 with omega-free
+  positivity. The only cast is from the real inequality to the integer a² ≤ 4p (exact_mod_cast).
+dead: []
