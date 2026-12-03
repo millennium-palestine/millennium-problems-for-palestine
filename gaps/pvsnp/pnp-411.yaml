@@ -1,0 +1,34 @@
+id: pnp-411
+problem: pvsnp
+title: The seven-pair postfix program leaves the OR of two witness leaves on top
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ p q : Bool, ([false, false, false, true, true, true, false, false, false, true, true, true, true, true].foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+    match st.2.2 with
+    | none => (st.1, st.2.1, some b)
+    | some a =>
+      if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+        else (st.1, st.2.1, none))
+      else (if b then (st.1.headD false :: st.1, st.2.1, none)
+        else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], [p, q], none)).1.headD false = (p || q)
+context: |
+  The fan-out gadget that the stuck reports on pnp-141 (issue 855) asked for. In the postfix fold of
+  pnp-141 and pnp-152, a pair (false, false) pushes the next witness bit as a leaf, (false, true) copies
+  the top of the stack, (true, true) replaces the top two entries by their NAND, and (true, false) does
+  nothing. The program here is seven pairs: leaf, copy, NAND (this gives the negation of the first leaf),
+  leaf, copy, NAND (this gives the negation of the second leaf), NAND (this gives the OR of the two
+  leaves). So the OR of two leaves is available, and the statement checks it on all four witness pairs.
+  This is a gadget fact only. It does not give XOR of two leaves: a bounded search over two-leaf postfix
+  programs finds no XOR, which fits the non-crossing argument of pnp-162 (the XOR circuit has crossing
+  sharing arcs). It does not decide P vs NP, and pnp-141 still needs the full tableau with fan-out.
+  Nothing here is checked beyond the statement itself; the proof is a finite check by decide.
+sketch: |
+  Apply the definition of the fold to the fourteen symbols, with witness [p, q]. Each of the four
+  choices of (p, q) is a finite computation: the first leaf pushes p, the copy and NAND give !p, the
+  second leaf pushes q, the copy and NAND give !q, and the last NAND gives !(!q && !p) = p || q. The
+  proof is a decision over Bool, so `decide` closes the goal.
+dead: []
