@@ -1,0 +1,25 @@
+id: bsd-161a
+problem: bsd
+title: 'Norm form is multiplicative: for integers a, p, the norm of the product of two elements m - n t of Z[t] with t^2 = a t - p is the product of the two norms'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ a p m n m' n' : ℤ,
+    (m * m' - p * n * n') ^ 2 - a * (m * m' - p * n * n') * (m * n' + m' * n - a * n * n') +
+        p * (m * n' + m' * n - a * n * n') ^ 2 =
+      (m ^ 2 - a * m * n + p * n ^ 2) * (m' ^ 2 - a * m' * n' + p * n' ^ 2)
+context: |
+  Step toward bsd-161 (isogeny kernel count: the kernel of m - n*phi has m^2 - a m n + p n^2 points, where phi is the
+  Frobenius, t^2 - a t + p = 0 for its trace a, and deg phi = p). Writing alpha(m, n) = m - n t in Z[t] / (t^2 - a t + p),
+  the norm of alpha is N(m, n) = m^2 - a m n + p n^2, and the kernel count of bsd-161 is a degree, which is multiplicative
+  under composition. This gap is the purely algebraic half of that multiplicativity: the product alpha(m, n) alpha(m', n')
+  reduces, using t^2 = a t - p, to alpha(M, N) with M = m m' - p n n' and N = m n' + m' n - a n n', and N(M, N) = N(m, n) N(m', n').
+  The identity is true (it is a polynomial identity, checked symbolically in sympy) and is closed by ring. It does not
+  touch separability or the kernel count itself, which stay with bsd-161 and its isogeny-theory inputs.
+sketch: |
+  Pure ring identity over Z. Expand both sides in the six variables and compare coefficients: `ring` closes it.
+  Not a reduction of bsd-161 by itself; it is the multiplicativity of the norm form that the kernel-count argument uses.
+dead: []
