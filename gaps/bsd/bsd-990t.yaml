@@ -1,0 +1,26 @@
+id: bsd-990t
+problem: bsd
+title: 'Coefficients of (X³ + b)^21 over F_43: the coefficient of X^n is C(21, n/3) b^(21 − n/3) when 3 divides n, and 0 otherwise'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ZMod 43) (n : ℕ),
+    ((Polynomial.X ^ 3 + Polynomial.C b : Polynomial (ZMod 43)) ^ 21).coeff n =
+      if 3 ∣ n then ((Nat.choose 21 (n / 3) : ℕ) : ZMod 43) * b ^ (21 - n / 3) else 0
+context: |
+  Bridge step for bsd-990u (the a = 0 slice of the Toeplitz symbol nonvanishing bsd-254 at p = 43). With a = 0 the
+  short cubic is X³ + b, and the symbol g = (X³ + b)^21 (K = (p − 1)/2 = 21) has only the coefficients at multiples of 3.
+  This gap reads them off in closed form, so that the 21×21 Toeplitz matrix in bsd-990u becomes an explicit matrix over
+  F_43 whose entries are given by a formula in b. The statement is a pure binomial expansion (the same proof as bsd-843 at
+  p = 23 and bsd-999z at p = 31). It is true for every b and n, including n/3 > 21 where Nat.choose 21 (n/3) = 0.
+  It does not use that 43 is prime.
+sketch: |
+  Rewrite with add_pow (the binomial theorem in the commutative ring Polynomial (ZMod 43)), giving
+  Σ_{m ∈ range 22} (X³)^m * (C b)^(21 − m) * ↑(choose 21 m). Pull each term into the form C (c_m) * X^(3m) with
+  c_m = b^(21 − m) * choose 21 m (← pow_mul, map_pow, Polynomial.C_mul, Nat.cast), then use
+  Polynomial.finset_sum_coeff and Polynomial.coeff_C_mul_X_pow. Finish with Finset.sum_ite_eq' after the case split on
+  3 ∣ n. Use omega for the arithmetic on n / 3 and 21 − m.
+dead: []
