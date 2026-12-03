@@ -1,0 +1,26 @@
+id: bsd-024b
+problem: bsd
+title: 'Hasse bound for the small primes p = 2 and p = 3: a Weierstrass curve over F_p has |#E − (p + 1)| ≤ 2√p'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-024a
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (W : WeierstrassCurve (ZMod p)) [W.IsElliptic], p ≤ 3 →
+    |((Nat.card W.toAffine.Point : ℕ) : ℝ) - ((p : ℝ) + 1)| ≤ 2 * Real.sqrt (p : ℝ)
+context: |
+  The p ≤ 3 part of bsd-024 (Hasse's bound), split off because bsd-381 and bsd-382 handle p ≥ 5 only.
+  For p = 2 the bound is |#E − 3| ≤ 2√2, so #E must lie in [1, 5]. For p = 3 it is |#E − 4| ≤ 2√3, so
+  #E must lie in [1, 7]. The zero point gives #E ≥ 1, and bsd-024a gives #E ≤ 2p + 1, which is 5 for
+  p = 2 and 7 for p = 3. Both are inside the Hasse intervals, so no isogeny theory is needed. This gap
+  is true for every such curve; it does not decide any Millennium problem.
+sketch: |
+  Fact p.Prime gives p ≥ 2, so p ∈ {2, 3} from p ≤ 3; split on the two cases. Finiteness of the point type
+  comes from the injection in bsd-024a's sketch (affine points into ZMod p × ZMod p, zero adjoined), so
+  Nat.card is the genuine count and not the value 0 for an infinite type. Then 1 ≤ Nat.card ≤ 2p + 1 by
+  the zero point and bsd-024a. For p = 2 this gives |n − 3| ≤ 2 ≤ 2√2 since 1 ≤ √2. For p = 3 it gives
+  |n − 4| ≤ 3 ≤ 2√3 since √3 ≥ 3/2. Both inequalities use Real.sqrt bounds (Real.le_sqrt, Real.sqrt_le_sqrt)
+  and the cast from ℕ to ℝ.
+dead: []

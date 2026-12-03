@@ -1,0 +1,28 @@
+id: bsd-024a
+problem: bsd
+title: 'Point count bound: a Weierstrass curve over a prime field F_p has at most 2p + 1 points, zero included'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (W : WeierstrassCurve (ZMod p)) [W.IsElliptic],
+    Nat.card W.toAffine.Point ≤ 2 * p + 1
+context: |
+  Step toward bsd-024 (Hasse's bound) for the small primes p = 2 and p = 3, which bsd-381 and bsd-382
+  do not cover (they treat p ≥ 5 by a short form). The bound is elementary and true for every prime:
+  for a fixed x-coordinate the curve equation is the monic quadratic y² + (a1 x + a3) y − (x³ + a2 x² +
+  a4 x + a6) = 0 in y, which has at most two roots in the field ZMod p. So there are at most 2p affine
+  points, and adding the zero point gives at most 2p + 1. The bound is not Hasse's bound in general (it
+  is weaker than 2√p once p ≥ 5), but it is enough for p ≤ 4, where 2p + 1 ≤ p + 1 + 2√p.
+sketch: |
+  Let Pt be the point type of W.toAffine. Send each point to its affine coordinates, with the zero point
+  going to none. This map is injective on the nonsingular affine points (Mathlib: the Point.some
+  constructor determines x and y). For each x in ZMod p, the y-coordinates of points over x are roots of
+  the monic quadratic above, so there are at most two of them (Polynomial.card_roots' for a monic
+  polynomial of degree 2 over a field, or a direct argument from y1 ≠ y2 giving (y1 − y2) divides the
+  difference of the two equations). Sum over the p values of x to get at most 2p affine points, then
+  Nat.card of the point type is at most 2p + 1. The argument does not depend on the characteristic, so
+  it covers p = 2 and p = 3 directly.
+dead: []
