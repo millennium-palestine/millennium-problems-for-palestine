@@ -1,0 +1,51 @@
+id: pnp-398
+problem: pvsnp
+title: The pnp-141 reduction and the pnp-152 language together give P = NP
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+- MPP.Solutions.Pnp018
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-018
+statement: |
+  (∀ L : Lang, InNP L → ∃ f : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) f) ∧
+    ∀ x : List Bool, L x = true ↔ ∃ w : List Bool, w.length ≤ (f x).length ∧
+      ((f x).foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+        match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)).1.headD false = true) →
+  (∃ S : Lang, InP S ∧ ∀ x : List Bool, S x = true ↔ ∃ w : List Bool, w.length ≤ x.length ∧
+    (x.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)).1.headD false = true) →
+  PEqualsNP
+context: |
+  Structural step on the pnp-141 route. pnp-141 says every NP language reduces by a polynomial-time map f
+  to the postfix circuit language of pnp-133, and pnp-152 (open) says that language is in P. This gap
+  states the implication from the two facts to PEqualsNP, as a closed Lean proposition with both
+  hypotheses written out. It is proved from pnp-018 (NP-hardness of a language in P gives PEqualsNP)
+  with no new machine construction: the reduction of pnp-141 is exactly the reduction pnp-018 asks for,
+  once the target language is the one of pnp-152. The gap does not decide P vs NP and does not assert
+  either hypothesis. Its only use is to record, in checked form, that pnp-141 is no weaker than P = NP
+  once pnp-152 holds, so a proof of pnp-141 cannot avoid either the separate hardness content or P = NP.
+sketch: |
+  Introduce the two hypotheses h141 and h152. From h152 take the language S, its membership in P, and the
+  equivalence hSdef. Apply pnp-018 to S: for each L in NP, use h141 to get f with a polynomial-time
+  Nonempty witness and, for every x, L x = true iff the fold of f x accepts. Since hSdef (f x) states the
+  same fold condition for S (f x), the two Booleans agree, by Bool.eq_iff_iff applied to the two
+  equivalences. So L x = S (f x) for all x, which is the hypothesis of pnp-018.
+dead: []
