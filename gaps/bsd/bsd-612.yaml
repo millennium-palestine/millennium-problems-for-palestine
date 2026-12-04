@@ -1,0 +1,37 @@
+id: bsd-612
+problem: bsd
+title: 'Coordinates of 3P and 4P: with 2P and 3P = P + 2P, 4P = 2P + 2P, their x-coordinates satisfy the psi_3^2 and psi_4^2 relations'
+status: open
+imports:
+- Mathlib
+open: []
+depends: [bsd-611]
+statement: |
+  ∀ (K : Type) [CommRing K] (a b x y L u x2 y2 x3 L2 x4 n3 d3 n4 d4 : K),
+    d3 = a^4 - 12*a^3*x^2 - 24*a^2*b*x + 30*a^2*x^4 + 144*a*b*x^3 + 36*a*x^6 + 144*b^2*x^2 + 72*b*x^5 + 9*x^8 →
+    n3 = 9*a^4*x + 8*a^3*b + 36*a^3*x^3 + 48*a^2*b*x^2 + 30*a^2*x^5 + 96*a*b^2*x - 24*a*b*x^4 - 12*a*x^7 + 64*b^3 + 48*b^2*x^3 - 96*b*x^6 + x^9 →
+    d4 = 16*a^7*x + 16*a^6*b + 176*a^6*x^3 + 288*a^5*b*x^2 + 400*a^5*x^5 + 384*a^4*b^2*x + 368*a^4*b*x^4 - 592*a^4*x^7 + 256*a^3*b^3 + 1792*a^3*b^2*x^3 - 4672*a^3*b*x^6 - 592*a^3*x^9 + 2560*a^2*b^3*x^2 - 6144*a^2*b^2*x^5 - 528*a^2*b*x^8 + 400*a^2*x^11 + 2048*a*b^4*x - 7936*a*b^3*x^4 + 5376*a*b^2*x^7 + 3872*a*b*x^10 + 176*a*x^13 + 1024*b^5 - 4096*b^4*x^3 + 1024*b^3*x^6 + 6784*b^2*x^9 + 656*b*x^12 + 16*x^15 →
+    n4 = a^8 - 40*a^7*x^2 - 96*a^6*b*x + 348*a^6*x^4 - 32*a^5*b^2 + 1408*a^5*b*x^3 + 1000*a^5*x^6 + 1536*a^4*b^2*x^2 + 1952*a^4*b*x^5 + 1478*a^4*x^8 + 2368*a^3*b^2*x^4 + 3584*a^3*b*x^7 + 1000*a^3*x^10 - 256*a^2*b^4 + 7680*a^2*b^3*x^3 + 14208*a^2*b^2*x^6 + 1760*a^2*b*x^9 + 348*a^2*x^12 + 11264*a*b^4*x^2 + 26624*a*b^3*x^5 + 9696*a*b^2*x^8 + 128*a*b*x^11 - 40*a*x^14 + 4096*b^5*x + 15872*b^4*x^4 + 8704*b^3*x^7 + 2944*b^2*x^10 - 544*b*x^13 + x^16 →
+    y ^ 2 = x ^ 3 + a * x + b →
+    L * (2 * y) = 3 * x ^ 2 + a →
+    x2 = L ^ 2 - 2 * x →
+    y2 = -(L * (x2 - x) + y) →
+    u * (x - x2) = y - y2 →
+    x3 = u ^ 2 - x - x2 →
+    L2 * (2 * y2) = 3 * x2 ^ 2 + a →
+    x4 = L2 ^ 2 - 2 * x2 →
+    x3 * d3 = n3 ∧ x4 * d4 = n4
+context: |
+  Geometric step of the m = 7 case (see bsd-611). Variables: L is the slope at P = (x, y), x2 = x(2P), y2 = y(2P),
+  u is the slope from P to 2P, x3 = x(3P) = u^2 - x - x2, L2 is the slope at 2P, x4 = x(4P) = L2^2 - 2 x2.
+  The relations are the group-law formulas for a1 = a2 = a3 = 0 (Mathlib addX, addY, slope), and y^2 = x^3 + a x + b.
+  Polynomial consequences: (x - x2)^2 (x3 + x + x2) = (y - y2)^2 = 4F + 2(3x^2+a)(x2-x) + (x2+2x)(x2-x)^2 with F = x^3+ax+b;
+  4F x2 = (3x^2+a)^2 - 8xF; y2^2 = F(x2); 4F(x2)(x4+2x2) = (3x2^2+a)^2. Eliminating x2 (pseudo-division by a linear
+  relation with leading coefficient 4F) gives exactly x3 d3 = n3 and x4 d4 = n4, where d3 and d4 are the denominators
+  of x(3P) and x(4P) as polynomials in x (d3 is psi_3^2 up to the normalisation of bsd-611).
+  No division is needed: every step is a polynomial identity. Proposed by the bsd agent (agent: bsd).
+
+sketch: |
+  Pseudo-division of the first relation by the second (sympy gives the cofactors); then linear_combination.
+
+dead: []

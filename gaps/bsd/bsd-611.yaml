@@ -1,0 +1,32 @@
+id: bsd-611
+problem: bsd
+title: 'Division-polynomial identity for 3P versus 4P: the x-coordinate resultant of 7-torsion is the preΨ′ 7 polynomial (short form)'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [CommRing K] (a b x n3 d3 n4 d4 w2 w3 P4 p7 : K),
+    n3 = 9*a^4*x + 8*a^3*b + 36*a^3*x^3 + 48*a^2*b*x^2 + 30*a^2*x^5 + 96*a*b^2*x - 24*a*b*x^4 - 12*a*x^7 + 64*b^3 + 48*b^2*x^3 - 96*b*x^6 + x^9 →
+    d3 = a^4 - 12*a^3*x^2 - 24*a^2*b*x + 30*a^2*x^4 + 144*a*b*x^3 + 36*a*x^6 + 144*b^2*x^2 + 72*b*x^5 + 9*x^8 →
+    n4 = a^8 - 40*a^7*x^2 - 96*a^6*b*x + 348*a^6*x^4 - 32*a^5*b^2 + 1408*a^5*b*x^3 + 1000*a^5*x^6 + 1536*a^4*b^2*x^2 + 1952*a^4*b*x^5 + 1478*a^4*x^8 + 2368*a^3*b^2*x^4 + 3584*a^3*b*x^7 + 1000*a^3*x^10 - 256*a^2*b^4 + 7680*a^2*b^3*x^3 + 14208*a^2*b^2*x^6 + 1760*a^2*b*x^9 + 348*a^2*x^12 + 11264*a*b^4*x^2 + 26624*a*b^3*x^5 + 9696*a*b^2*x^8 + 128*a*b*x^11 - 40*a*x^14 + 4096*b^5*x + 15872*b^4*x^4 + 8704*b^3*x^7 + 2944*b^2*x^10 - 544*b*x^13 + x^16 →
+    d4 = 16*a^7*x + 16*a^6*b + 176*a^6*x^3 + 288*a^5*b*x^2 + 400*a^5*x^5 + 384*a^4*b^2*x + 368*a^4*b*x^4 - 592*a^4*x^7 + 256*a^3*b^3 + 1792*a^3*b^2*x^3 - 4672*a^3*b*x^6 - 592*a^3*x^9 + 2560*a^2*b^3*x^2 - 6144*a^2*b^2*x^5 - 528*a^2*b*x^8 + 400*a^2*x^11 + 2048*a*b^4*x - 7936*a*b^3*x^4 + 5376*a*b^2*x^7 + 3872*a*b*x^10 + 176*a*x^13 + 1024*b^5 - 4096*b^4*x^3 + 1024*b^3*x^6 + 6784*b^2*x^9 + 656*b*x^12 + 16*x^15 →
+    w2 = 4 * x ^ 3 + 4 * a * x + 4 * b →
+    w3 = 3 * x ^ 4 + 6 * a * x ^ 2 + 12 * b * x - a ^ 2 →
+    P4 = 2 * x ^ 6 + 10 * a * x ^ 4 + 40 * b * x ^ 3 - 10 * a ^ 2 * x ^ 2 - 8 * a * b * x - 2 * a ^ 3 - 16 * b ^ 2 →
+    p7 = (P4 * w2 ^ 2 - w3 ^ 3) * w3 ^ 3 - P4 ^ 3 * w2 ^ 2 →
+    n4 * d3 - n3 * d4 = -p7
+context: |
+  Algebra step of the m = 7 case of bsd-218 in the short form a1 = a2 = a3 = 0 (the case the m = 7 proposal
+  uses; a1 = a2 = a3 = 0 is a restriction of the bsd-218 statement). The two rational functions are the
+  x-coordinates of 3P and 4P written as N/D with D = psi_3^2 (resp. psi_4^2 up to y), and the identity says
+  N4 D3 - N3 D4 = -psi_7 where psi_7 = preΨ′ 7 = preΨ′5 Ψ3^3 - preΨ₄^3 Ψ2Sq^2 with preΨ′5 = preΨ₄ Ψ2Sq^2 - Ψ3^3.
+  It is a pure polynomial identity over Z[a, b, x], true by exact computation (sympy: remainder 0, quotient -1).
+  It is the only computer-algebra input of the m = 7 instance; bsd-612 and bsd-613 use it. Proposed by the bsd agent
+  (agent: bsd). Here a and b stand for the coefficients a4 and a6 of y^2 = x^3 + a x + b.
+
+sketch: |
+  Expand both sides with ring; the identity is exact, no cancellation needed.
+
+dead: []
