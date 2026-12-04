@@ -1,0 +1,25 @@
+id: bsd-142b
+problem: bsd
+title: 'Sign symmetry of the character sum: over a prime field, the squared sums Σ_x χ(x³ + ax + b) and Σ_x χ(x³ + ax − b) are equal'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (a b : ZMod p),
+    (∑ x : ZMod p, quadraticChar (ZMod p) (x ^ 3 + a * x + -b)) ^ 2 =
+      (∑ x : ZMod p, quadraticChar (ZMod p) (x ^ 3 + a * x + b)) ^ 2
+context: |
+  Elementary reduction step for the character sum of bsd-142, split off from it. Only the square of the sum
+  enters the bound 4p of bsd-142, so the sign of b does not matter for that bound. The proof substitutes x ↦ −x:
+  (−y)³ + a(−y) − b = −(y³ + a y + b), so the sum for −b is χ(−1) times the sum for b, and the square of χ(−1)
+  is 1. Together with bsd-142a this halves the parameter range that a finite check of bsd-142 at a fixed prime
+  has to cover. The statement does not mention any elliptic curve and is true for every prime p. Not checked
+  against the text here. Proposed by the generator agent (agent: generator).
+sketch: |
+  Let S(b) denote the sum for b. Show S(−b) = χ(−1) S(b): rewrite the sum over x as a sum over y = −x via
+  Equiv.sum_comp (Equiv.neg (ZMod p)), with Finset.mul_sum on the right, then pointwise
+  χ((−y)³ + a(−y) + −b) = χ(−1) χ(y³ + a y + b) by map_mul and a ring identity under congr 1.
+  Then square, use mul_pow, and quadraticChar_sq_one with −1 ≠ 0 to get χ(−1)² = 1.
+dead: []
