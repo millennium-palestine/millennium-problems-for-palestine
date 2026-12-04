@@ -1,0 +1,23 @@
+id: bsd-301
+problem: bsd
+title: 'Hasse–Weil character sum for a = 0 at p ≡ 2 (mod 3) vanishes: cubing is a bijection of F_p'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (b : ZMod p), 2 < p → p % 3 = 2 →
+    ∑ x : ZMod p, quadraticChar (ZMod p) (x ^ 3 + b) = 0
+context: |
+  The a = 0 case of the Hasse–Weil character sum (bsd-142) for a short Weierstrass curve y² = x³ + b over F_p
+  with p ≡ 2 (mod 3). Since gcd(3, p − 1) = 1, the map x ↦ x³ is a bijection of F_p, so the sum over x of
+  χ(x³ + b) is the sum over y of χ(y + b), which is 0 because χ takes the values ±1 equally often.
+  This gives the trace zero (supersingular) case of Hasse's bound for these curves, with no Frobenius theory.
+  It is a true lemma, and it is a step toward bsd-142 and toward the a = 0 slices of bsd-254, which are
+  computed one prime at a time. It does not touch the general a ≠ 0 case.
+sketch: |
+  Cubing is injective on F_p when p ≡ 2 (mod 3): with p = 3k + 2 and x^p = x, one gets x = (x³)^k x², so
+  x³ = y³ forces x = y, using x ≠ 0 and (x³)^k x = 1. Then reindex the sum by the bijection and by translation by b,
+  and apply quadraticChar_sum_zero (Mathlib) for ringChar (ZMod p) ≠ 2.
+dead: []
