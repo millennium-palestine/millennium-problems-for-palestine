@@ -1,0 +1,21 @@
+id: bsd-281k
+problem: bsd
+title: 'Hasse-Weil character sum bound at p = 359, a-slice 288 ≤ a.val < 296, for every b: the square of the sum is at most 4 p'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 359) := ⟨by norm_num⟩
+  ∀ a b : ZMod 359, 288 ≤ a.val → a.val < 296 → (∑ x : ZMod 359, quadraticChar (ZMod 359) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (359 : ℤ)
+context: |
+  One a-slice (288 ≤ a.val ∧ a.val < 296) of the prime 359 instance of bsd-142, the Hasse-Weil character sum bound in
+  the form of bsd-142. Together the 45 a-slices of this prime cover every a in ZMod 359. They do not
+  decide bsd-142 for other primes, and they decide no Millennium problem. Not checked in Lean.
+sketch: |
+  One finite check over x for each pair (a, b) in the slice, and only for a in the slice (the premise is
+  false elsewhere, so decide skips those a). The quadratic character is replaced by a bit-mask table
+  proved once per residue by fin_cases and rfl, then decide +kernel. Native decide is not allowed.
+  Same shape as bsd-686a (p = 353).
+dead: []
