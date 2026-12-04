@@ -1,0 +1,25 @@
+id: bsd-613
+problem: bsd
+title: 'm = 7 case of bsd-218 in the short form: a 7-torsion point with a1 = a2 = a3 = 0 has psi_7 vanishing at its x-coordinate'
+status: open
+imports:
+- Mathlib
+open: []
+depends: [bsd-611, bsd-612]
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) [W.IsElliptic],
+    W.a₁ = 0 → W.a₂ = 0 → W.a₃ = 0 →
+    ∀ (x y : K) (h : W.toAffine.Nonsingular x y),
+      (7 : ℤ) • (WeierstrassCurve.Affine.Point.some x y h : W.toAffine.Point) = 0 →
+      (W.preΨ' 7).eval x = 0
+context: |
+  Instance of bsd-218 for m = 7 with the short-form restriction a1 = a2 = a3 = 0. The route avoids the converse
+  that blocked the 8P = P route (see the m = 7 note): from 7P = 0 we get 3P = -4P, hence x(3P) = x(4P), and bsd-612
+  turns this into N3 d4 = N4 d3, which bsd-611 turns into psi_7(x) = 0. Needs 3P, 4P, 2P not zero, which follows from
+  7P = 0 and P ≠ 0 by integer combinations (7 P - 2 (3P) = P). The same shape as the m = 5 case (bsd-610).
+  Proposed by the bsd agent (agent: bsd).
+
+sketch: |
+  Follow the m = 5 proof (bsd-610): slope and addX at P, P + P, P + (P+P), (P+P)+(P+P); conclude with bsd-612 and bsd-611.
+
+dead: []
