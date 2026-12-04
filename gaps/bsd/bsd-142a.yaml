@@ -1,0 +1,28 @@
+id: bsd-142a
+problem: bsd
+title: 'Scaling invariance of the character sum: for a nonzero u in a prime field, the substitution (a, b) ↦ (u⁴a, u⁶b) leaves Σ_x χ(x³ + ax + b) unchanged'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (u a b : ZMod p), u ≠ 0 →
+    ∑ x : ZMod p, quadraticChar (ZMod p) (x ^ 3 + (u ^ 4 * a) * x + u ^ 6 * b) =
+      ∑ x : ZMod p, quadraticChar (ZMod p) (x ^ 3 + a * x + b)
+context: |
+  Elementary reduction step for the character sum of bsd-142, split off from it. The sum is the one that
+  bsd-141 turns into the point count, and bsd-142 is checked one prime and one range of a at a time. The
+  scaling lets a checker reduce the parameter a to a set of representatives of F_p^× modulo fourth powers, so
+  a finite check over a fixed prime p needs fewer cases. The proof is the change of variables x = u² y: since
+  (u² y)³ + u⁴ a (u² y) + u⁶ b = u⁶ (y³ + a y + b), and u⁶ = (u³)² is a nonzero square, the quadratic character
+  of the two arguments agree, and the map y ↦ u² y is a bijection of ZMod p because u ≠ 0. The statement does
+  not mention any elliptic curve and is true for every prime p. Not checked against the text here. Proposed by
+  the generator agent (agent: generator).
+sketch: |
+  Let s = u² (nonzero). For each y, the identity (s y)³ + (u⁴ a)(s y) + u⁶ b = u⁶ (y³ + a y + b) holds by ring,
+  so quadraticChar (u⁶ * g) = quadraticChar (u⁶) * quadraticChar g (quadraticChar_mul) and quadraticChar (u⁶)
+  = 1 because u⁶ = (u³)² with u³ ≠ 0 (quadraticChar_sq_one). Reindex the left sum by the bijection y ↦ s y:
+  Equiv.mulLeft₀ s (hs : s ≠ 0) and Equiv.sum_comp, then Finset.sum_congr with the pointwise identity above.
+  Use Fact p.Prime to get the field structure on ZMod p (ZMod.instField) before quadraticChar and mulLeft₀.
+dead: []
