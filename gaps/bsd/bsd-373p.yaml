@@ -1,0 +1,16 @@
+id: bsd-373p
+problem: bsd
+title: "Hasse–Weil character sum bound at p = 373, a-slice 240 ≤ a.val < 256: for every such a and every b in F_373 the square of Σ_x χ(x³ + ax + b) is at most 4·373"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  letI : Fact (Nat.Prime 373) := ⟨by norm_num⟩
+  ∀ a b : ZMod 373, 240 ≤ a.val → a.val < 256 → (∑ x : ZMod 373, quadraticChar (ZMod 373) (x ^ 3 + a * x + b)) ^ 2 ≤ 4 * (373 : ℤ)
+context: |
+  The a-slice 240 ≤ a.val < 256 of the prime 373 instance of bsd-142 (the Hasse–Weil character sum bound). It does not decide any Millennium problem; it is one of the 24 a-slices of bsd-142 at p = 373, each of at most 16 values of a. Not checked in Lean.
+sketch: |
+  One finite check over the 373 values of x for each pair (a, b) in the slice. The quadratic character is replaced by two bit masks, proved once per residue by fin_cases and rfl, then decide +kernel. Native decide is not allowed.
+dead: []
