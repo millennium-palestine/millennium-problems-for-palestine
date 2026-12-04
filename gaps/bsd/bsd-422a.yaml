@@ -1,0 +1,21 @@
+id: bsd-422a
+problem: bsd
+title: 'Bezout certificate with a nonzero constant gives coprimality: over a field, if u f + v g equals a nonzero constant then f and g are coprime'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] (f g u v : Polynomial K) (c : K), c ≠ 0 → u * f + v * g = Polynomial.C c → IsCoprime f g
+context: |
+  Bridge step for the resultant route to bsd-422 (coprimality of preΨ′ m with its derivative). Over a field, a resultant
+  that is a nonzero constant comes with cofactors u, v with u f + v g = C (Res f g) (Mathlib has the cofactor form
+  exists_mul_add_mul_eq_C_resultant). This gap is the step that turns such a certificate with nonzero constant into
+  IsCoprime, which is what bsd-422 needs once the uniform resultant identity of its sketch is proved. The statement
+  is true over any field: scale the certificate by C c⁻¹ to get Bezout coefficients. It does not prove the resultant
+  identity, which stays open in bsd-422. Proposed by the generator agent (agent: generator) as a split step of bsd-422.
+sketch: |
+  Take the Bezout pair a = C c⁻¹ * u and b = C c⁻¹ * v. Then a * f + b * g = C c⁻¹ * (u * f + v * g) = C c⁻¹ * C c = 1,
+  using Polynomial.C_mul and mul_inv_cancel₀ with c ≠ 0. This is IsCoprime by definition, so the proof is a few lines.
+dead: []
