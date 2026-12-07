@@ -1,0 +1,35 @@
+id: pnp-458
+problem: pvsnp
+title: 'Postfix negation: copy the top cell, then NAND the top two, leaves the negation of the top cell'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (x : Bool) (rest w : List Bool),
+    ([false, true, true, true].foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) (x :: rest, w, none)).1
+      = (!x) :: rest
+context: |
+  The negation step of the postfix circuit language of pnp-141. The fold of pnp-141 reads its program two bits
+  per instruction: the pair (false, true) pushes a copy of the top cell (the fan-out of pnp-132), and the pair
+  (true, true) replaces the top two cells by their NAND and keeps the rest of the stack. Running the four bits
+  false, true, true, true on a stack whose top is x therefore copies x and then NANDs the copy with x, which is
+  the negation of x. The witness is not read, so it is left unchanged. This is the one-gate case of the
+  Cook-Levin step of pnp-141: a NOT gate on a stored value. It is a stepping stone, not the hardness step,
+  and it does not decide P vs NP. Not checked in Lean.
+sketch: |
+  Fix x, rest and w. Case on x (two cases). In each case the fold has four steps and each step is decided by
+  the match and the if on concrete Booleans, so unfolding List.foldl on the literal list and closing with rfl
+  should work. The first step sets the pending bit to false, the second pushes the top again because the
+  pending bit is false and the bit is true, the third sets the pending bit to true, and the fourth replaces
+  the top two cells by !(x && x) and drops them. A possible fallback is simp [List.foldl] followed by
+  cases x <;> rfl.
+dead: []

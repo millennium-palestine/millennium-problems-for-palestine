@@ -1,0 +1,34 @@
+id: pnp-459
+problem: pvsnp
+title: 'Postfix witness leaf: the pair (false, false) moves the first witness bit onto the stack'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (s w : List Bool) (b : Bool),
+    ([false, false].foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) (s, b :: w, none))
+      = (b :: s, w, none)
+context: |
+  The witness-leaf step of the postfix circuit language of pnp-141. In the fold of pnp-141 the pair (false, false)
+  is the instruction that reads a leaf: with no pending bit and an empty-or-not witness, the second bit of the pair
+  pushes the head of the witness onto the stack and drops it from the witness (the rule of the last branch of the
+  match). So from the state (s, b :: w, none) the two bits false, false leave (b :: s, w, none). This is the
+  step that lets the program use a witness bit as an input value of a gate, which the Cook-Levin step of pnp-141
+  needs for every witness bit. It is a stepping stone, not the hardness step, and it does not decide P vs NP.
+  Not checked in Lean.
+sketch: |
+  Fix s, w and b. The first bit false, with no pending bit, only records false as the pending bit and leaves the
+  stack and the witness alone. The second bit false, with pending bit false, takes the else branch of the inner if:
+  the new stack is (st.2.1.headD false) :: st.1, and st.2.1 = b :: w has head b, so the new stack is b :: s, and the
+  new witness is (b :: w).drop 1 = w. Unfold List.foldl on the literal list and close with rfl, or with simp
+  followed by rfl.
+dead: []
