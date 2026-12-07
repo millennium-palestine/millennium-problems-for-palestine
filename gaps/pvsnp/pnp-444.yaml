@@ -1,0 +1,29 @@
+id: pnp-444
+problem: pvsnp
+title: A TM2 push followed by a halt leaves the fixed-width code of the pushed stack as the window rule of pnp-443
+status: open
+imports:
+- Mathlib
+open:
+- Turing
+depends: []
+statement: |
+  ∀ (K : Type) [DecidableEq K] (Λ σ : Type) (k : K) (f : σ → Bool) (v : σ) (S : ∀ k' : K, List Bool) (B n : ℕ),
+    (S k).length < B → n ≤ B →
+    ((TM2.stepAux (TM2.Stmt.push k f (TM2.Stmt.halt : TM2.Stmt (fun _ : K => Bool) Λ σ)) v S).stk k ++
+        true :: List.replicate (B - ((TM2.stepAux (TM2.Stmt.push k f (TM2.Stmt.halt : TM2.Stmt (fun _ : K => Bool) Λ σ)) v S).stk k).length) false)[n]? =
+      (if n = 0 then some (f v) else (S k ++ true :: List.replicate (B - (S k).length) false)[n - 1]?)
+context: |
+  Machine-level push window for the Cook–Levin tableau of pnp-100. pnp-443 is the window rule of the fixed-width code
+  (pnp-425) of a pushed list: cell 0 is the new symbol and cell n is cell n - 1 of the old code. A TM2 push writes the
+  symbol f v on stack k and leaves the other stacks alone (stepAux, Mathlib's StackTuringMachine). This gap takes the
+  push statement with a halt continuation, so that the statement is exactly the stack update, and states the code cell
+  of the new stack as the old window rule. The continuation is halt because a block's later statements change only
+  the labels and the stacks by the same kind of update, which the writer composes one at a time. It is a fact about one
+  machine statement, not about any language, and it does not decide P vs NP.
+sketch: |
+  The stack of k after stepAux (push k f halt) v S is Function.update S k (f v :: S k) at k, which is f v :: S k by
+  Function.update_self; stepAux of halt does not change the stacks, so simp with TM2.stepAux gives the rewrite. Then
+  pnp-443 (its statement and proof repeated inline, with the shift of pnp-442) applies to x = f v and u = S k, with
+  |S k| < B and n ≤ B.
+dead: []
