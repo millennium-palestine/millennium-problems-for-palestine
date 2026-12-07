@@ -1,0 +1,39 @@
+id: pnp-441
+problem: pvsnp
+title: After t steps of a pop-bounded TM2 machine, the label, the variable and the cell n of the fixed-width code of each stack depend only on the top n + t b + 1 cells at the start
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- Computability
+- Turing
+depends:
+- pnp-112
+statement: |
+  ∀ (K : Type) [DecidableEq K] (Λ σ : Type) (M : Λ → TM2.Stmt (fun _ : K => Bool) Λ σ) (b B : ℕ),
+    (∀ l, TM2.Stmt.rec (motive := fun _ => ℕ) (fun _ _ _ ih => ih) (fun _ _ _ ih => ih)
+      (fun _ _ _ ih => ih + 1) (fun _ _ ih => ih) (fun _ _ _ ih₁ ih₂ => max ih₁ ih₂) (fun _ => 0) 0 (M l) ≤ b) →
+    ∀ (t n : ℕ) (c c' : TM2.Cfg (fun _ : K => Bool) Λ σ), c.l = c'.l → c.var = c'.var →
+      (∀ k, (c.stk k).take (n + t * b + 1) = (c'.stk k).take (n + t * b + 1)) →
+      ((fun o : Option (TM2.Cfg (fun _ : K => Bool) Λ σ) => o.bind (TM2.step M))^[t] (some c)).map
+          (fun d => (d.l, d.var, fun k => (d.stk k ++ true :: List.replicate (B - (d.stk k).length) false)[n]?)) =
+        ((fun o : Option (TM2.Cfg (fun _ : K => Bool) Λ σ) => o.bind (TM2.step M))^[t] (some c')).map
+          (fun d => (d.l, d.var, fun k => (d.stk k ++ true :: List.replicate (B - (d.stk k).length) false)[n]?))
+context: |
+  Run-level code locality for the Cook–Levin tableau of pnp-100, the code form of pnp-112. pnp-112 says that after t
+  steps the label, the variable and the first n + 1 raw cells of each stack depend only on the top n + t b + 1 cells at
+  the start, where b bounds the pops of every block. A tableau row stores each stack as its fixed-width code (pnp-425),
+  so the row needs the code cell n, not the raw prefix. This gap is that form: two runs whose starting configurations
+  agree on the top n + t b + 1 cells have the same label, the same variable and the same code cell n of every stack after
+  t steps, and the same halting (both none or both some), because the run is compared through Option.map. The proof
+  takes pnp-112 and then uses that equal prefixes of length n + 1 give equal code cell n (pnp-438, inlined). It is a
+  fact about one machine, not about any language, and it does not decide P vs NP.
+sketch: |
+  Apply pnp-112 with the same M, b, t, n, c, c' and the same hypotheses; it gives that the two mapped results are equal,
+  where the map keeps the label, the variable and take (n + 1) of each stack. Generalize the two iterates to X and Y.
+  If X = none, the equality forces Y = none, and both goals are none. If X = some d and Y = some d', the equality gives
+  equal labels, equal variables and equal prefixes of length n + 1 of every stack. The prefix form of the code cell
+  locality (pnp-438, inlined) turns each equal prefix into an equal code cell n, and funext finishes the function
+  equality of the third component.
+dead: []
