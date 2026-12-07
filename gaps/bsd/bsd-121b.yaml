@@ -4,7 +4,9 @@ title: 'Finite Frobenius orbit of a point: every affine point of an elliptic cur
 status: open
 imports:
 - Mathlib
-open: []
+open:
+- WeierstrassCurve
+- WeierstrassCurve.Affine
 depends:
 - bsd-121a
 statement: |
