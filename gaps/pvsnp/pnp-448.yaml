@@ -1,0 +1,28 @@
+id: pnp-448
+problem: pvsnp
+title: Concatenating two balanced nonnegative pair lists gives a balanced nonnegative pair list
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (A C : List (Bool × Bool)),
+    (A.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 →
+    (∀ j, j ≤ A.length → 0 ≤ ((A.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) →
+    (C.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 →
+    (∀ j, j ≤ C.length → 0 ≤ ((C.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) →
+    ((A ++ C).map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 ∧
+    ∀ j, j ≤ (A ++ C).length →
+      0 ≤ (((A ++ C).map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum
+context: |
+  Step toward pnp-152 and the interval bridge of pnp-355. A slice of a pair list that splits at an inner point into two
+  balanced nonnegative slices is again balanced and nonnegative. This gap is that closure fact for the height walk of pnp-211
+  (the step H of pnp-213 and pnp-290). It is pure list algebra on sums and prefix sums: no machine, no polynomial bound, no P,
+  and it does not decide P vs NP.
+sketch: |
+  Rewrite the map over the append and the sum over the append. For the prefix sums, rewrite take of an append with
+  List.take_append_eq_append_take. If j is at most the length of the first block, the second part is take 0 and the sum is the
+  prefix sum of the first block. Otherwise the first block is taken whole with sum 0, and the rest is a prefix of the second
+  block, nonnegative by hypothesis. Close the integer inequalities with omega after the length rewrites.
+dead: []
