@@ -1,0 +1,28 @@
+id: pnp-437
+problem: pvsnp
+title: Cell i of the fixed-width stack code depends only on the first i + 1 cells of the stack
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b i : ℕ) (S T : List Bool), (∀ j, j ≤ i → S[j]? = T[j]?) →
+    (S ++ true :: List.replicate (b - S.length) false)[i]? =
+      (T ++ true :: List.replicate (b - T.length) false)[i]?
+context: |
+  Cell locality for the fixed-width stack code of the pnp-100 tableau (pnp-425 gives the code u ++ true ::
+  replicate (b - |u|) false). A tableau row reads cell i of each stack code, and a window rule for the next row
+  needs to know which old cells can influence that cell. This gap says that cell i of the code is decided by
+  the first i + 1 cells of the stack: the marker sits at index |u|, and the padding after it is fixed by |u|, so
+  every value at index i is fixed by u[0..i] once the two stacks agree there. It is pure list reasoning, with no
+  machine, no polynomial bound, and no P vs NP content. It is the index form of the take form pnp-438.
+sketch: |
+  Case split on i against |S| and |T|. Write n = |S| and m = |T|. If i < n, the cell is S[i], and if m ≤ i then
+  agreement at index m (which is ≤ i) would give S[m] = none, contradicting m < n; so m > i and the cells agree at
+  i. If i = n, the cell is the marker true on the left; agreement at index n gives T[n] = none, so m ≤ n, and if
+  m < n then agreement at m contradicts S[m] = some; so m = n and the marker is true on the right too. If i > n,
+  agreement at index n gives m ≤ n < i, so both cells are padding, and the padding at index i is false exactly when
+  i ≤ b, independent of the length. Each case closes with List.getElem?_append, List.getElem?_cons, and
+  List.getElem?_replicate after omega.
+dead: []
