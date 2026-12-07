@@ -1,0 +1,39 @@
+id: pnp-417
+problem: pvsnp
+title: The column offset and the row of a table position, as unary strings, are polynomial-time from a row map and a triangular map
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-026
+- pnp-029
+- pnp-245
+statement: |
+  ∀ R T : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) R) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) T) →
+    (∀ u : List Bool, T u = List.replicate (u.length * (u.length + 1) / 2) true) →
+    ∃ D : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) D) ∧
+      ∀ p : List Bool, D p = pair (List.replicate ((R p).length -
+        (p.length - (R p).length * ((R p).length + 1) / 2)) true) (R p)
+context: |
+  Cell decode step toward pnp-152. A table position p lies in the row j = R p (the row map, as pnp-416 gives
+  its unary count), and the triangular position is j(j+1)/2 + (j - i). The column offset j - i is the
+  truncated difference of j and p - j(j+1)/2. This gap gives the pair of the unary column-offset string
+  and the unary row, computed from a polynomial-time row map R and a polynomial-time triangular map T. Both
+  maps are hypotheses here, so this gap does not depend on the sibling PRs pnp-413, pnp-416. It is only the
+  decode arithmetic, and it does not state any table, CYK recurrence, or the index maps of pnp-240 and
+  pnp-241. It does not decide P vs NP.
+sketch: |
+  Let F p = replicate |p| false (pnp-029). Pair F p with T (R p) by pnp-026 (composition with T ∘ R by pnp-006)
+  and subtract with the truncated unary difference pnp-245: S1 p = replicate (|p| - tri) true, where
+  tri = |R p|(|R p|+1)/2 by the hypothesis on T. Pair R p with S1 p by pnp-026 and subtract again: S2 p =
+  replicate (|R p| - (|p| - tri)) true. Pair S2 p with R p by pnp-026, and every step is a composition by pnp-006.
+  The statement follows from the lengths of F p and T (R p) with List.length_replicate.
+dead: []
