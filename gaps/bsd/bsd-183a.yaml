@@ -1,0 +1,25 @@
+id: bsd-183a
+problem: bsd
+title: 'Frobenius identity for the Stepanov symbol: for an odd prime p and a, b in ZMod p, the square of (X^3 + aX + b)^((p-1)/2) times X^3 + aX + b equals X^(3p) + aX^p + b'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (a b : ZMod p), 2 < p →
+    ((Polynomial.X ^ 3 + Polynomial.C a * Polynomial.X + Polynomial.C b) ^ ((p - 1) / 2)) ^ 2 *
+      (Polynomial.X ^ 3 + Polynomial.C a * Polynomial.X + Polynomial.C b) =
+    Polynomial.X ^ (3 * p) + Polynomial.C a * Polynomial.X ^ p + Polynomial.C b
+context: |
+  Step 0 of the Stepanov nonvanishing chain (bsd-183, bsd-254). Write f = X^3 + aX + b over ZMod p and
+  g = f^((p-1)/2). Then g^2 = f^(p-1), so g^2 * f = f^p. In characteristic p the p-th power is a ring
+  endomorphism and the coefficients satisfy a^p = a, b^p = b, so f^p = X^(3p) + a X^p + b. The identity
+  is the input of the root-specialisation route in the bsd-254 sketch (g^2 f = f(X^p), so g^2 f vanishes
+  modulo X^p - y for every root y of f). It does not touch the Toeplitz determinant of bsd-254, which stays open.
+sketch: |
+  Let f be the cubic. Use Polynomial frobenius facts in characteristic p (add_pow_char, mul_pow, pow_mul,
+  Polynomial.C_pow) to get f^p = X^(3p) + C (a^p) X^p + C (b^p), then ZMod.pow_card to replace a^p and b^p
+  by a and b. For the exponent, 2 * ((p-1)/2) = p - 1 because p is odd (2 < p and p prime), so
+  g^2 * f = f^(p-1) * f = f^p by pow_succ and Nat.sub_add_cancel.
+dead: []
