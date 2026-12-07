@@ -1,0 +1,27 @@
+id: pnp-443
+problem: pvsnp
+title: The fixed-width code of a pushed stack is a window rule on the old row, with the new top symbol in cell 0
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (B n : ℕ) (x : Bool) (u : List Bool), u.length < B → n ≤ B →
+    ((x :: u) ++ true :: List.replicate (B - (x :: u).length) false)[n]? =
+      (if n = 0 then some x else (u ++ true :: List.replicate (B - u.length) false)[n - 1]?)
+context: |
+  Window rule of a push for the fixed-width stack code of the pnp-100 tableau. A tableau cell of the next row is
+  computed from a bounded window of the old row, and the window of a push is: cell 0 of the new code is the pushed
+  symbol x, and cell n of the new code is cell n - 1 of the old code, at the same width B. pnp-442 gives the shift at
+  width B; this gap is the same fact written as one rule on cell n, with the top cell as its base case. Together with
+  the pop rule (the shift of pnp-442 read backwards) and the top read of pnp-432, every stack operation of a TM2 step
+  is a rule that reads one, two or three neighbouring cells of the old code, which is the window the writer needs.
+  It is pure list reasoning with no machine, no polynomial bound, and no P vs NP content.
+sketch: |
+  If n = 0, the code of x :: u begins with x, by List.cons_append and List.getElem?_cons_zero. If n = m + 1, then
+  n ≤ B gives m < B, and the code of x :: u is x :: (u ++ true :: replicate (B - 1 - |u|) false) by List.cons_append
+  and the length identity B - (|u| + 1) = B - 1 - |u| (omega). So index m + 1 is index m of the tail list
+  (List.getElem?_cons_succ). The two codes of u, at width B - 1 - |u| and at width B, agree at every index below B (they
+  differ only at index B), which is the shift argument of pnp-442 inlined here; with m < B this gives the claim.
+dead: []
