@@ -1,0 +1,28 @@
+id: pnp-425
+problem: pvsnp
+title: A stack of length at most b, coded with a marker and zero padding to length b + 1, determines the stack
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ℕ) (u v : List Bool), u.length ≤ b → v.length ≤ b →
+    u ++ true :: List.replicate (b - u.length) false = v ++ true :: List.replicate (b - v.length) false → u = v
+context: |
+  Cell encoding for the pnp-100 tableau. A TM2 configuration has stacks of unbounded length, but a tableau row
+  needs a fixed number of cells per stack. This gap is the injectivity half of the fixed-width code: a stack u of
+  length at most b is written as its bits, then the marker true, then zeros up to total length b + 1. The marker is
+  the last true bit of the code, so the code determines the length of u and then u itself. Note that the bits of u
+  may themselves be true, so the marker is not the first true bit; the argument uses the zero padding after it.
+  Pure list reasoning: no machine, no polynomial bound, and it does not decide P vs NP.
+sketch: |
+  Induction on u, generalizing b and v. Both codes have length b + 1 when the lengths are at most b.
+  Case u = []: the code of u starts with true and continues with replicate b false. If v = [] we are done. If
+  v = y :: v', comparing heads gives y = true and replicate b false = v' ++ true :: _, but true is not in
+  replicate b false, a contradiction.
+  Case u = x :: u': then b >= 1. If v = [] the symmetric contradiction applies. If v = y :: v', compare heads to get
+  x = y, and compare tails: u' ++ true :: replicate (b - (|u'| + 1)) false = v' ++ true :: replicate (b - (|v'| + 1))
+  false. Rewrite b - (|u'| + 1) as (b - 1) - |u'| by omega, so the induction hypothesis at b - 1 applies with
+  |u'| <= b - 1 and |v'| <= b - 1. The conclusion u = v follows by congruence.
+dead: []
