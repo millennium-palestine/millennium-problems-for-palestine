@@ -1,0 +1,27 @@
+id: pnp-446
+problem: pvsnp
+title: A block that keeps the prefix L and drops m symbols shifts the fixed-width code by m - |L| cells
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (B n m : ℕ) (L S : List Bool), L.length ≤ n → n ≤ B → m ≤ S.length → n + m ≤ B + L.length →
+    ((L ++ S.drop m) ++ true :: List.replicate (B - (L ++ S.drop m).length) false)[n]? =
+      (S ++ true :: List.replicate (B - S.length) false)[n - L.length + m]?
+context: |
+  Block-level shift of the fixed-width stack code for the pnp-100 tableau. pnp-109 says that a pop-bounded block
+  replaces a stack by L ++ drop m S, with L and m shared by two runs. pnp-439 and pnp-441 keep the code cells equal
+  under agreement of the old prefixes, but the window of a cell is not yet a formula in the old code. This gap gives
+  that formula: for n at least |L| and at most the width B, with n + m within B + |L|, cell n of the code of
+  L ++ drop m S is cell n - |L| + m of the code of S. So a block moves each cell by the shift m - |L|, read from the
+  old row at one position, and the rule is exact, not a prefix bound. It is pure list reasoning on append, drop,
+  replicate and the marker, with no machine, no polynomial bound, and no P vs NP content.
+sketch: |
+  Let N = L ++ drop m S, so |N| = |L| + (|S| - m) since m ≤ |S|. Trichotomy of n against |N|. If n < |N|, the cell is
+  N[n] = S[m + (n - |L|)] (List.getElem?_append_right, List.getElem?_drop), and n - |L| + m < |S| so the old code
+  cell is the same symbol. If n = |N|, both cells are the marker true (the marker of S sits at index |S|, and
+  n - |L| + m = |S|). If n > |N|, both cells are padding false: the padding of N is at index n when n ≤ B, and the
+  padding of S is at index n - |L| + m > |S| when that is at most B, which follows from n + m ≤ B + |L|.
+dead: []
