@@ -1,0 +1,34 @@
+id: pnp-447
+problem: pvsnp
+title: One pop-bounded TM2 block moves every fixed-width stack code by a fixed shift, given by its kept prefix and pop count
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- Computability
+- Turing
+depends:
+- pnp-109
+statement: |
+  ∀ (K : Type) [DecidableEq K] (Λ σ : Type) (q : TM2.Stmt (fun _ : K => Bool) Λ σ) (b B : ℕ),
+    TM2.Stmt.rec (motive := fun _ => ℕ) (fun _ _ _ ih => ih) (fun _ _ _ ih => ih)
+      (fun _ _ _ ih => ih + 1) (fun _ _ ih => ih) (fun _ _ _ ih₁ ih₂ => max ih₁ ih₂) (fun _ => 0) 0 q ≤ b →
+    ∀ (v : σ) (S : K → List Bool) (k : K), ∃ (L : List Bool) (m : ℕ), m ≤ b ∧
+      (TM2.stepAux q v S).stk k = L ++ (S k).drop m ∧
+      ∀ n, L.length ≤ n → n ≤ B → n + m ≤ B + L.length → m ≤ (S k).length →
+        ((TM2.stepAux q v S).stk k ++ true :: List.replicate (B - ((TM2.stepAux q v S).stk k).length) false)[n]? =
+          ((S k) ++ true :: List.replicate (B - (S k).length) false)[n - L.length + m]?
+context: |
+  Block-level code window of the Cook–Levin tableau of pnp-100, the composition of pnp-109 and pnp-446. pnp-109 says
+  that a block with at most b pops leaves stack k as L ++ drop m (old stack k), for a prefix L and a count m ≤ b that
+  do not depend on the rest of the run. pnp-446 turns that into a shift of the fixed-width code: for the cells between
+  |L| and the width B, cell n of the new code is cell n - |L| + m of the old code. This gap states the two together for
+  one block and one stack, so that the writer of the tableau has the exact one-block cell rule it needs, read from one
+  old cell at a shift that is fixed by the block. It is a fact about one machine block, not about any language, and it
+  does not decide P vs NP.
+sketch: |
+  Apply pnp-109 with S' = S (the take hypothesis is rfl) at the stack k: it gives L and m ≤ b with the new stack equal to
+  L ++ drop m (S k). Rewrite the new stack with this equation, and apply the block shift of pnp-446 (its statement and
+  proof repeated inline) with the hypotheses |L| ≤ n, n ≤ B, n + m ≤ B + |L| and m ≤ |S k|.
+dead: []
