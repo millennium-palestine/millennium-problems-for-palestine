@@ -1,0 +1,36 @@
+id: pnp-457
+problem: pvsnp
+title: One pop-bounded TM2 block gives the same next label and variable on configurations agreeing on b + n + 1 cells, and agreeing stacks on the first n cells
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- Computability
+- Turing
+depends:
+- pnp-108
+- pnp-109
+statement: |
+  ∀ (K : Type) [DecidableEq K] (Γ : K → Type) (Λ σ : Type) (q : TM2.Stmt Γ Λ σ) (b n : ℕ),
+    TM2.Stmt.rec (motive := fun _ => ℕ) (fun _ _ _ ih => ih) (fun _ _ _ ih => ih)
+      (fun _ _ _ ih => ih + 1) (fun _ _ ih => ih) (fun _ _ _ ih₁ ih₂ => max ih₁ ih₂) (fun _ => 0) 0 q ≤ b →
+    ∀ (v : σ) (S S' : ∀ k, List (Γ k)), (∀ k, (S k).take (b + n + 1) = (S' k).take (b + n + 1)) →
+      (TM2.stepAux q v S).l = (TM2.stepAux q v S').l ∧
+      (TM2.stepAux q v S).var = (TM2.stepAux q v S').var ∧
+      ∀ k, ((TM2.stepAux q v S).stk k).take n = ((TM2.stepAux q v S').stk k).take n
+context: |
+  Whole-configuration window rule for the Cook–Levin tableau of pnp-100. pnp-108 gives the same next label, next
+  variable and stack tops for a pop-bounded block when the stacks agree on their top b + 1 symbols, and pnp-109
+  gives the common prefix and shift of each stack. Together, and with the stacks agreeing on b + n + 1 cells, one
+  block of the machine gives the same next label and variable, and the new stacks agree on their first n cells.
+  This is the one-block rule that pnp-455 states for the stacks alone, now with the label and variable, so the
+  writer can read a whole configuration from a bounded window. It is a fact about one machine block, not about any
+  language, and it does not decide P vs NP.
+sketch: |
+  Let hS1 say the stacks agree on take (b + 1), which follows from agreement on take (b + n + 1) by take_take and
+  the inequality b + 1 ≤ b + n + 1. Then pnp-108 gives the label and variable equalities. For the stacks, pnp-109
+  gives L and m ≤ b with the new stacks L ++ drop m (old stack) for both runs. Then take n of L ++ drop m X is
+  take n L ++ take (n - |L|) (drop m X), and take j (drop m X) = drop m (take (m + j) X) with m + j ≤ b + n + 1,
+  so the two sides agree because X and Y agree on their first b + n + 1 cells.
+dead: []
