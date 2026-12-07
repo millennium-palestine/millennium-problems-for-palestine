@@ -1,0 +1,33 @@
+id: pnp-412
+problem: pvsnp
+title: No postfix program of at most eight bits computes the XOR of two witness leaves
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ¬ ∃ prog : List Bool, prog.length ≤ 8 ∧ ∀ a b : Bool,
+    (prog.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], [a, b], none)).1.headD false = (a != b)
+context: |
+  Dead-end report for pnp-141. The sketch of pnp-141 writes the verifier run with one shared value per
+  cell, using only the copy instruction (copy the top) and the NAND of the top two. This gap checks the
+  smallest case of that obstruction: with two witness leaves, no program of at most eight bits (four
+  two-bit instructions) computes their XOR for all four witnesses. Exhaustive search over the 511
+  programs of length at most 8 finds none. An earlier scratch search on #855 found the same up to 24
+  bits. It is a fact about the instruction set of pnp-133, not about P vs NP, and it does not decide
+  pnp-141.
+sketch: |
+  Every list of length at most 8 is in the explicit list progs 8, built by adding a head bit in two
+  ways at each step, which is a finite check. Membership is by induction on the length. For each
+  program in that list, the instruction fold on the witness [a, b] is evaluated by decide for the four
+  choices of a and b, and at least one choice differs from XOR. Helper definitions are used to keep
+  the fold readable: pstep is the instruction step, xorFold the output bit on the witness [a, b].
+dead: []
