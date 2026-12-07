@@ -1,0 +1,33 @@
+id: bsd-218a
+problem: bsd
+title: 'Doubling formula for the x-coordinate: if P = (x, y) is affine and 2P = (x2, y2) is affine, then (4x³ + b₂x² + 2b₄x + b₆)·x2 = x⁴ − b₄x² − 2b₆x − b₈'
+status: open
+imports:
+- Mathlib
+open:
+- WeierstrassCurve
+- WeierstrassCurve.Affine
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) (x y x2 y2 : K)
+    (h : W.toAffine.Nonsingular x y) (h2 : W.toAffine.Nonsingular x2 y2),
+    (Point.some x y h : W.toAffine.Point) + Point.some x y h = Point.some x2 y2 h2 →
+    (4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆) * x2 =
+      x ^ 4 - W.b₄ * x ^ 2 - 2 * W.b₆ * x - W.b₈
+context: |
+  First piece of the nsmul-to-division-polynomial bridge named in bsd-218 (the open step of bsd-192).
+  It is the case n = 2 of the standard formula x(nP) · ψ_n² = φ_n(x) for the Weierstrass x-coordinate:
+  here ψ₂² = 4x³ + b₂x² + 2b₄x + b₆ (Mathlib: WeierstrassCurve.Ψ₂Sq, with C_Ψ₂Sq) and
+  φ₂ = x⁴ − b₄x² − 2b₆x − b₈ (Mathlib: WeierstrassCurve.Φ_two). The hypothesis says P + P is a
+  nonzero affine point, so the tangent case of the group law applies and the x-coordinate of 2P is
+  the addX of the tangent slope. The identity is a polynomial identity in x, y after clearing the
+  denominator 2y + a₁x + a₃, using the curve equation once.
+  Checked by hand (sympy): with D = 2y + a₁x + a₃, N = 3x² + 2a₂x + a₄ − a₁y, the expression
+  N² + a₁ND − (a₂ + 2x)D² − φ₂ equals −(a₁² + 4a₂ + 8x) times the curve equation.
+sketch: |
+  Case y = negY x y: then P + P = 0 by Point.add_self_of_Y_eq, contradicting the hypothesis.
+  Otherwise Point.add_self_of_Y_ne gives P + P = some (nonsingular_add ...), so x2 = addX x x ℓ with
+  ℓ = slope x x y y = (3x² + 2a₂x + a₄ − a₁y)/(y − negY x y) (Point.some.inj, Affine.addX,
+  slope_of_Y_ne). Generalise ℓ, keep ℓ·(y − negY x y) = N as a hypothesis, and close the goal with
+  linear_combination over the curve equation (Nonsingular.left, equation_iff).
+dead: []
