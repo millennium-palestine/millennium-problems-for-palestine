@@ -1,0 +1,30 @@
+id: bsd-218b
+problem: bsd
+title: 'Chord formula for the x-coordinate: if P = (x1, y1) and Q = (x2, y2) are affine with x1 ≠ x2 and P + Q = (x3, y3), then (x3 + x1 + x2 + a₂)(x1 − x2)² = (y1 − y2)² + a₁(y1 − y2)(x1 − x2)'
+status: open
+imports:
+- Mathlib
+open:
+- WeierstrassCurve
+- WeierstrassCurve.Affine
+depends: []
+statement: |
+  ∀ (K : Type) [Field K] [DecidableEq K] (W : WeierstrassCurve K) (x1 y1 x2 y2 x3 y3 : K)
+    (h1 : W.toAffine.Nonsingular x1 y1) (h2 : W.toAffine.Nonsingular x2 y2)
+    (h3 : W.toAffine.Nonsingular x3 y3),
+    x1 ≠ x2 →
+    (Point.some x1 y1 h1 : W.toAffine.Point) + Point.some x2 y2 h2 = Point.some x3 y3 h3 →
+    (x3 + x1 + x2 + W.a₂) * (x1 - x2) ^ 2 = (y1 - y2) ^ 2 + W.a₁ * (y1 - y2) * (x1 - x2)
+context: |
+  Second piece of the nsmul-to-division-polynomial bridge of bsd-218 (the chord case of the group law).
+  The chord case of the addition law gives x3 = ℓ² + a₁ℓ − a₂ − x1 − x2 with ℓ = (y1 − y2)/(x1 − x2)
+  (Mathlib: WeierstrassCurve.Affine.addX, Affine.slope_of_X_ne). Clearing (x1 − x2)² gives the
+  polynomial relation stated here; no curve equation is needed. Together with bsd-218a (the tangent
+  case x(2P)) it covers both x-coordinate formulas that an induction on n for x(nP) uses. The induction
+  itself (x((n+1)P) from x(nP) and x(P) and the division polynomials) is NOT in this gap.
+sketch: |
+  Point.add_of_X_ne (x1 ≠ x2) turns the sum into some (nonsingular_add ...), so x3 = addX x1 x2 (slope x1 x2 y1 y2)
+  by Point.some.inj. Rewrite slope with Affine.slope_of_X_ne. Put ℓ = (y1 − y2)/(x1 − x2) and
+  ℓ·(x1 − x2) = y1 − y2 (div_mul_cancel₀). Then the goal is a polynomial identity in ℓ, x1, x2, y1, y2
+  and follows from linear_combination (ℓ(x1 − x2) + (y1 − y2) + a₁(x1 − x2)) times that relation.
+dead: []
