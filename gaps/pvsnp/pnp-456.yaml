@@ -1,0 +1,31 @@
+id: pnp-456
+problem: pvsnp
+title: After t window-local blocks, the first n cells of each stack depend only on the first n + t b cells before them
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) (Γ : K → Type) (T R : ℕ → (∀ k, List (Γ k)) → (∀ k, List (Γ k))),
+    (∀ S, R 0 S = S) → (∀ t S, R (t + 1) S = T t (R t S)) →
+    ∀ (b : ℕ), (∀ i (X Y : ∀ k, List (Γ k)) (n : ℕ), (∀ j, (X j).take (b + n) = (Y j).take (b + n)) →
+      ∀ k, ((T i X) k).take n = ((T i Y) k).take n) →
+    ∀ (t n : ℕ) (S S' : ∀ k, List (Γ k)), (∀ j, (S j).take (n + t * b) = (S' j).take (n + t * b)) →
+      ∀ k, ((R t S) k).take n = ((R t S') k).take n
+context: |
+  Iteration of the window rule for the Cook–Levin tableau of pnp-100. pnp-455 says that one pop-bounded TM2
+  block is window-local on stacks: if two configurations agree on their first b + n cells of a stack, the
+  block's output agrees on the first n cells. Running t such blocks one after another should therefore make
+  the first n cells after t blocks depend only on the first n + t b cells at the start, which is the width the
+  writer must allow for a tableau of t rows. This gap is the abstract bookkeeping of that iteration, for any
+  family of block maps T i that satisfy the one-block window rule; it is instantiated with the blocks of pnp-455
+  (with b the pop bound of each block) in the writer. It does not use any TM2 machine, and it does not decide
+  P vs NP.
+sketch: |
+  Induction on t, generalising n, S and S'. For t = 0 the run is the identity and the agreement on take n is the
+  hypothesis at n + 0 b = n. For t + 1, the run is T t applied to the run of t blocks. The agreement on
+  take (n + (t + 1) b) rewrites to take ((n + b) + t b), so the induction hypothesis at n + b gives agreement on
+  take (n + b) of the runs of t blocks. The window rule of block t at width n then gives agreement on take n.
+dead: []
