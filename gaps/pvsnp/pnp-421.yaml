@@ -1,0 +1,43 @@
+id: pnp-421
+problem: pvsnp
+title: The read position of the split-right cell in the table cell at a given position is polynomial-time, from the cell decoder and the split-right position map
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-021
+- pnp-025
+- pnp-026
+statement: |
+  ∀ R D B : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) R) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) D) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) B) →
+    (∀ p : List Bool, D p = pair (List.replicate ((R p).length -
+      (p.length - (R p).length * ((R p).length + 1) / 2)) true) (R p)) →
+    (∀ u c m : List Bool, B (pair u (pair c m)) =
+      List.replicate (u.length * (u.length + 1) / 2 + (u.length - (c.length + m.length + 1))) false) →
+    ∃ b : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) b) ∧
+      ∀ x P M : List Bool, b (pair (pair x P) M) =
+        List.replicate ((R P).length * ((R P).length + 1) / 2 + ((R P).length -
+          (((R P).length - (P.length - (R P).length * ((R P).length + 1) / 2)) + M.length + 1))) false
+context: |
+  The second read of a split, the companion of pnp-420, in the CYK table of pnp-152. The cell at table position P is
+  decoded by the cell decoder D of pnp-417 into the unary column i and the row R P. The split-right cell (k+1, j),
+  with k = i + m and j the row, sits at position j(j+1)/2 + (j - (k+1)) (pnp-291, pnp-292), which is the map B of
+  pnp-419 applied to the unary row, the unary column and the unary split. This gap composes these steps, with R, D
+  and B as hypotheses, so it does not depend on the sibling PRs pnp-417 and pnp-419. It does not state the table, the
+  CYK recurrence or the index maps of pnp-240 and pnp-241. It does not decide P vs NP.
+sketch: |
+  Let d and e be the decoders of pnp-021 and pnp-025. Let f1 = R ∘ e ∘ d and f2 = d ∘ D ∘ e ∘ d, compositions by
+  pnp-006. For z = pair (pair x P) M, f1 z = R P and f2 z = replicate i true, with i the column of pnp-420. Pair e
+  with f2 by pnp-026 (K1 z = pair (f2 z) (e z) = pair (replicate i true) M), then pair f1 with K1 by pnp-026, giving H with
+  H z = pair (R P) (pair (replicate i true) M). Let b = B ∘ H, a composition by pnp-006. The hypothesis on B gives the
+  claimed value, using length_replicate.
+dead: []

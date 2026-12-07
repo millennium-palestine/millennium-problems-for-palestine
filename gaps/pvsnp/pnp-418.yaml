@@ -1,0 +1,37 @@
+id: pnp-418
+problem: pvsnp
+title: The triangular position of the split cell (i, i+m) is polynomial-time, from the unary column and the unary split
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-025
+- pnp-026
+- pnp-031
+statement: |
+  ∀ T : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) T) →
+    (∀ u : List Bool, T u = List.replicate (u.length * (u.length + 1) / 2) true) →
+    ∃ A : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) A) ∧
+      ∀ c m : List Bool, A (pair c m) =
+        List.replicate ((c.length + m.length) * (c.length + m.length + 1) / 2 + m.length) false
+context: |
+  Read-position step for the CYK table of pnp-152. The cell (i, j) of the triangular table sits at position
+  j(j+1)/2 + (j - i) (pnp-291, pnp-292). A split of the cell (i, j) at k reads the cell (i, k), whose position is
+  k(k+1)/2 + (k - i). With k = i + m, the position is (i+m)(i+m+1)/2 + m, which is the value this gap computes:
+  the unary column i is the first argument c and the unary split m is the second. The map takes the pair encoding
+  of the two unary strings and writes the position as a unary string. It uses a triangular map T as a hypothesis, so it
+  does not depend on the sibling PR pnp-413, and it does not state the table, the CYK recurrence or the index maps
+  of pnp-240 and pnp-241. It does not decide P vs NP.
+sketch: |
+  Let E be the unary addition of pnp-031, so E (pair u v) = replicate (|u| + |v|) false, and let e be the witness part
+  of pnp-025. Pair T ∘ E with e by pnp-026 (composition by pnp-006 of E and T), giving H with H z = pair (T (E z)) (e z).
+  On z = pair c m this is pair (T (replicate (|c|+|m|) false)) m, whose first component has length tri(|c|+|m|) by the
+  hypothesis on T. Then A := E ∘ H by pnp-006, and E gives replicate (tri(|c|+|m|) + |m|) false, the claim.
+dead: []

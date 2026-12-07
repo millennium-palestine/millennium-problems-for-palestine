@@ -1,0 +1,41 @@
+id: pnp-419
+problem: pvsnp
+title: The triangular position of the split-right cell (k+1, j) is polynomial-time, from the unary row and the unary column and split
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-021
+- pnp-025
+- pnp-026
+- pnp-030
+- pnp-031
+- pnp-245
+statement: |
+  ∀ T : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) T) →
+    (∀ u : List Bool, T u = List.replicate (u.length * (u.length + 1) / 2) true) →
+    ∃ B : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) B) ∧
+      ∀ u c m : List Bool, B (pair u (pair c m)) =
+        List.replicate (u.length * (u.length + 1) / 2 + (u.length - (c.length + m.length + 1))) false
+context: |
+  The second read of a split in the CYK table of pnp-152, the companion of pnp-418. A split of the cell (i, j) at k
+  reads the cell (k+1, j) in the row j, whose position is j(j+1)/2 + (j - (k+1)) (pnp-291, pnp-292). Here the unary
+  row j is the first argument u, the unary column i is c, and the unary split m is m, so k + 1 = |c| + |m| + 1. The
+  map takes the pair u (pair c m) and writes the position as a unary string, with truncated subtraction for the
+  offset. It uses a triangular map T as a hypothesis, so it does not depend on the sibling PR pnp-413. It does not
+  state the table, the CYK recurrence or the index maps of pnp-240 and pnp-241. It does not decide P vs NP.
+sketch: |
+  Let d and e be the decoders of pnp-021 and pnp-025, E the unary addition of pnp-031, S the truncated unary
+  difference of pnp-245, and g the constant map of pnp-030 with value replicate 1 false. Let z = pair u (pair c m).
+  Then d z = u and e z = pair c m. By pnp-026 and pnp-006, H0 z = pair (E (e z)) (g z) = pair (replicate (|c|+|m|) false)
+  (replicate 1 false), so E (H0 z) = replicate (|c|+|m|+1) false. Pair d with E ∘ H0 by pnp-026: H1 z = pair u
+  (replicate (|c|+|m|+1) false), and S (H1 z) = replicate (|u| - (|c|+|m|+1)) true. Pair T ∘ d with S ∘ H1 by pnp-026,
+  and apply E by pnp-006: the output has length tri(|u|) + (|u| - (|c|+|m|+1)), using the hypothesis on T.
+dead: []
