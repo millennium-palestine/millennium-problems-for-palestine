@@ -1,0 +1,28 @@
+id: pnp-426
+problem: pvsnp
+title: The concatenated fixed-width codes of a list of stacks, each of length at most b, determine the list of stacks
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ℕ) (us vs : List (List Bool)), (∀ u ∈ us, u.length ≤ b) → (∀ v ∈ vs, v.length ≤ b) →
+    us.flatMap (fun u => u ++ true :: List.replicate (b - u.length) false) =
+      vs.flatMap (fun v => v ++ true :: List.replicate (b - v.length) false) → us = vs
+context: |
+  Cell encoding for the pnp-100 tableau, second step. A TM2 configuration has several stacks. Writing each stack of
+  length at most b with the fixed-width code of pnp-425 gives blocks of length b + 1, so the code of a whole
+  configuration is the concatenation of the blocks. This gap says that the concatenation determines the list of
+  stacks, because every block has the same length and pnp-425 recovers each stack. It lifts the single-stack
+  injectivity to any finite list of stacks. The argument of pnp-425 is restated inside the proof, so depends is
+  empty. It is pure list reasoning and does not decide P vs NP.
+sketch: |
+  Induction on us, generalizing vs. The bounds on the stacks are inherited by the tails.
+  Case us = []: if vs = [] we are done. If vs = v :: vs', the right side is the code of v followed by more bits, which
+  is nonempty since it contains true, while the left side is empty; a contradiction.
+  Case us = u :: us': if vs = [] the symmetric contradiction applies. If vs = v :: vs', the two sides are
+  code u ++ rest = code v ++ rest'. Both codes have length b + 1 by the bound, so List.append_inj gives code u = code v
+  and rest = rest'. The single-stack argument (pnp-425, restated as a helper lemma in the proof) gives u = v. The
+  induction hypothesis on us', vs' gives us' = vs', and so u :: us' = v :: vs'.
+dead: []
