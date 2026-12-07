@@ -1,0 +1,23 @@
+id: bsd-726
+problem: bsd
+title: 'Scaling invariance of the Hasse–Weil character sum: for u ≠ 0 in a prime field, Σ_x χ(x³ + u⁴a·x + u⁶b) = Σ_x χ(x³ + ax + b)'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (a b u : ZMod p), u ≠ 0 →
+    (∑ x : ZMod p, quadraticChar (ZMod p) (x ^ 3 + (u ^ 4 * a) * x + u ^ 6 * b)) =
+      ∑ x : ZMod p, quadraticChar (ZMod p) (x ^ 3 + a * x + b)
+context: |
+  The character sum of bsd-142 is unchanged when (a, b) is replaced by (u⁴a, u⁶b) for u ≠ 0. The substitution
+  x ↦ u²x is a bijection of F_p (u ≠ 0), and (u²x)³ + u⁴a(u²x) + u⁶b = u⁶(x³ + ax + b), so the twist
+  invariance of bsd-725 gives the equality term by term. Consequence: a per-prime instance of bsd-142 needs
+  only one (a, b) per orbit of the scaling action, not all p² pairs. This does not close bsd-142 (which
+  quantifies over all primes); it makes the finite per-prime checks cheaper. It is true for every prime p.
+sketch: |
+  Reindex the left sum by the bijection x ↦ u² * x (Equiv.mulLeft₀ with u ^ 2 ≠ 0; Fintype.sum_equiv or
+  Equiv.sum_comp). Then the summand at u² * x equals quadraticChar (u ^ 6 * (x ^ 3 + a * x + b)), by ring
+  rewriting, and the twist lemma (bsd-725, proved inline as a helper) removes the factor u ^ 6.
+dead: []
