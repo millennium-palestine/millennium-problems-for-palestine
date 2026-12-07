@@ -1,0 +1,23 @@
+id: pnp-423
+problem: pvsnp
+title: Folding a list of (true, false) pairs over a state with no pending bit returns that state
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (k : ℕ) (st : List Bool × List Bool × Option Bool), st.2.2 = none →
+      (List.replicate k [true, false]).flatten.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+        match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) st = st
+context: |
+  Padding step for pnp-141. The sketch of pnp-141 pads a postfix program with (true, false) pairs up to the witness bound. In the instruction set of pnp-133 such a pair is a no-op: the first bit sets the pending bit, and the second bit, read with a true pending bit and false, leaves the stack and the witness unchanged and clears the pending bit. So folding any block of these pairs over a state with no pending bit returns that state. This is a finite-state fact about the fold, proved by induction on the number of pairs. It does not decide P vs NP and does not by itself give pnp-141.
+sketch: |
+  Induction on k, generalising the state. The flattened list of k + 1 pairs is true, false followed by the flattened list of k pairs. The first two fold steps send (s1, s2, none) to (s1, s2, some true) and then back to (s1, s2, none) by the second case of the match, so the induction hypothesis on k finishes. The proof file has the statement as a theorem named main.
+dead: []

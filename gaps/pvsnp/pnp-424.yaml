@@ -1,0 +1,39 @@
+id: pnp-424
+problem: pvsnp
+title: Padding a postfix program with (true, false) pairs does not change its fold from the empty stack
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (xs w : List Bool) (k : ℕ),
+      (xs.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+        match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)).2.2 = none →
+      (xs ++ (List.replicate k [true, false]).flatten).foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+        match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)
+      = xs.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+        match st.2.2 with
+        | none => (st.1, st.2.1, some b)
+        | some a =>
+          if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+            else (st.1, st.2.1, none))
+          else (if b then (st.1.headD false :: st.1, st.2.1, none)
+            else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)
+context: |
+  Padding step for pnp-141, the consequence of pnp-423 that the sketch of pnp-141 uses: appending k no-op (true, false) pairs to a program xs does not change the output of the fold started from ([], w, none), provided the fold of xs leaves no pending bit. Every program made of whole pairs satisfies this hypothesis. It does not decide P vs NP and does not by itself give pnp-141.
+sketch: |
+  Rewrite the fold of the append with List.foldl_append, so the fold of the padding starts from the fold of xs, which has no pending bit by hypothesis. The lemma of pnp-423 is then applied to that state. Its proof is given inline as the helper padId in the proof file, so this gap does not depend on the proposal of pnp-423.
+dead: []
