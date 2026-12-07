@@ -1,0 +1,36 @@
+id: pnp-454
+problem: pvsnp
+title: The prefix of a pop-bounded TM2 block has length at most the number of its pushes
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- Computability
+- Turing
+depends: []
+statement: |
+  ∀ (K : Type) [DecidableEq K] (Γ : K → Type) (Λ σ : Type) (q : TM2.Stmt Γ Λ σ) (b : ℕ),
+    TM2.Stmt.rec (motive := fun _ => ℕ) (fun _ _ _ ih => ih) (fun _ _ _ ih => ih)
+      (fun _ _ _ ih => ih + 1) (fun _ _ ih => ih) (fun _ _ _ ih₁ ih₂ => max ih₁ ih₂) (fun _ => 0) 0 q ≤ b →
+    ∀ (v : σ) (S : ∀ k, List (Γ k)) (k : K), ∃ (L : List (Γ k)) (m : ℕ), m ≤ b ∧
+      (TM2.stepAux q v S).stk k = L ++ (S k).drop m ∧
+      L.length ≤ TM2.Stmt.rec (motive := fun _ => ℕ) (fun _ _ _ ih => ih + 1) (fun _ _ _ ih => ih)
+        (fun _ _ _ ih => ih) (fun _ _ ih => ih) (fun _ _ _ ih₁ ih₂ => max ih₁ ih₂) (fun _ => 0) 0 q
+context: |
+  Length bound for the stack-shape lemma of the Cook–Levin tableau of pnp-100. pnp-109 says that a
+  block with at most b pops per path leaves stack k as L ++ drop m (old stack k), with a prefix L and
+  a count m ≤ b. It does not bound L. The tableau writer needs a bound on the prefix, because the
+  fixed-width code of a stack has to hold the prefix, so its width per block must be fixed in advance.
+  This gap says the prefix is at most the number of push statements on the way: the push count is the
+  pnp-109 recursion with push counted by one, pop and load not counted, and branches taken by max. It is
+  a fact about one machine block, not about any language, and it does not decide P vs NP.
+sketch: |
+  Same induction on q as pnp-109, generalising b and S, with one stack instead of two. Goto and halt:
+  L = [] and m = 0. Load: the continuation with the same budget. Branch: the test is the same, and the
+  bound of the chosen side is at most the max. Pop k f q: the depth gives b ≥ 1, the continuation runs at
+  budget b - 1 on the tail stack, and the prefix L has the bound of the continuation, which is the push
+  count of pop k f q. Push k f q: on stack k the continuation runs on f v :: S k; if its shift m is 0 the
+  prefix is L ++ [f v], one longer than the bound of q, which is the push count of push k f q; if m = m₀ + 1
+  the prefix is L with m₀, and drop (m₀ + 1) (f v :: S k) = drop m₀ (S k).
+dead: []
