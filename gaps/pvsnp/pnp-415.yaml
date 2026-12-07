@@ -35,8 +35,8 @@ sketch: |
   appending false (pnp-125 applied to the witness map), and multiply them with pnp-032 to get a unary string
   of length (k+1)(k+2). Halve it with the unary quotient pnp-243 by the constant replicate 2 false (pnp-126).
   Compare the result with x using the length comparison pnp-028, which gives a bit C (pair u w) = true iff
-  |w| at most |u|. The open step is the output: pnp-060 gives the map z ↦ z ++ [bit], but pnp-242 reads
-  the head of the output, so the bit must come out as the one-element list [bit]. No gap on main gives
-  that gadget yet, so this gap is not proved by the steps above alone. Composition is pnp-006, and
+  |w| at most |u|. The output is the one-element list [bit]: an InP decision re-typed with the identity
+  output encoding is the same machine, since the output field is stated with the output encoding of the
+  value, and encodeBool b = pure b = [b] (a local check, no new machine). Composition is pnp-006, and
   pairing is pnp-026.
 dead: []
