@@ -1,0 +1,21 @@
+id: pnp-427
+problem: pvsnp
+title: The concatenated fixed-width codes of m stacks, each of length at most b, have length m times (b + 1)
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ℕ) (us : List (List Bool)), (∀ u ∈ us, u.length ≤ b) →
+    (us.flatMap (fun u => u ++ true :: List.replicate (b - u.length) false)).length = us.length * (b + 1)
+context: |
+  Cell encoding for the pnp-100 tableau, width step. Each stack coded as in pnp-425 has exactly b + 1 symbols, so the
+  code of a configuration with m stacks (pnp-426) has length m (b + 1), whatever the stacks are. A tableau row of
+  fixed width therefore comes from a fixed number of stacks and a fixed bound b. This is a fact about the lengths of
+  lists only, with no machine, no polynomial bound, and no P vs NP content.
+sketch: |
+  Induction on us. The empty list has code of length 0. For u :: us', the bound on u gives that the code of u has
+  length u.length + (b - u.length) + 1 = b + 1, using u.length <= b. Adding the length of the induction hypothesis
+  for us' gives (m + 1)(b + 1) for m + 1 stacks.
+dead: []
