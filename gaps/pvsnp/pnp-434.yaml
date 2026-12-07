@@ -1,0 +1,22 @@
+id: pnp-434
+problem: pvsnp
+title: The marker of the fixed-width code of a stack of length n sits at index n and is true
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ℕ) (u : List Bool), u.length ≤ b →
+    (u ++ true :: List.replicate (b - u.length) false)[u.length]? = some true
+context: |
+  Cell encoding for the pnp-100 tableau, decoding the length. A tableau row stores a stack as its code (pnp-425),
+  and a window rule that reads a stack must find the marker to know where the stack ends. This gap says that the
+  marker sits exactly at index n = length of the stack, and that the cell there is true. It is the lookup
+  complement of the injectivity in pnp-425, which says the marker determines the stack. It is pure list reasoning
+  on getElem?, with no machine, no polynomial bound, and no P vs NP content.
+sketch: |
+  The index |u| is not less than the length of u, so List.getElem?_append_right gives the cell of
+  true :: replicate (b - |u|) false at index 0, which is true. simp with List.getElem?_append_right and
+  Nat.sub_self does both steps.
+dead: []

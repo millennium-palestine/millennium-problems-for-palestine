@@ -1,0 +1,22 @@
+id: pnp-435
+problem: pvsnp
+title: After a push on stack k of a TM2 step, the fixed-width code of stack k is the push code
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [DecidableEq K] (S : K → List Bool) (k : K) (x : Bool) (b : ℕ), (x :: S k).length ≤ b →
+    (Function.update S k (x :: S k)) k ++ true :: List.replicate (b - (x :: S k).length) false =
+      x :: (S k ++ true :: List.replicate (b - 1 - (S k).length) false)
+context: |
+  Cell encoding for the pnp-100 tableau, bridge from the machine to the code. A Mathlib TM2 step for the statement
+  push k f q replaces the stack k by update S k (f v :: S k) (Turing.TM2.stepAux), so the row after the step must
+  store the code of that new stack. This gap says that the fixed-width code of stack k after a push is the push
+  rule pnp-429 applied to the old stack S k. It is the update form of pnp-429: no machine is run here, the TM2
+  statement is only unfolded to its stack effect, and there is no polynomial bound or P vs NP content.
+sketch: |
+  Function.update_self turns the first stack into x :: S k. The length equation b - (|S k| + 1) = b - 1 - |S k|
+  is List.length_cons with omega. After rewriting it, both sides are x :: (S k ++ ...) by List.cons_append.
+dead: []

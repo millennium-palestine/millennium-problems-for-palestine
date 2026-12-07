@@ -1,0 +1,20 @@
+id: pnp-431
+problem: pvsnp
+title: The fixed-width code of an empty stack is a marker followed by b zeros
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ b : ℕ, ([] : List Bool) ++ true :: List.replicate (b - ([] : List Bool).length) false =
+    true :: List.replicate b false
+context: |
+  Cell encoding for the pnp-100 tableau, base case. A stack of length 0 is coded (pnp-425) by its marker and
+  b zero cells, and the empty stack is the base of every induction on stacks. This gap fixes that base value
+  so that the push rule pnp-429 and the pop rule pnp-430 start from a known row. It is pure list reasoning,
+  with no machine, no polynomial bound, and no P vs NP content.
+sketch: |
+  The length of the empty list is 0, so b - 0 = b by Nat.sub_zero, and the empty prefix disappears by
+  List.nil_append. Both sides are then true :: replicate b false.
+dead: []

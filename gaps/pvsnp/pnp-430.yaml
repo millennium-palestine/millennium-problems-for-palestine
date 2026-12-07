@@ -1,0 +1,23 @@
+id: pnp-430
+problem: pvsnp
+title: Popping a symbol from a stack shifts its fixed-width code by one cell back
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ℕ) (x : Bool) (u : List Bool), (x :: u).length ≤ b →
+    ((x :: u) ++ true :: List.replicate (b - (x :: u).length) false).tail =
+      u ++ true :: List.replicate (b - 1 - u.length) false
+context: |
+  Cell encoding for the pnp-100 tableau, pop rule. A TM2 step that pops a stack removes its top symbol, so the
+  fixed-width code of the stack must lose its first cell and shift the rest left (the inverse of the push rule
+  pnp-429). This gap says that the code of x :: u at bound b, with its first cell dropped, is the code of u at
+  bound b - 1: the total length is still b + 1 because the padding grows by one. It is pure list reasoning on
+  tail and append, with no machine, no polynomial bound, and no P vs NP content.
+sketch: |
+  Both sides are lists of length b. Rewrite the cons_append on the left so the tail is u ++ true :: replicate
+  (b - (|u| + 1)) false, using List.length_cons. Then b - (|u| + 1) = b - 1 - |u| is Nat.sub_sub with
+  add_comm, so the two sides agree. The hypothesis is only needed to keep the code at width b + 1.
+dead: []

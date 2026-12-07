@@ -1,0 +1,21 @@
+id: pnp-432
+problem: pvsnp
+title: The first cell of the fixed-width code of a nonempty stack is its top symbol
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ℕ) (x : Bool) (u : List Bool), (x :: u).length ≤ b →
+    ((x :: u) ++ true :: List.replicate (b - (x :: u).length) false).head? = some x
+context: |
+  Cell encoding for the pnp-100 tableau, top-read rule. A TM2 step that reads the top of a stack looks only at
+  the first cell of its fixed-width code (pnp-425). This gap says that for a nonempty stack x :: u of length at
+  most b, that first cell is x, the top symbol. Together with the empty-stack value pnp-431 and the pop rule
+  pnp-430, it covers every stack operation of a TM2 step on the code. It is pure list reasoning, with no
+  machine, no polynomial bound, and no P vs NP content.
+sketch: |
+  The code begins with the symbol x because the code of x :: u is (x :: u) followed by the marker and padding,
+  and List.cons_append gives head? (x :: _) = some x by simp. The length hypothesis is not used.
+dead: []
