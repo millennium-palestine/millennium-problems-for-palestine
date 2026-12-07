@@ -1,0 +1,23 @@
+id: bsd-183b
+problem: bsd
+title: 'Degree of the Stepanov symbol: for every prime p and a, b in ZMod p, the polynomial (X^3 + aX + b)^((p-1)/2) is monic of natDegree 3 * ((p-1)/2)'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (a b : ZMod p),
+    Polynomial.Monic ((Polynomial.X ^ 3 + Polynomial.C a * Polynomial.X + Polynomial.C b) ^ ((p - 1) / 2) : Polynomial (ZMod p)) ∧
+    Polynomial.natDegree ((Polynomial.X ^ 3 + Polynomial.C a * Polynomial.X + Polynomial.C b) ^ ((p - 1) / 2) : Polynomial (ZMod p)) =
+      3 * ((p - 1) / 2)
+context: |
+  Degree bookkeeping for the Stepanov symbol g = f^((p-1)/2) with f = X^3 + aX + b, used in bsd-183 and bsd-637
+  (the J = 1 slice, where the degree of g is 3c with c = (p-1)/2). The cubic f is monic of degree 3 for every a and b,
+  so every power of f is monic and has degree 3 times the exponent. This is a degree fact about one polynomial, not
+  the Toeplitz nonvanishing of bsd-254; it is a small, checkable input to the Stepanov count.
+sketch: |
+  f is monic of natDegree 3 (Polynomial.monic_X_pow_add or Polynomial.Monic.add_of_left with degree below 3,
+  since C a * X and C b have degree at most 1). Then Polynomial.Monic.pow gives monicity of f^c and
+  Polynomial.natDegree_pow (over a domain, ZMod p is a field) gives natDegree (f^c) = c * natDegree f = 3c.
+dead: []
