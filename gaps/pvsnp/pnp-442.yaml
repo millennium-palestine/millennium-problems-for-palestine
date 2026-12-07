@@ -1,0 +1,26 @@
+id: pnp-442
+problem: pvsnp
+title: A push at fixed width shifts the code by one cell, with the bound kept at B
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (B n : ℕ) (x : Bool) (u : List Bool), u.length < B → n < B →
+    ((x :: u) ++ true :: List.replicate (B - (x :: u).length) false)[n + 1]? =
+      (u ++ true :: List.replicate (B - u.length) false)[n]?
+context: |
+  Push rule for the fixed-width stack code of the pnp-100 tableau, at one fixed width B. pnp-429 and pnp-433 use the
+  bound b - 1 for the code of the tail, which changes the width from row to row. A tableau row has one width B for all
+  its cells, so the window rule of a push needs the same width on both sides. This gap says that, at width B, cell
+  n + 1 of the code of x :: u is cell n of the code of u, for every n < B, provided |u| < B so that the code of x :: u
+  fits. The two codes differ only at index B (the last cell of the code of u at width B), which is outside the range.
+  It is pure list reasoning with no machine, no polynomial bound, and no P vs NP content.
+sketch: |
+  Simplify the length: B - (x :: u).length = B - 1 - u.length, and the code of x :: u is x :: (u ++ true :: replicate
+  (B - 1 - |u|) false) by List.cons_append, so index n + 1 is index n of that list (List.getElem?_cons_succ). Then
+  compare index n against |u| with trichotomy. If n < |u| both sides are u[n]. If n = |u| both are true. If n > |u|,
+  write n = |u| + 1 + k with k < B - 1 - |u| (this is n < B), and both sides are false by List.getElem?_replicate; the
+  bound on k is the only place n < B is used, since the replicate on the right has length B - |u| > k.
+dead: []
