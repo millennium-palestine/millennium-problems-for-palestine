@@ -1,0 +1,54 @@
+id: pnp-395
+problem: pvsnp
+title: "Run-suffix closure: a nonnegative tail after a prefix that leaves a cell on top meets the closure hypothesis of pnp-393"
+status: open
+imports:
+- Mathlib
+- MPP.Solutions.Pnp336
+- MPP.Solutions.Pnp394
+open: []
+depends:
+- pnp-336
+- pnp-394
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+    F = (fun st b => match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+    ∀ (H : Bool × Bool → ℤ), (∀ r : Bool × Bool, H r = if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1) →
+    ∀ (W0 : List Bool) (pre q : List (Bool × Bool)) (g : Bool) (t w : List Bool),
+      (pre.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([], W0, none) = (g :: t, w, none) →
+      (∀ j, j ≤ q.length → 0 ≤ ((q.map H).take j).sum) →
+      0 < (q.map H).sum →
+      ∃ (p s : List (Bool × Bool)) (c : Bool),
+        q = p ++ (false, c) :: s ∧
+        (p.map H).sum = 0 ∧
+        (∀ j, j ≤ p.length → 0 ≤ ((p.map H).take j).sum) ∧
+        (∀ j, j ≤ s.length → 0 ≤ ((s.map H).take j).sum) ∧
+        ∃ h : Bool,
+          (p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([g], w, none) =
+            ([h], w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2), none) ∧
+          ((pre ++ (p ++ [(false, c)])).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([], W0, none) =
+            ((if c then h else (w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2)).headD false) :: h :: t,
+              (w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2)).drop (if c then 0 else 1), none)
+context: |
+  Closure step for the closed predicate of pnp-393, for the converse of pnp-152 part 2. The predicate is
+  S q g w := (q nonnegative) and (some prefix pre with pre ++ q the input leaves the state (g :: t, w, none)).
+  Given such a tail q with positive total, pnp-336 gives one up pair (false, c) splitting it into a balanced
+  nonnegative block p and a nonnegative rest s. The block p is run on the stack g :: t by pnp-394 (its top h is
+  the top of the run from [g] and the tail t is kept), and the up pair adds the value that pnp-393 names:
+  h when c is true, the next witness bit when c is false. So the new prefix pre ++ (p ++ [(false, c)]) leaves a
+  state of the form required by S on the rest s, with the witness position that pnp-393 uses. This is the
+  closure hypothesis of pnp-393 for that predicate. It does not give the start of the run (an empty stack at the
+  top level, and the decomposition of the run at its height-one times), which is still open. No machine, no
+  polynomial bound, no P: it does not decide P vs NP.
+sketch: |
+  Apply pnp-336 (main) to q to get p, s, c with q = p ++ (false, c) :: s and the balance and nonnegativity of p and s.
+  Apply pnp-394 (main) to p, c, g, t, w to get the top h of the run from [g] and the state of p ++ [(false, c)] on
+  g :: t. Then the prefix pre ++ (p ++ [(false, c)]) runs from ([], W0, none) by foldl_append, with the state given by
+  the hypothesis on pre and the pnp-394 state. The equality of the two cases of c is a simp on Bool.
+dead: []
