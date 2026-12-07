@@ -1,0 +1,34 @@
+id: pnp-462
+problem: pvsnp
+title: 'Postfix copy-then-NAND with a witness leaf: copy the top, push a witness leaf, then NAND of the two top cells keeps the stored value below'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (x b : Bool) (rest w' : List Bool),
+    ([false, true, false, false, true, true].foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) (x :: rest, b :: w', none))
+      = ((!(b && x)) :: x :: rest, w', none)
+context: |
+  A gadget of the postfix circuit language of pnp-141 that keeps a stored value. The pair (false, true)
+  copies the top cell, so the stack is x, x, rest. The pair (false, false) pushes the first witness bit b
+  and drops it from the witness, so the stack is b, x, x, rest. The pair (true, true) replaces the top two
+  cells, b and x, by their NAND and keeps the copy of x below. The result is one fresh NAND cell over the
+  unchanged stored value, which is what a gate needs when a value is read again later in the fold. This is
+  a stepping stone for pnp-141 and does not decide P vs NP. It differs from pnp-461, where the stored value
+  is not copied first. Not checked in Lean on main; the proof compiles locally.
+sketch: |
+  Fix x, b, rest and w'. The first pair (false, true) sets the pending bit to false and then copies the top
+  cell, giving x :: x :: rest. The pair (false, false) pushes the witness bit b and drops it from the
+  witness. The pair (true, true) applies the NAND step to the top two cells, b and x, and drops them,
+  leaving !(b && x) :: x :: rest. Introducing the variables and closing with rfl should work, as for
+  pnp-459 and pnp-461.
+dead: []
