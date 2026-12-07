@@ -1,0 +1,29 @@
+id: bsd-210a
+problem: bsd
+title: 'Antisymmetry of the elliptic-net bracket: for normEDS, F(m, n) = -F(n, m) where F(m, n) = N(m+n) N(m-n) - N(m+1) N(m-1) N(n)^2 + N(n+1) N(n-1) N(m)^2 is the bracket of bsd-210'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (A : Type) [CommRing A] (b c d : A) (m n : ℤ),
+    normEDS b c d (m + n) * normEDS b c d (m - n)
+        - normEDS b c d (m + 1) * normEDS b c d (m - 1) * normEDS b c d n ^ 2
+        + normEDS b c d (n + 1) * normEDS b c d (n - 1) * normEDS b c d m ^ 2 =
+      -(normEDS b c d (n + m) * normEDS b c d (n - m)
+        - normEDS b c d (n + 1) * normEDS b c d (n - 1) * normEDS b c d m ^ 2
+        + normEDS b c d (m + 1) * normEDS b c d (m - 1) * normEDS b c d n ^ 2)
+context: |
+  Step toward bsd-210 (the elliptic-net relation for the division polynomials, stated for normEDS). Write
+  F(m, n) for the left-hand side of bsd-210 minus its right-hand side, with W.psi replaced by normEDS b c d
+  (Mathlib's bivariate division polynomials, see Mathlib/NumberTheory/EllipticDivisibilitySequence.lean).
+  The statement says F(m, n) = -F(n, m). The proof is the sign rule N(-k) = -N(k) (Mathlib normEDS_neg), which
+  turns N(n - m) into -N(m - n), together with commutativity of the first product. Because F(m, m) = 0, it
+  also shows that the relation at (m, m) is trivially true. The point of the step is that the bsd-210 relation
+  needs to be proved only for one of each pair (m, n) and (n, m), which halves the cases in any induction.
+  Checked by hand. Not checked in Lean here.
+sketch: |
+  Rewrite n + m to m + n with add_comm, and n - m to -(m - n) with normEDS_neg (after sub_eq_neg_add or
+  neg_sub), then close the goal with ring.
+dead: []

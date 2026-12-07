@@ -1,0 +1,28 @@
+id: bsd-210c
+problem: bsd
+title: 'Sign symmetry of the elliptic-net bracket: for normEDS, F(-m, -n) = F(m, n) where F(m, n) = N(m+n) N(m-n) - N(m+1) N(m-1) N(n)^2 + N(n+1) N(n-1) N(m)^2 is the bracket of bsd-210'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (A : Type) [CommRing A] (b c d : A) (m n : ℤ),
+    normEDS b c d (-m + -n) * normEDS b c d (-m - -n)
+        - normEDS b c d (-m + 1) * normEDS b c d (-m - 1) * normEDS b c d (-n) ^ 2
+        + normEDS b c d (-n + 1) * normEDS b c d (-n - 1) * normEDS b c d (-m) ^ 2 =
+      normEDS b c d (m + n) * normEDS b c d (m - n)
+        - normEDS b c d (m + 1) * normEDS b c d (m - 1) * normEDS b c d n ^ 2
+        + normEDS b c d (n + 1) * normEDS b c d (n - 1) * normEDS b c d m ^ 2
+context: |
+  Step toward bsd-210 (the elliptic-net relation for normEDS). The bracket F(m, n) of bsd-210 is invariant
+  under the sign change (m, n) to (-m, -n). The reason is N(-k) = -N(k) (Mathlib normEDS_neg): the two factors
+  N(-m-n) N(-m+n) give (-N(m+n)) (-N(m-n)), the factors N(-m+1) N(-m-1) give N(m-1) N(m+1) with sign +1, and
+  the squares N(-n)^2 and N(-m)^2 lose their sign. Together with the antisymmetry of bsd-210a this reduces the
+  bsd-210 relation to a quarter of its sign patterns, not all of them, because the mixed-sign pattern (m, -n)
+  is not moved to a same-sign pattern by either symmetry. Checked by hand. Not checked in Lean here.
+sketch: |
+  Rewrite each N(-k) by normEDS_neg, normalise the indices (for example -m - -n to m - n, -m + -n to -(m + n)),
+  then close the goal by ring. The index rewrites can be done by congr or with simp only [neg_add, neg_sub,
+  neg_neg] before the normEDS_neg rewrites.
+dead: []
