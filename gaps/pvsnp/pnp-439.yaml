@@ -1,0 +1,30 @@
+id: pnp-439
+problem: pvsnp
+title: A pop-bounded block with the same prefix and pop count keeps the fixed-width codes of its stack equal at every cell up to i, given top b + i cells
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b i B m : ℕ) (L S T : List Bool), m ≤ b → (∀ j, j ≤ b + i → S[j]? = T[j]?) →
+    ((L ++ S.drop m) ++ true :: List.replicate (B - (L ++ S.drop m).length) false)[i]? =
+      ((L ++ T.drop m) ++ true :: List.replicate (B - (L ++ T.drop m).length) false)[i]?
+context: |
+  Code-level locality of one pop-bounded block for the Cook–Levin tableau of pnp-100. pnp-109 says that a block
+  with at most b pops replaces a stack by a prefix L followed by the old stack with m symbols removed, where L and
+  m are shared by two runs whose top b + 1 symbols agree. pnp-110 gives the raw cell locality of the new stack. This
+  gap is its composition with the fixed-width code of pnp-425 (u ++ true :: replicate (B - |u|) false): cell i of
+  the code of the new stack is the same for two runs, provided the old stacks agree on their first b + i + 1 cells.
+  The marker of the code sits at the length of the new stack, so the length is part of the window; pnp-437 gives
+  that the code cell is decided by the first i + 1 cells of the new stack, and the first i + 1 cells of the new
+  stack are read from the old ones at indices at most m + i ≤ b + i. It is pure list reasoning on append, drop and
+  replicate, with no machine, no polynomial bound, and no P vs NP content. Together with pnp-437 it is the one-block
+  window rule the writer of pnp-100 needs for a stack.
+sketch: |
+  Let N = L ++ S.drop m and N' = L ++ T.drop m. Claim: N[j]? = N'[j]? for every j ≤ i. If j < |L| both are L[j].
+  Otherwise N[j]? = S[m + (j - |L|)]? by List.getElem?_append_right and List.getElem?_drop, and the index
+  m + (j - |L|) ≤ b + i because m ≤ b and j ≤ i, so the hypothesis applies; the same for T. Then the cell-locality
+  argument of pnp-437 (case split on i against |N| and |N'|, using agreement at the length index) gives equal
+  cells of the two codes. The proof of pnp-437 is repeated inline so that this gap has no dependency.
+dead: []
