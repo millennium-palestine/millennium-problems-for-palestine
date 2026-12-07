@@ -1,0 +1,32 @@
+id: pnp-455
+problem: pvsnp
+title: After a pop-bounded TM2 block, the first n cells of each stack depend only on the first b + n cells before it
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- Computability
+- Turing
+depends:
+- pnp-109
+statement: |
+  ∀ (K : Type) [DecidableEq K] (Γ : K → Type) (Λ σ : Type) (q : TM2.Stmt Γ Λ σ) (b n : ℕ),
+    TM2.Stmt.rec (motive := fun _ => ℕ) (fun _ _ _ ih => ih) (fun _ _ _ ih => ih)
+      (fun _ _ _ ih => ih + 1) (fun _ _ ih => ih) (fun _ _ _ ih₁ ih₂ => max ih₁ ih₂) (fun _ => 0) 0 q ≤ b →
+    ∀ (v : σ) (S S' : ∀ k, List (Γ k)), (∀ j, (S j).take (b + n) = (S' j).take (b + n)) →
+      ∀ k, ((TM2.stepAux q v S).stk k).take n = ((TM2.stepAux q v S').stk k).take n
+context: |
+  Window locality of the stack part of the Cook–Levin tableau of pnp-100. pnp-109 gives, for a block with at
+  most b pops per path, a common prefix L and a common count m ≤ b with the new stacks L ++ drop m (old stack).
+  Two runs whose stacks agree on their first b + n cells therefore have new stacks that agree on their first n
+  cells: the first n cells of a new stack come from the prefix, which is common, and from old cells m, ..., m + n - 1,
+  which lie among the first b + n. So the new top n cells are a function of the old top b + n cells, which is the
+  sliding-window rule the writer of the tableau needs for stacks. It is a fact about one machine block, not about
+  any language, and it does not decide P vs NP.
+sketch: |
+  Case n = 0 is trivial. For n ≥ 1, the agreement on the first b + n cells gives agreement on the first b + 1 cells,
+  so pnp-109 applies and gives L, m for both runs with the same L and m. Then take n of L ++ drop m X is take n L
+  ++ take (n - |L|) (drop m X), and take j (drop m X) = drop m (take (m + j) X) with m + j ≤ b + n, so the two
+  sides agree because X and Y agree on their first b + n cells.
+dead: []
