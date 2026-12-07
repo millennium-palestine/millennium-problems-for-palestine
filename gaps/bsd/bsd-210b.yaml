@@ -1,0 +1,27 @@
+id: bsd-210b
+problem: bsd
+title: 'Base rows of the elliptic-net bracket: for normEDS the bracket F(m, n) of bsd-210 vanishes for every m at n = 0 and at n = 1'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (A : Type) [CommRing A] (b c d : A) (m : ℤ),
+    (normEDS b c d (m + 0) * normEDS b c d (m - 0)
+        - normEDS b c d (m + 1) * normEDS b c d (m - 1) * normEDS b c d 0 ^ 2
+        + normEDS b c d (0 + 1) * normEDS b c d (0 - 1) * normEDS b c d m ^ 2 = 0) ∧
+    (normEDS b c d (m + 1) * normEDS b c d (m - 1)
+        - normEDS b c d (m + 1) * normEDS b c d (m - 1) * normEDS b c d 1 ^ 2
+        + normEDS b c d (1 + 1) * normEDS b c d (1 - 1) * normEDS b c d m ^ 2 = 0)
+context: |
+  Base rows of the induction behind bsd-210 (the elliptic-net relation, stated for normEDS). The n = 0 row
+  is the bracket at n = 0: N(m)^2 - N(m+1) N(m-1) N(0)^2 + N(1) N(-1) N(m)^2. Since N(0) = 0, N(1) = 1 and
+  N(-1) = -1, it reduces to N(m)^2 - N(m)^2 = 0. The n = 1 row is N(m+1) N(m-1) (1 - N(1)^2) +
+  N(2) N(0) N(m)^2, which vanishes because N(1) = 1 and N(0) = 0. The rows n = 2, 3, 4 are already on main
+  (bsd-214, bsd-223, bsd-266/267), so these are the two rows that the general induction starts from.
+  Checked by hand. Not checked in Lean here.
+sketch: |
+  Unfold with normEDS_zero, normEDS_one and normEDS_neg (for N(-1) = -N(1)), then ring for each conjunct.
+  Use constructor and simp only with the zero and one lemmas before ring.
+dead: []
