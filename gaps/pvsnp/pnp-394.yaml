@@ -1,0 +1,42 @@
+id: pnp-394
+problem: pvsnp
+title: "One balanced nonnegative block followed by an up pair: the stack keeps its tail and the top is the top of the block run"
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (F : List Bool × List Bool × Option Bool → Bool → List Bool × List Bool × Option Bool),
+    F = (fun st b => match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) →
+    ∀ (p : List (Bool × Bool)),
+      (∀ j, j ≤ p.length → 0 ≤ ((p.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) →
+      (p.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 →
+      ∀ (c g : Bool) (t w : List Bool),
+        ∃ h : Bool,
+          (p.flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F ([g], w, none) =
+            ([h], w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2), none) ∧
+          ((p ++ [(false, c)]).flatMap fun r : Bool × Bool => [r.1, r.2]).foldl F (g :: t, w, none) =
+            (if c then (h :: h :: t, w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2), none)
+              else ((w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2)).headD false :: h :: t,
+                (w.drop (p.countP fun q : Bool × Bool => !q.1 && !q.2)).drop 1, none))
+context: |
+  Step toward the converse of pnp-152 part 2 and the closure hypothesis of pnp-393. A balanced nonnegative
+  block p is run on the stack g :: t. The block leaves the stack as h :: t, where h is the top of the run of p
+  from the one-cell stack [g] (the stack below the top is not touched, as in pnp-335). Then the up pair
+  (false, c) of a pnp-336 split adds one cell: a copy of the top when c is true, and the next witness bit
+  when c is false. This gives the new top value and the new witness position used by the pnp-393 predicate.
+  No machine, no polynomial bound, no P: a fact about lists of pairs and the fold, which does not decide P vs NP.
+sketch: |
+  Take the stack-tail form of the balanced-block lemma (core lemma of pnp-335 with s = [g]), which gives
+  a single cell [h] on the one-cell run and the stack h :: t on the run from g :: t, with witness
+  w.drop (number of (false,false) pairs of p). Then the two inputs of (false, c) are read: for c = true the
+  pair (false, true) copies the top h, for c = false the pair (false, false) pushes the witness bit w.drop k
+  and drops it from the witness. Both cases are read off the definition of the fold by rfl.
+dead: []
