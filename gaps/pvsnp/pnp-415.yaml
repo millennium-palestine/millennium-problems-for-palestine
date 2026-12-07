@@ -1,0 +1,42 @@
+id: pnp-415
+problem: pvsnp
+title: The bit that the triangular bound (k+1)(k+2)/2 at most the instance length holds is a polynomial-time one-bit map
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-021
+- pnp-025
+- pnp-026
+- pnp-028
+- pnp-032
+- pnp-125
+- pnp-126
+- pnp-243
+statement: |
+  ∃ c : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) c) ∧
+    ∀ x : List Bool, ∀ k : ℕ, c (pair x (List.replicate k false)) = [decide ((k + 1) * (k + 2) / 2 ≤ x.length)]
+context: |
+  Bit step toward the row decode of the pnp-152 table. A table position p lies in row j exactly when the
+  triangular number j(j+1)/2 is at most p. The row is a count over the indices k of the bit that
+  (k+1)(k+2)/2 is at most the length of the instance x, which pnp-242 turns into a unary count. This gap is
+  the bit itself, as a one-bit output map on the pair encoding with the unary index k in the witness part.
+  It is arithmetic on unary lengths only, and it does not state any table, any CYK recurrence, or the
+  correctness of a computation. It does not decide P vs NP.
+sketch: |
+  Decode the instance x = d z and the witness part K = e z with pnp-021 and pnp-025, where z = pair x
+  (replicate k false), so K = replicate k false. Make the unary strings of k + 1 and k + 2 from K by
+  appending false (pnp-125 applied to the witness map), and multiply them with pnp-032 to get a unary string
+  of length (k+1)(k+2). Halve it with the unary quotient pnp-243 by the constant replicate 2 false (pnp-126).
+  Compare the result with x using the length comparison pnp-028, which gives a bit C (pair u w) = true iff
+  |w| at most |u|. The open step is the output: pnp-060 gives the map z ↦ z ++ [bit], but pnp-242 reads
+  the head of the output, so the bit must come out as the one-element list [bit]. No gap on main gives
+  that gadget yet, so this gap is not proved by the steps above alone. Composition is pnp-006, and
+  pairing is pnp-026.
+dead: []
