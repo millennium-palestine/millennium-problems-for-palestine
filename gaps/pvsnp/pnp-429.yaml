@@ -1,0 +1,23 @@
+id: pnp-429
+problem: pvsnp
+title: Pushing a symbol onto a stack shifts its fixed-width code by one cell
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ℕ) (x : Bool) (u : List Bool), (x :: u).length ≤ b →
+    (x :: u) ++ true :: List.replicate (b - (x :: u).length) false =
+      x :: (u ++ true :: List.replicate (b - 1 - u.length) false)
+context: |
+  Cell encoding for the pnp-100 tableau, local stack rule. A TM2 step changes a stack only at its top, so the
+  tableau needs to know how a push acts on the fixed-width code of a stack (pnp-425). This gap says that the code of
+  x :: u at bound b is x followed by the code of u at bound b - 1: the push writes x in the first cell, shifts the
+  code of u one place to the right, and the padding shrinks by one so that the total length stays b + 1. This is the
+  cell-level form of a push, and it needs the bound to be large enough for x :: u.
+  Pure list reasoning, with no machine, no polynomial bound, and no P vs NP content.
+sketch: |
+  The hypothesis gives u.length + 1 <= b. Rewrite b - (x :: u).length as b - 1 - u.length by omega, then both sides
+  are x :: u ++ true :: replicate (b - 1 - |u|) false, which simp normalises with List.cons_append.
+dead: []
