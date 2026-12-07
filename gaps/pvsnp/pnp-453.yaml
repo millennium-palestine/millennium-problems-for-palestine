@@ -1,0 +1,32 @@
+id: pnp-453
+problem: pvsnp
+title: The three-pair postfix program leaves the AND of the top two stack cells, with the rest of the stack kept
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ x y : Bool, ∀ rest : List Bool, ([true, true, false, true, true, true].foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+    match st.2.2 with
+    | none => (st.1, st.2.1, some b)
+    | some a =>
+      if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+        else (st.1, st.2.1, none))
+      else (if b then (st.1.headD false :: st.1, st.2.1, none)
+        else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([y, x] ++ rest, [], none)).1 = (x && y) :: rest
+context: |
+  The AND gadget of the postfix fold, used for the conjunction of clauses in a CNF-based hardness step
+  toward pnp-141 and pnp-100. The three pairs are (true, true), (false, true), (true, true). The first
+  NAND replaces the top two cells x and y by !(y && x). The copy duplicates that cell. The second NAND
+  of the two copies gives !(!(y && x) && !(y && x)) = y && x. Only the top two cells are touched and the
+  witness is not read, so the rest of the stack is kept as it is. Compare pnp-411 (OR of two leaves) and
+  pnp-385 (a run of NANDs): this is the AND of two stack cells, not of witness leaves. It is a finite
+  gadget fact and does not decide P vs NP.
+sketch: |
+  Apply the definition of the fold to the six symbols from the stack y :: x :: rest and the empty witness.
+  The first pair gives the stack !(y && x) :: rest, the copy gives !(y && x) :: !(y && x) :: rest, and the
+  second NAND gives !(!(y && x) && !(y && x)) :: rest, which is (x && y) :: rest. The proof is a case split
+  on x and y, and for each case the rest is carried through by definitional reduction, so `rfl` closes
+  each goal.
+dead: []
