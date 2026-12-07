@@ -1,0 +1,25 @@
+id: pnp-449
+problem: pvsnp
+title: A balanced nonnegative block with an up pair in front and a NAND pair at the end is balanced and nonnegative
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (a c : Bool × Bool) (mid : List (Bool × Bool)), a.1 = false → c = (true, true) →
+    (mid.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 →
+    (∀ j, j ≤ mid.length → 0 ≤ ((mid.map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum) →
+    ((a :: (mid ++ [c])).map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).sum = 0 ∧
+    ∀ j, j ≤ (a :: (mid ++ [c])).length →
+      0 ≤ (((a :: (mid ++ [c])).map fun r : Bool × Bool => if r.1 && r.2 then (-1 : ℤ) else if r.1 then 0 else 1).take j).sum
+context: |
+  Step toward pnp-152 and the interval bridge of pnp-355. A balanced nonnegative block mid, wrapped by an up pair a at the
+  front and the NAND pair (true, true) at the back, is again balanced and nonnegative, because the up pair adds one and the
+  NAND pair removes one. This is the closure of the dipping case of pnp-355 for the height walk of pnp-211. It is pure list
+  algebra: no machine, no polynomial bound, no P, and it does not decide P vs NP.
+sketch: |
+  The height of a is 1 (a.1 = false) and the height of (true, true) is -1, so the total is 1 + 0 - 1 = 0. For the prefix sums,
+  split on whether j - 1 is at most the length of mid: then the prefix is 1 plus a prefix of mid, nonnegative by hypothesis.
+  The last prefix is the whole list, with sum 0. Use List.map_cons, List.take_succ_cons, and omega or linarith.
+dead: []
