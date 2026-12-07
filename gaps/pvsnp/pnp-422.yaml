@@ -1,0 +1,51 @@
+id: pnp-422
+problem: pvsnp
+title: The table map of the pnp-152 route is polynomial-time, with its cell index maps built from the position decoders
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-240
+- pnp-241
+statement: |
+  ∀ R D A B : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) R) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) D) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) A) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) B) →
+    (∀ p : List Bool, D p = pair (List.replicate ((R p).length -
+      (p.length - (R p).length * ((R p).length + 1) / 2)) true) (R p)) →
+    (∀ c m : List Bool, A (pair c m) =
+      List.replicate ((c.length + m.length) * (c.length + m.length + 1) / 2 + m.length) false) →
+    (∀ u c m : List Bool, B (pair u (pair c m)) =
+      List.replicate (u.length * (u.length + 1) / 2 + (u.length - (c.length + m.length + 1))) false) →
+    ∃ a b s : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) a) ∧
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) b) ∧
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) s) ∧
+      (∀ x w : List Bool, s (pair x w) = pair x (w ++ [(List.range ((pair x (List.replicate w.length false)).length + 1)).any
+          (fun m =>
+            w.getD (a (pair (pair x (List.replicate w.length false)) (List.replicate m true))).length false &&
+              w.getD (b (pair (pair x (List.replicate w.length false)) (List.replicate m true))).length false)])) ∧
+      ∀ p : Polynomial ℕ, ∃ T : List Bool → List Bool,
+        Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) T) ∧
+        ∀ x w : List Bool, T (pair x w) = s^[p.eval (pair x w).length] (pair x w)
+context: |
+  The table map of the pnp-152 route, part 1 of the missing glue in the inventory of #945. pnp-240 and pnp-241 on main
+  take the two cell index maps a and b as hypotheses and give the iterated table map. This gap builds a and b from
+  the position decoders: the decoder D of pnp-417 for a table position, the row map R, and the read positions A
+  (pnp-418) and B (pnp-419). The maps a and b are the read positions of the two split cells, composed by pnp-420 and
+  pnp-421. So the table map exists whenever the decoders exist. It is the composition of those gaps with pnp-240 and
+  pnp-241, and it states no CYK recurrence, no correctness against the fold of pnp-133, and no table machine of
+  pnp-152. It does not decide P vs NP.
+sketch: |
+  Apply pnp-420 to R, D, A to get a, and pnp-421 to R, D, B to get b; both are polynomial-time and have the read
+  formulas. Apply pnp-240 to a and b to get s with the cell formula. Then pnp-241 gives, for every polynomial p, the
+  polynomial-time map T with T z = s^[p |z|] z on pair inputs. The output of this gap is the tuple (a, b, s) and the
+  table maps T. The proof uses pnp-420 and pnp-421, which are proposed in PR #2275 and are not on main yet, so the
+  depends list above is the merged part only; it must gain pnp-420 and pnp-421 before the proof PR is opened.
+dead: []
