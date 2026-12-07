@@ -1,0 +1,24 @@
+id: pnp-436
+problem: pvsnp
+title: After a pop on stack k of a TM2 step, the code of stack k is the tail of its old code
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (K : Type) [DecidableEq K] (S : K → List Bool) (k : K) (x : Bool) (u : List Bool) (b : ℕ),
+    S k = x :: u → (x :: u).length ≤ b →
+    (S k ++ true :: List.replicate (b - (S k).length) false).tail =
+      (Function.update S k u) k ++ true :: List.replicate (b - 1 - ((Function.update S k u) k).length) false
+context: |
+  Cell encoding for the pnp-100 tableau, bridge for pop. A Mathlib TM2 statement pop k f q replaces the stack k
+  by its tail (the update of the stack at k with the rest of the old stack). This gap says that the row cells of
+  stack k, with their first cell dropped, are the code of the new stack at one bound less. It is the update form
+  of the pop rule pnp-430, and as with pnp-435 the TM2 step is only unfolded to its stack effect. It is pure list
+  and function reasoning, with no polynomial bound and no P vs NP content.
+sketch: |
+  Rewrite S k to x :: u by the hypothesis and (Function.update S k u) k to u by Function.update_self. The length
+  equation is pnp-430's: b - (|u| + 1) = b - 1 - |u| by List.length_cons and omega, then List.cons_append and
+  List.tail_cons close the goal.
+dead: []
