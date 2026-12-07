@@ -1,0 +1,23 @@
+id: bsd-121a
+problem: bsd
+title: 'Finite Frobenius orbit of a coordinate: every element of the algebraic closure of a prime field has x^(p^n) = x for some n ≥ 1'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (x : AlgebraicClosure (ZMod p)), ∃ n : ℕ, 0 < n ∧ x ^ (p ^ n) = x
+context: |
+  Step toward bsd-121 (Frobenius characteristic equation on the points of an elliptic curve over a prime field). The
+  points of E over the algebraic closure of F_p have coordinates in the algebraic closure, and to compare the
+  Frobenius with the finite group of F_{p^n}-points one needs each coordinate to lie in some finite field F_{p^n}.
+  That is exactly the statement that x^(p^n) = x for some n ≥ 1, i.e. x is a root of X^(p^n) − X, which holds for every
+  element of the algebraic closure of F_p. Pure field theory; it does not use elliptic curves. It is true.
+sketch: |
+  Every element of AlgebraicClosure (ZMod p) is algebraic over ZMod p, so it lies in a finite subfield, which has
+  order p^n for some n ≥ 1 and whose elements satisfy x^(p^n) = x (FiniteField.pow_card). Look at the finite-field
+  lemmas in Mathlib/FieldTheory/Finite (for example GaloisField, Extension.lean, and the fact that a finite
+  subfield is the splitting field of X^(p^n) − X). Alternatively use IsAlgClosure and the fact that the minimal
+  polynomial of x over ZMod p divides X^(p^deg) − X.
+dead: []

@@ -1,0 +1,30 @@
+id: bsd-121b
+problem: bsd
+title: 'Finite Frobenius orbit of a point: every affine point of an elliptic curve over F_p-bar is fixed by some iterate of the p-power Frobenius'
+status: open
+imports:
+- Mathlib
+open: []
+depends:
+- bsd-121a
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] [DecidableEq (AlgebraicClosure (ZMod p))] (W : WeierstrassCurve (ZMod p)) [W.IsElliptic]
+    (P : (W.baseChange (AlgebraicClosure (ZMod p))).toAffine.Point),
+    let φ := WeierstrassCurve.Affine.Point.map (W' := W)
+      (FiniteField.frobeniusAlgHom (ZMod p) (AlgebraicClosure (ZMod p)))
+    ∃ n : ℕ, 0 < n ∧ Nat.iterate φ n P = P
+context: |
+  Step toward bsd-121. Points over the algebraic closure have coordinates in some finite field F_{p^n}, and
+  on such points the Frobenius acts by raising the coordinates to the p^n-th power, which is the identity. So every
+  point is fixed by an iterate of φ. This is the reduction from E(F̄_p) to the finite groups E(F_{p^n}) that the
+  standard proof (Silverman V.2) uses. It is true: take n to be the product of the orders found for the two
+  coordinates in bsd-121a, and the point at infinity is fixed by every iterate. Depends on bsd-121a for the
+  coordinate statement.
+sketch: |
+  Case on P. The zero point is fixed by φ (Point.map_zero), so take n = 1. For P = some x y h, apply bsd-121a to x
+  and to y to get n₁, n₂ ≥ 1 with x^(p^n₁) = x and y^(p^n₂) = y. Put n = n₁ * n₂ (positive). Show by induction on k
+  that the k-th iterate of φ sends some x y h to some (x^(p^k)) (y^(p^k)) (the Frobenius on coordinates from
+  Point.map and FiniteField.frobeniusAlgHom), then use x^(p^(n₁ n₂)) = x and y^(p^(n₁ n₂)) = y, which follow from
+  the root property of bsd-121a by pow_mul. The point equality is Point.some with the same coordinates, so it is
+  proved by congr after rewriting the coordinates (the nonsingularity proof is irrelevant by proof irrelevance).
+dead: []
