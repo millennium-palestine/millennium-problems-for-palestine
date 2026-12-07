@@ -1,0 +1,25 @@
+id: pnp-438
+problem: pvsnp
+title: Two stacks with the same first i + 1 symbols have the same cell i of their fixed-width code
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b i : ℕ) (S T : List Bool), S.take (i + 1) = T.take (i + 1) →
+    (S ++ true :: List.replicate (b - S.length) false)[i]? =
+      (T ++ true :: List.replicate (b - T.length) false)[i]?
+context: |
+  Window form of the cell locality of the pnp-100 tableau. pnp-437 says that cell i of the fixed-width stack code
+  (pnp-425) is decided by the first i + 1 cells of the stack, stated index by index. A window rule of a tableau
+  is naturally stated on prefixes (List.take), as pnp-110 and pnp-111 do for the machine stacks, so this gap gives
+  the take form: equal prefixes of length i + 1 force equal cell i of the codes. It is pure list reasoning, with no
+  machine, no polynomial bound, and no P vs NP content. It is stated on its own (depends on nothing) so that it can
+  be proved without pnp-437 being merged first.
+sketch: |
+  Read off agreement at every index j ≤ i from the hypothesis: for j < i + 1, (S.take (i+1))[j]? = S[j]? by
+  List.getElem?_take, and the same for T, so S[j]? = T[j]?. Then the argument of pnp-437 applies: case split on i
+  against |S| and |T|, using the agreement at the index |S| or |T| when it is at most i. The proof of pnp-437 is
+  repeated inline here so that this gap has no dependency.
+dead: []
