@@ -1,0 +1,29 @@
+id: pnp-445
+problem: pvsnp
+title: A TM2 pop then halt leaves the fixed-width code of the popped stack as the shift of pnp-442
+status: open
+imports:
+- Mathlib
+open:
+- Turing
+depends: []
+statement: |
+  ∀ (K : Type) [DecidableEq K] (Λ σ : Type) (k : K) (f : σ → Option Bool → σ) (v : σ) (S : K → List Bool)
+    (x : Bool) (u : List Bool) (B n : ℕ),
+    S k = x :: u → u.length < B → n < B →
+    ((TM2.stepAux (TM2.Stmt.pop k f (TM2.Stmt.halt : TM2.Stmt (fun _ : K => Bool) Λ σ)) v S).stk k ++
+        true :: List.replicate (B - ((TM2.stepAux (TM2.Stmt.pop k f (TM2.Stmt.halt : TM2.Stmt (fun _ : K => Bool) Λ σ)) v S).stk k).length) false)[n]? =
+      (S k ++ true :: List.replicate (B - (S k).length) false)[n + 1]?
+context: |
+  Machine-level pop window for the Cook–Levin tableau of pnp-100. A TM2 pop on stack k with a halt continuation removes
+  the top symbol of the stack (Mathlib's stepAux sets the stack to its tail), and the other stacks are unchanged. In
+  the fixed-width code of pnp-425, removing the top symbol shifts every cell left by one, which is the shift of pnp-442
+  at a fixed width B. This gap states that for a stack k equal to x :: u with |u| < B, cell n of the code of the stack
+  after the pop is cell n + 1 of the code before the pop, for every n < B. It is the reverse of the push window pnp-444,
+  so the two together cover both stack directions of one TM2 statement. It is a fact about one machine statement, not
+  about any language, and it does not decide P vs NP.
+sketch: |
+  After stepAux (pop k f halt) v S the stack k is (S k).tail (Function.update_self), which is u once S k = x :: u.
+  Rewrite with the hypothesis, then apply pnp-442 (its statement and proof repeated inline, with the shift argument
+  by trichotomy on n against |u|) and take the symmetric equation.
+dead: []
