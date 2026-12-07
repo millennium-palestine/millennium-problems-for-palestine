@@ -1,0 +1,21 @@
+id: bsd-725
+problem: bsd
+title: 'Twist invariance of the quadratic character: for u ≠ 0 in a prime field, χ(u⁶ y) = χ(y)'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (p : ℕ) [Fact p.Prime] (u y : ZMod p), u ≠ 0 →
+    quadraticChar (ZMod p) (u ^ 6 * y) = quadraticChar (ZMod p) y
+context: |
+  Elementary step for the scaling symmetry of the Hasse–Weil character sum (bsd-726). The element u⁶ is the
+  square (u³)², and u³ ≠ 0, so u⁶ is a nonzero square and multiplying by it does not change the quadratic
+  character. It is true for every prime p, with no restriction on p. Mathlib has quadraticChar_mul and the
+  fact that the character of a nonzero square is 1; no new idea is needed.
+sketch: |
+  Write u ^ 6 = (u ^ 3) * (u ^ 3). Then quadraticChar of a product is the product of the characters
+  (quadraticChar_mul), and quadraticChar of (u ^ 3) * (u ^ 3) is 1 because u ^ 3 ≠ 0 (quadraticChar_sq_one
+  or quadraticChar_mul_self with a nonzero argument). Finally 1 * χ(y) = χ(y).
+dead: []
