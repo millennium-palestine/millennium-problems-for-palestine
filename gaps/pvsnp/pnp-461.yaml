@@ -1,0 +1,32 @@
+id: pnp-461
+problem: pvsnp
+title: 'Postfix NAND of two witness leaves: two leaves push b1 then b2, then NAND of the top two gives the NAND of b2 and b1 above the rest of the stack'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (x b1 b2 : Bool) (rest w' : List Bool),
+    ([false, false, false, false, true, true].foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) (x :: rest, b1 :: b2 :: w', none))
+      = ((!(b2 && b1)) :: x :: rest, w', none)
+context: |
+  The two-leaf version of the witness-leaf gadget of pnp-459 and pnp-460. Each pair (false, false) pushes the
+  first bit of the witness onto the stack and drops it from the witness. Two such pairs push b1 and then b2,
+  so the stack has b2 on top, then b1, then the old top x. The pair (true, true) then replaces the top two
+  cells, b2 and b1, by their NAND and keeps x below. The gap is a stepping stone for pnp-141: a gate that
+  reads two witness leaves in one fold. It does not decide P vs NP.
+sketch: |
+  Fix x, b1, b2, rest and w'. Four pairs of (false, false) and (true, true) pairs, read left to right, are
+  handled by the match on the pending bit. The first (false) sets the pending bit, the second pushes b1 and
+  drops it from the witness, the third (false) sets the pending bit again, the fourth pushes b2 and drops it,
+  and the fifth and sixth pairs apply the NAND step to the top two cells. Introducing the variables and
+  closing with rfl should work, as for pnp-459 and pnp-460.
+dead: []
