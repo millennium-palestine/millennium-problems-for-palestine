@@ -1,0 +1,34 @@
+id: pnp-450
+problem: pvsnp
+title: 'Postfix fan-out stack: the stack of the program run on input x has length at most the length of x'
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (x w : List Bool),
+    (x.foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+      match st.2.2 with
+      | none => (st.1, st.2.1, some b)
+      | some a =>
+        if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+          else (st.1, st.2.1, none))
+        else (if b then (st.1.headD false :: st.1, st.2.1, none)
+          else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], w, none)).1.length ≤ x.length
+context: |
+  Stack-size bound for the postfix fan-out programs of pnp-133 and pnp-152, the step-by-step run that reads
+  the input bits in pairs. Each input bit changes the stack by at most one entry: a bit with no pending
+  bit leaves the stack alone, and the second bit of a pair either leaves it alone, pops one entry and pushes
+  one (a fan-out with two values), or pushes one copy of the top. So after reading n bits the stack holds at
+  most n entries. This is the basic size bound behind the table of the dynamic programme sketched in
+  pnp-152: it says the program has at most |x| shared values, so the sharing graph has at most |x| nodes.
+  It does not give the bounded width that pnp-152 needs. The non-crossing step and the width-2
+  decomposition of pnp-152 are not touched by this gap. Not checked in Lean.
+sketch: |
+  Prove the more general fact by induction on the list, generalising the state: for every list l and every
+  state s, if s.1.length ≤ k then the run of l from s has stack length at most k + l.length. The induction
+  step is a one-bit fact: the new stack has length at most the old length plus one. Case on the pending bit
+  and on the two bits, unfold the match and the if, and close each case with List.length_drop,
+  List.length_cons and omega. Apply the general fact to the empty stack with k = 0.
+dead: []
