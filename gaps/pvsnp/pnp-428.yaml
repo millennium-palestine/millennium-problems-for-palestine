@@ -1,0 +1,21 @@
+id: pnp-428
+problem: pvsnp
+title: The first b + 1 symbols of a stack code followed by any rest are the code, and the rest is what remains
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ℕ) (u rest : List Bool), u.length ≤ b →
+    ((u ++ true :: List.replicate (b - u.length) false) ++ rest).take (b + 1) = u ++ true :: List.replicate (b - u.length) false ∧
+    ((u ++ true :: List.replicate (b - u.length) false) ++ rest).drop (b + 1) = rest
+context: |
+  Cell encoding for the pnp-100 tableau, block-read step. A tableau reads a configuration block by block: the first
+  b + 1 symbols of the row are the code of the first stack (pnp-425), and what follows is the code of the remaining
+  stacks (pnp-426, pnp-427). This gap says that a block of length b + 1 can be cut off from the front of a row without
+  disturbing the rest. It is pure list reasoning on take and drop, with no machine and no P vs NP content.
+sketch: |
+  The code of u has length u.length + (b - u.length) + 1 = b + 1 by the bound on u. Mathlib's take and drop lemmas
+  for an append whose left part has exactly the taken length (List.take_left', List.drop_left') give both equations.
+dead: []
