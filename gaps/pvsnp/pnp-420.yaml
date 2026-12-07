@@ -1,0 +1,43 @@
+id: pnp-420
+problem: pvsnp
+title: The read position of a split in the table cell at a given position is polynomial-time, from the cell decoder and the split-position map
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-021
+- pnp-025
+- pnp-026
+statement: |
+  ∀ R D A : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) D) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) A) →
+    (∀ p : List Bool, D p = pair (List.replicate ((R p).length -
+      (p.length - (R p).length * ((R p).length + 1) / 2)) true) (R p)) →
+    (∀ c m : List Bool, A (pair c m) =
+      List.replicate ((c.length + m.length) * (c.length + m.length + 1) / 2 + m.length) false) →
+    ∃ a : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) a) ∧
+      ∀ x P M : List Bool, a (pair (pair x P) M) =
+        List.replicate ((((R P).length - (P.length - (R P).length * ((R P).length + 1) / 2)) + M.length) *
+          (((R P).length - (P.length - (R P).length * ((R P).length + 1) / 2)) + M.length + 1) / 2 + M.length) false
+context: |
+  Composition step for the first read of a split in the CYK table of pnp-152. The cell at table position P (the
+  string P, of length the position) is decoded by the cell decoder D of pnp-417, which gives the unary column
+  i = |R P| - (|P| - tri(|R P|)) and the row R P. The split m is the unary string M. The read position is then the
+  position of the cell (i, i+m), which is the map A of pnp-418 applied to the pair of the unary column and M.
+  This gap is the composition of the three steps, with D and A as hypotheses (the decoder and the position map),
+  so it does not depend on the sibling PRs pnp-417 and pnp-418, and it does not state the table, the CYK recurrence
+  or the index maps of pnp-240 and pnp-241. It does not decide P vs NP.
+sketch: |
+  Let d and e be the decoders of pnp-021 and pnp-025. Let f = d ∘ D ∘ e ∘ d, a composition by pnp-006 (apply d, then e,
+  then D, then d). Then f (pair (pair x P) M) = replicate i true, since d (pair x P) = pair x P, e of it is P, D P =
+  pair (replicate i true) (R P), and d of that is replicate i true. Pair f with e by pnp-026, which gives H with
+  H z = pair (f z) (e z) = pair (replicate i true) M. Let a = A ∘ H, a composition by pnp-006. Then a z = A (pair
+  (replicate i true) M), and the hypothesis on A, with length_replicate, gives the claimed value.
+dead: []
