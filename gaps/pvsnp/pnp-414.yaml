@@ -1,0 +1,37 @@
+id: pnp-414
+problem: pvsnp
+title: A unary triangular index plus a polynomial-time length is a polynomial-time map
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-026
+- pnp-029
+- pnp-031
+statement: |
+  ∀ T j c : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) T) →
+    (∀ u : List Bool, T u = List.replicate (u.length * (u.length + 1) / 2) true) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) j) →
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) c) →
+    ∃ U : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) U) ∧
+      ∀ x : List Bool, U x = List.replicate ((j x).length * ((j x).length + 1) / 2 + (c x).length) false
+context: |
+  Index step toward pnp-152, the offset form of pnp-413. pnp-346 reads the witness bit at the position
+  j(j+1)/2 + c x, so the index is a triangular number of the length of j x plus the length of c x. This
+  gap adds the two unary lengths as a map on the pair encoding, given a polynomial-time map T that
+  writes the triangular number, as pnp-413 gives. The map T is a hypothesis here, so this gap does not
+  depend on the sibling pnp-413 and can merge first. It does not decide P vs NP.
+sketch: |
+  Let f x = T (j x), polynomial-time by pnp-006 with j. Let g x = replicate (c x).length false, which is
+  pnp-029 applied to c by pnp-006. Pair them with pnp-026 to get h x = pair (f x) (g x). Compose with the
+  unary addition pnp-031, E (pair u v) = replicate (|u| + |v|) false, to get U = E ∘ h. The length of
+  f x is the triangular number, by the hypothesis on T and List.length_replicate, and the length of g x
+  is (c x).length, so U x = replicate (tri + (c x).length) false.
+dead: []

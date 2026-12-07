@@ -1,0 +1,37 @@
+id: pnp-413
+problem: pvsnp
+title: The unary triangular number of the input length is a polynomial-time map
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-006
+- pnp-026
+- pnp-029
+- pnp-032
+- pnp-125
+- pnp-126
+- pnp-243
+statement: |
+  ∃ T : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) T) ∧
+    ∀ u : List Bool, T u = List.replicate (u.length * (u.length + 1) / 2) true
+context: |
+  Index step toward pnp-152, and the first half of the unary index that pnp-346 reads. The triangular
+  position j(j+1)/2 + (j - i) of pnp-291 and pnp-350 needs the triangular number of a polynomial-time
+  length as a unary string, not only as the membership of one bit. pnp-346 proves the bit form; this
+  gap gives the string form as a map, which is what the table cell step of pnp-240 and pnp-241 takes
+  as its index maps. It is built only from proved helpers (unary length, pairing, unary product,
+  constant, unary quotient) and does not decide P vs NP.
+sketch: |
+  Let F u = replicate |u| false (pnp-029), and G u = F u ++ [false] (pnp-125 with b = false), which equals
+  replicate (|u| + 1) false. Pair them with pnp-026: H u = pair (F u) (G u). Compose H with the unary
+  product pnp-032 by pnp-006: the output is replicate (|u| * (|u| + 1)) false. Let K be the constant
+  replicate 2 false (pnp-126), and pair the product with K by pnp-026. Compose with the unary quotient
+  pnp-243, which is nonempty on the second component, to get replicate (|u| (|u| + 1) / 2) true. The
+  lengths are computed by List.length_replicate, and the statement follows by unfolding each step.
+dead: []
