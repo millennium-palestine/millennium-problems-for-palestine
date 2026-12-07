@@ -1,0 +1,31 @@
+id: pnp-451
+problem: pvsnp
+title: The nine-pair postfix prefix leaves the negations of three witness leaves on the stack
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ p q r : Bool, ([false, false, false, true, true, true, false, false, false, true, true, true, false, false, false, true, true, true].foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+    match st.2.2 with
+    | none => (st.1, st.2.1, some b)
+    | some a =>
+      if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+        else (st.1, st.2.1, none))
+      else (if b then (st.1.headD false :: st.1, st.2.1, none)
+        else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([], [p, q, r], none)).1 = [!r, !q, !p]
+context: |
+  First half of a split of the three-leaf OR gadget, which is a fan-out step for the postfix fold of
+  pnp-141 and pnp-152. With witness [p, q, r], the nine pairs (leaf, copy, NAND) three times push p and
+  replace it by !p, then push q and replace it by !q, then push r and replace it by !r. The stack ends
+  as [!r, !q, !p] and the witness is used up. The second half, pnp-452, turns this stack into the OR of
+  the three leaves. Together they give the three-leaf OR that a clause of three literals needs, which
+  is the clause step of a CNF-based hardness argument; this is not the full Cook–Levin construction.
+  This is a finite gadget fact about one fixed program. It does not decide P vs NP.
+sketch: |
+  Each of the eight choices of (p, q, r) is a finite computation. Unfold the fold on the eighteen
+  symbols: the first leaf pushes p, copy and NAND give [!p]; the second leaf pushes q and copy and NAND
+  give [!q, !p]; the third leaf pushes r and copy and NAND give [!r, !q, !p]. The proof is a case split
+  on p, q, r followed by evaluation, so `decide` closes the goal.
+dead: []

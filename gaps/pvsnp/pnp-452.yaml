@@ -1,0 +1,30 @@
+id: pnp-452
+problem: pvsnp
+title: The four-pair postfix suffix turns the stack of three negated leaves into their OR
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ p q r : Bool, ([true, true, false, true, true, true, true, true].foldl (fun (st : List Bool × List Bool × Option Bool) (b : Bool) =>
+    match st.2.2 with
+    | none => (st.1, st.2.1, some b)
+    | some a =>
+      if a then (if b then ((!(st.1.headD false && (st.1.drop 1).headD false)) :: st.1.drop 2, st.2.1, none)
+        else (st.1, st.2.1, none))
+      else (if b then (st.1.headD false :: st.1, st.2.1, none)
+        else (st.2.1.headD false :: st.1, st.2.1.drop 1, none))) ([!r, !q, !p], [], none)).1.headD false = (p || q || r)
+context: |
+  Second half of the three-leaf OR gadget, the fan-out step for the postfix fold of pnp-141 and pnp-152.
+  Starting from the stack [!r, !q, !p] (the output of pnp-451), the four pairs NAND, copy, NAND, NAND
+  leave p || q || r on top. The NAND of the top two gives r || q, the copy and NAND give !(r || q), and
+  the last NAND gives !(!(r || q) && !p) = p || q || r. The witness is empty here, so the gadget reads
+  no leaves. Together with pnp-451 this is the three-leaf OR that a clause of three literals needs. It
+  is a finite gadget fact about one fixed program and does not decide P vs NP.
+sketch: |
+  Apply the definition of the fold to the eight symbols from the stack [!r, !q, !p] with no witness.
+  The four pairs are (true, true), (false, true), (true, true), (true, true). Each choice of (p, q, r)
+  is a finite computation with the Boolean values of !r, !q, !p. The proof is a case split on p, q, r,
+  so `decide` closes the goal.
+dead: []
