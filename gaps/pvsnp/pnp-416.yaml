@@ -1,0 +1,32 @@
+id: pnp-416
+problem: pvsnp
+title: The unary count of the indices k up to the instance length at which (k+1)(k+2)/2 is at most the instance length is polynomial-time
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- MPP.PvsNP
+- Turing
+depends:
+- pnp-242
+statement: |
+  ∀ c : List Bool → List Bool,
+    Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) c) →
+    (∀ x : List Bool, ∀ k : ℕ, c (pair x (List.replicate k false)) = [decide ((k + 1) * (k + 2) / 2 ≤ x.length)]) →
+    ∃ R : List Bool → List Bool,
+      Nonempty (TM2ComputableInPolyTime (id : List Bool → List Bool) (id : List Bool → List Bool) R) ∧
+      ∀ p : List Bool, R p = List.replicate ((List.range (p.length + 1)).countP
+        (fun k => decide ((k + 1) * (k + 2) / 2 ≤ p.length))) true
+context: |
+  Row decode step toward pnp-152. For a table position p, the row j is the largest j with j(j+1)/2 at most
+  |p|, and that equals the number of k in 1, ..., |p| + 1 with (k)(k+1)/2 at most |p|. So the unary row is the
+  count over k of the bit of pnp-415. This gap states the count in the form that pnp-242 gives, with the
+  bit supplied as a hypothesis map c, so it does not depend on the sibling pnp-415 and can merge first.
+  It does not state any table or CYK recurrence, and it does not decide P vs NP.
+sketch: |
+  Apply pnp-242 to c, which gives q with q x = replicate (countP over k of (c (pair x (replicate k false))).headD
+  false) true. The hypothesis gives (c (pair x (replicate k false))) = [b_k], so headD is b_k, by List.headD of a
+  singleton. Rewrite the predicate pointwise with the hypothesis and then List.countP_congr, to get the decide
+  predicate in the statement. Take R = q.
+dead: []
