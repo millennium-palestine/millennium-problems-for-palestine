@@ -1,0 +1,23 @@
+id: pnp-433
+problem: pvsnp
+title: Cell i + 1 of the fixed-width code of a cons x u is cell i of the code of u at one bound less
+status: open
+imports:
+- Mathlib
+open: []
+depends: []
+statement: |
+  ∀ (b : ℕ) (x : Bool) (u : List Bool) (i : ℕ), (x :: u).length ≤ b →
+    ((x :: u) ++ true :: List.replicate (b - (x :: u).length) false)[i + 1]? =
+      (u ++ true :: List.replicate (b - 1 - u.length) false)[i]?
+context: |
+  Cell encoding for the pnp-100 tableau, window form of the push rule. A tableau row is read cell by cell, and
+  a window rule at cell i + 1 of the next row needs to know which old cell it came from. pnp-429 says the code of
+  x :: u is x followed by the code of u at bound b - 1, and this gap is its indexed form: cell i + 1 of the code
+  of x :: u is cell i of the code of u. A push therefore reads one old cell per new cell, which is the window
+  width the writer needs. It is pure list reasoning on getElem?, with no machine and no P vs NP content.
+sketch: |
+  The length equation b - (|u| + 1) = b - 1 - |u| (omega, after List.length_cons) turns the left code into
+  x :: (u ++ true :: replicate (b - 1 - |u|) false) by List.cons_append. Then List.getElem?_cons_succ gives
+  the indexed equation directly.
+dead: []
