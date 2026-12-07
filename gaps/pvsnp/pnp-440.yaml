@@ -1,0 +1,36 @@
+id: pnp-440
+problem: pvsnp
+title: One TM2 block with at most b pops keeps labels, variables and the fixed-width codes of every stack equal, given the top b + i cells
+status: open
+imports:
+- Mathlib
+- MPP.Defs.PvsNP
+open:
+- Computability
+- Turing
+depends:
+- pnp-111
+statement: |
+  ∀ (K : Type) [DecidableEq K] (Λ σ : Type) (q : TM2.Stmt (fun _ : K => Bool) Λ σ) (b B i : ℕ),
+    TM2.Stmt.rec (motive := fun _ => ℕ) (fun _ _ _ ih => ih) (fun _ _ _ ih => ih)
+      (fun _ _ _ ih => ih + 1) (fun _ _ ih => ih) (fun _ _ _ ih₁ ih₂ => max ih₁ ih₂) (fun _ => 0) 0 q ≤ b →
+    ∀ (v : σ) (S S' : K → List Bool), (∀ k, ∀ j, j ≤ b + i → (S k)[j]? = (S' k)[j]?) →
+      (TM2.stepAux q v S).l = (TM2.stepAux q v S').l ∧
+      (TM2.stepAux q v S).var = (TM2.stepAux q v S').var ∧
+      ∀ k, ((TM2.stepAux q v S).stk k ++ true :: List.replicate (B - ((TM2.stepAux q v S).stk k).length) false)[i]? =
+        ((TM2.stepAux q v S').stk k ++ true :: List.replicate (B - ((TM2.stepAux q v S').stk k).length) false)[i]?
+context: |
+  Code-level configuration locality for the Cook–Levin tableau of pnp-100, one block. pnp-111 says that a block with
+  at most b pops keeps the next label and variable equal, and keeps the raw stacks equal on their first n cells, when
+  the old stacks agree on their first b + n cells. A tableau row stores each stack as its fixed-width code (pnp-425),
+  so the row needs the code cells, not the raw cells. This gap is the code form of pnp-111 with n = i: the next
+  labels and variables agree, and the code of every new stack agrees at cell i. The proof composes pnp-111 with the
+  code-cell locality pnp-437 (inlined here): agreement of the raw stacks on indices up to i gives agreement of their
+  codes at cell i. It is one block, about a machine, and it does not decide P vs NP.
+sketch: |
+  Apply pnp-111 with n = i (its hypothesis at b + i is exactly the hypothesis here). It gives equal labels, equal
+  variables, and for every k and every index j ≤ i equal cells of the raw new stacks. For the code cell, apply the
+  index form of the fixed-width code locality (pnp-437): two lists agreeing on indices up to i have equal cell i of
+  their codes u ++ true :: replicate (B - |u|) false. The argument is the case split on i against the two lengths used
+  in pnp-437, repeated inline so that the only dependency is pnp-111.
+dead: []
